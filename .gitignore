@@ -3,6 +3,7 @@ Obsidian
 *.daylio
 .mcp.json
 *.dump
+dumps
 custom-scripts
 
 # Node.js and NPM packages
