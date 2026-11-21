@@ -4,6 +4,7 @@ about: New feature request
 title: ''
 labels: ''
 assignees: ''
+type: Feature
 
 ---
 
@@ -20,6 +21,8 @@ about:
 
 
 ## 3. Acceptance criteria
+
+- [ ]  
 
 ## 4. Scope and boundaries
 
