@@ -13,6 +13,8 @@ const ENTRY_INCLUDE = {
   activities: true,
 } as const;
 
+export const DUMMY_NOTE = 'Lorem ipsum';
+
 @Injectable()
 export class EntriesService {
   constructor(private readonly prisma: PrismaService) {}
@@ -47,5 +49,12 @@ export class EntriesService {
       throw new NotFoundException(`Entry ${id} not found`);
     }
     return entry;
+  }
+
+  async clearNotes(userId: number) {
+    return this.prisma.entry.updateMany({
+      where: { userId },
+      data: { note: DUMMY_NOTE },
+    });
   }
 }
