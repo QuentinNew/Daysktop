@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable, Subject, shareReplay, startWith, switchMap } from 'rxjs';
 import { Entry } from './entry.model';
 
 export interface EntriesSearchFilters {
@@ -12,12 +12,25 @@ export interface EntriesSearchFilters {
 export class EntriesService {
   private readonly http = inject(HttpClient);
 
-  private readonly entries$: Observable<Entry[]> = this.http
-    .get<Entry[]>('/api/entries')
-    .pipe(shareReplay({ bufferSize: 1, refCount: false }));
+  private readonly refresh$ = new Subject<void>();
+
+  private readonly entries$: Observable<Entry[]> = this.refresh$
+    .pipe(
+      startWith(undefined),
+      switchMap(() => this.http.get<Entry[]>('/api/entries')),
+      shareReplay({ bufferSize: 1, refCount: false }),
+    );
 
   list(): Observable<Entry[]> {
     return this.entries$;
+  }
+
+  refresh(): void {
+    this.refresh$.next();
+  }
+
+  clearNotes(): Observable<{ count: number }> {
+    return this.http.post<{ count: number }>('/api/entries/clear-notes', {});
   }
 
   search(filters: EntriesSearchFilters): Observable<Entry[]> {
