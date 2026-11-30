@@ -9,7 +9,6 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { DaylioImportError } from './import.errors.js';
 import { ImportService } from './import.service.js';
-import type { DaylioBackup } from './daylio-backup.types.js';
 
 @Controller('import')
 export class ImportController {
@@ -25,17 +24,14 @@ export class ImportController {
       throw new BadRequestException('Missing file upload (field "file")');
     }
 
-    let backup: DaylioBackup;
-    try {
-      backup = JSON.parse(file.buffer.toString('utf-8'));
-    } catch {
-      throw new BadRequestException('Uploaded file is not valid JSON');
-    }
-
     const user = await this.prisma.user.findFirstOrThrow();
 
     try {
-      return await this.importService.importDaylioBackup(backup, user.id);
+      return await this.importService.importDaylioBackupUpload(
+        file.buffer,
+        file.originalname,
+        user.id,
+      );
     } catch (error) {
       if (error instanceof DaylioImportError) {
         throw new BadRequestException(error.message);
