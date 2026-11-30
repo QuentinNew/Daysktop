@@ -50,8 +50,11 @@ if (!db) {
         .slice(0, 40) || 'wt';
     db = `daysktop_${slug}`;
   }
-} else if (!/^[A-Za-z0-9_]+$/.test(db)) {
-  fail(`Invalid DB_NAME "${db}": only letters, digits and underscores are allowed.`);
+} else if (!/^[a-z_][a-z0-9_]{0,62}$/.test(db)) {
+  fail(
+    `Invalid DB_NAME "${db}": must be a lowercase PostgreSQL identifier ` +
+      '(start with a letter or underscore, then letters/digits/underscores, at most 63 bytes).',
+  );
 }
 
 console.log(`Worktree : ${root}`);
