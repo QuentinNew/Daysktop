@@ -1,7 +1,11 @@
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readFile, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import request from 'supertest';
+import JSZip from 'jszip';
 import { PrismaModule } from '../src/prisma/prisma.module.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { ImportModule } from '../src/import/import.module.js';
@@ -10,6 +14,12 @@ import { DaylioImportError } from '../src/import/import.errors.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const fixture = (name: string) => join(__dirname, 'fixtures', name);
+
+async function makeDaylioArchive(json: Buffer | string): Promise<Buffer> {
+  const zip = new JSZip();
+  zip.file('backup.daylio', Buffer.from(json).toString('base64'));
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
 
 describe('Daylio import (e2e)', () => {
   let app: INestApplication;
@@ -226,5 +236,128 @@ describe('Daylio import (e2e)', () => {
     const media = await prisma.media.findMany();
     expect(media).toHaveLength(1);
     expect(media[0]).toMatchObject({ id: 5, name: 'Replacement Only' });
+  });
+
+  it('imports a .daylio archive (zip containing base64 backup.daylio) via importDaylioBackupUpload', async () => {
+    const archive = await makeDaylioArchive(await readFile(fixture('daylio-basic.json')));
+
+    const result = await importService.importDaylioBackupUpload(
+      archive,
+      'backup_2026_11_21.daylio',
+      userId,
+    );
+
+    expect(result).toEqual({
+      groupsImported: 2,
+      moodsImported: 3,
+      activitiesImported: 3,
+      entriesImported: 2,
+      entriesSkippedExisting: 0,
+      entriesSkippedCollision: 0,
+      mediaImported: 0,
+    });
+    expect(await prisma.entry.count()).toBe(2);
+  });
+
+  it('imports a .daylio archive from disk via importDaylioBackupFile (CLI path)', async () => {
+    const archive = await makeDaylioArchive(await readFile(fixture('daylio-basic.json')));
+    const tmpPath = join(tmpdir(), `daysktop-test-${process.pid}.daylio`);
+    await writeFile(tmpPath, archive);
+    try {
+      const result = await importService.importDaylioBackupFile(tmpPath, userId);
+      expect(result.entriesImported).toBe(2);
+      expect(await prisma.entry.count()).toBe(2);
+    } finally {
+      await rm(tmpPath, { force: true });
+    }
+  });
+
+  it('rejects a .daylio file that is not a valid zip archive', async () => {
+    await expect(
+      importService.importDaylioBackupUpload(Buffer.from('definitely not a zip'), 'backup.daylio', userId),
+    ).rejects.toThrow(DaylioImportError);
+  });
+
+  it('rejects a .daylio archive without a backup.daylio entry', async () => {
+    const zip = new JSZip();
+    zip.file('readme.txt', 'hello');
+    const archive = await zip.generateAsync({ type: 'nodebuffer' });
+
+    await expect(
+      importService.importDaylioBackupUpload(archive, 'backup.daylio', userId),
+    ).rejects.toThrow(DaylioImportError);
+  });
+
+  it('rejects a .daylio archive whose backup.daylio is not base64-encoded JSON', async () => {
+    const zip = new JSZip();
+    zip.file('backup.daylio', '!!! not base64 json !!!');
+    const archive = await zip.generateAsync({ type: 'nodebuffer' });
+
+    await expect(
+      importService.importDaylioBackupUpload(archive, 'backup.daylio', userId),
+    ).rejects.toThrow(DaylioImportError);
+  });
+
+  it('POST /import/daylio imports an uploaded .daylio archive', async () => {
+    const archive = await makeDaylioArchive(await readFile(fixture('daylio-basic.json')));
+
+    const res = await request(app.getHttpServer())
+      .post('/import/daylio')
+      .attach('file', archive, 'backup_2026_11_21.daylio')
+      .expect(201);
+
+    expect(res.body).toMatchObject({ entriesImported: 2, groupsImported: 2 });
+    expect(await prisma.entry.count()).toBe(2);
+  });
+
+  it('POST /import/daylio still accepts a plain .json upload', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/import/daylio')
+      .attach('file', fixture('daylio-basic.json'), 'daysktop-export.json')
+      .expect(201);
+
+    expect(res.body).toMatchObject({ entriesImported: 2 });
+    expect(await prisma.entry.count()).toBe(2);
+  });
+
+  it('POST /import/daylio returns 400 with a clear message for a corrupt .daylio archive', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/import/daylio')
+      .attach('file', Buffer.from('definitely not a zip'), 'backup.daylio')
+      .expect(400);
+
+    expect(res.body.message).toBe('Uploaded .daylio file is not a valid archive');
+  });
+
+  it('POST /import/daylio returns 400 for an invalid .json upload', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/import/daylio')
+      .attach('file', Buffer.from('not json'), 'export.json')
+      .expect(400);
+
+    expect(res.body.message).toBe('Uploaded file is not valid JSON');
+  });
+
+  it('rejects a .daylio archive whose backup.daylio expands beyond the size cap', async () => {
+    const zip = new JSZip();
+    // 101 MB of repeated data: compresses to almost nothing, expands past the cap
+    zip.file('backup.daylio', 'A'.repeat(101 * 1024 * 1024));
+    const archive = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+
+    await expect(
+      importService.importDaylioBackupUpload(archive, 'backup.daylio', userId),
+    ).rejects.toThrow(/maximum allowed size/);
+  });
+
+  it('rejects a .daylio archive whose backup.daylio entry cannot be extracted', async () => {
+    const archive = await makeDaylioArchive(await readFile(fixture('daylio-basic.json')));
+    // Break the deflate stream: first payload byte after the local header gets block type 11 (reserved)
+    const nameLength = archive.readUInt16LE(26);
+    const extraLength = archive.readUInt16LE(28);
+    archive[30 + nameLength + extraLength] = 0xff;
+
+    await expect(
+      importService.importDaylioBackupUpload(archive, 'backup.daylio', userId),
+    ).rejects.toThrow('Could not extract backup.daylio from the .daylio archive');
   });
 });

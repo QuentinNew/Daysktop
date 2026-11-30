@@ -7,6 +7,7 @@ import type {
   DaylioDayEntry,
   ExportedMedia,
 } from './daylio-backup.types.js';
+import { parseBackupBuffer } from './daylio-archive.js';
 import { DaylioImportError } from './import.errors.js';
 
 type PrismaTx = Prisma.TransactionClient;
@@ -45,8 +46,16 @@ export class ImportService {
     filePath: string,
     userId: number,
   ): Promise<ImportResult> {
-    const raw = await readFile(filePath, 'utf-8');
-    const backup = JSON.parse(raw) as DaylioBackup;
+    const buffer = await readFile(filePath);
+    return this.importDaylioBackupUpload(buffer, filePath, userId);
+  }
+
+  async importDaylioBackupUpload(
+    buffer: Buffer,
+    fileName: string,
+    userId: number,
+  ): Promise<ImportResult> {
+    const backup = await parseBackupBuffer(buffer, fileName);
     return this.importDaylioBackup(backup, userId);
   }
 

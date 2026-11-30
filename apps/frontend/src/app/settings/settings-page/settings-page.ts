@@ -1,4 +1,5 @@
 import {Component, inject, signal} from '@angular/core';
+import {HttpErrorResponse} from '@angular/common/http';
 import { TileWithTitle } from '../../ui/layout/tile-with-title/tile-with-title';
 import {Button} from '../../ui/atoms/button/button';
 import { ImportService } from '../import.service';
@@ -8,6 +9,7 @@ import { Notification, NotificationVariant } from '../../ui/organisms/notificati
 interface SettingsNotification {
   variant: NotificationVariant;
   title: string;
+  subtext?: string;
 }
 
 @Component({
@@ -39,7 +41,7 @@ export class SettingsPage {
     }
     this.importService.importDaylio(this.fileSelected).subscribe({
       next: () => this.notification.set({ variant: 'success', title: 'Import successful' }),
-      error: () => this.notification.set({ variant: 'error', title: 'Import failed' }),
+      error: (error) => this.notification.set({ variant: 'error', title: 'Import failed', subtext: this.errorSubtext(error) }),
     });
   }
 
@@ -51,6 +53,19 @@ export class SettingsPage {
       },
       error: () => this.notification.set({ variant: 'error', title: 'Export failed' }),
     });
+  }
+
+  private errorSubtext(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.error && typeof error.error === 'object') {
+      const message = (error.error as { message?: unknown }).message;
+      if (typeof message === 'string') {
+        return message;
+      }
+      if (Array.isArray(message)) {
+        return message.join(', ');
+      }
+    }
+    return '';
   }
 
   private downloadBlob(blob: Blob, filename: string): void {
