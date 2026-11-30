@@ -48,8 +48,12 @@ bower_components/
 # Temporary files
 *.tmp
 *.temp
+.angular
 
 # Operating System generated files
 ehthumbs.db
 Thumbs.db
 desktop.ini
+
+# AI
+.vibe
