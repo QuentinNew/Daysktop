@@ -7,7 +7,24 @@
 
 .settings-page__content {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 48px;
+}
+
+.tile-row {
+  display: flex;
+  align-items: center;
+
+  p {
+    flex: 1;
+    margin: 0;
+    text-align: left;
+  }
+
+  app-button {
+    margin: 0 auto;
+  }
 }
 
 .settings-page__notification {

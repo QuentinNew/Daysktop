@@ -66,3 +66,13 @@ h1 {
   background-color: var(--mat-sys-secondary);
   color: var(--mat-sys-on-secondary);
 }
+
+.confirm-dialog-panel .mdc-dialog__surface {
+  background-color: var(--mat-sys-secondary);
+  color: #ffffff;
+
+  .mdc-dialog__title,
+  .mdc-dialog__content {
+    color: #ffffff;
+  }
+}

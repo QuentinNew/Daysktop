@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Param, ParseIntPipe, Post, Query } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EntriesService } from './entries.service.js';
 
@@ -42,5 +42,11 @@ export class EntriesController {
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const user = await this.prisma.user.findFirstOrThrow();
     return this.entriesService.findOne(user.id, id);
+  }
+
+  @Post('clear-notes')
+  async clearNotes() {
+    const user = await this.prisma.user.findFirstOrThrow();
+    return this.entriesService.clearNotes(user.id);
   }
 }
