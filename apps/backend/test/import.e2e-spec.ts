@@ -18,7 +18,7 @@ const fixture = (name: string) => join(__dirname, 'fixtures', name);
 async function makeDaylioArchive(json: Buffer | string): Promise<Buffer> {
   const zip = new JSZip();
   zip.file('backup.daylio', Buffer.from(json).toString('base64'));
-  return zip.generateAsync({ type: 'nodebuffer' });
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
 }
 
 describe('Daylio import (e2e)', () => {
@@ -336,5 +336,28 @@ describe('Daylio import (e2e)', () => {
       .expect(400);
 
     expect(res.body.message).toBe('Uploaded file is not valid JSON');
+  });
+
+  it('rejects a .daylio archive whose backup.daylio expands beyond the size cap', async () => {
+    const zip = new JSZip();
+    // 101 MB of repeated data: compresses to almost nothing, expands past the cap
+    zip.file('backup.daylio', 'A'.repeat(101 * 1024 * 1024));
+    const archive = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+
+    await expect(
+      importService.importDaylioBackupUpload(archive, 'backup.daylio', userId),
+    ).rejects.toThrow(/maximum allowed size/);
+  });
+
+  it('rejects a .daylio archive whose backup.daylio entry cannot be extracted', async () => {
+    const archive = await makeDaylioArchive(await readFile(fixture('daylio-basic.json')));
+    // Break the deflate stream: first payload byte after the local header gets block type 11 (reserved)
+    const nameLength = archive.readUInt16LE(26);
+    const extraLength = archive.readUInt16LE(28);
+    archive[30 + nameLength + extraLength] = 0xff;
+
+    await expect(
+      importService.importDaylioBackupUpload(archive, 'backup.daylio', userId),
+    ).rejects.toThrow('Could not extract backup.daylio from the .daylio archive');
   });
 });
