@@ -41,7 +41,8 @@ One Postgres container is shared; each worktree gets its own database
 others). From inside any worktree:
 
 ```bash
-./scripts/db-worktree.sh        # or: npm run db:worktree --prefix apps/backend
+cd apps/backend
+npm run db:worktree             # override the DB name with DB_NAME=<name> npm run db:worktree
 ```
 
 It creates the database if missing, points `apps/backend/.env` at it, and
