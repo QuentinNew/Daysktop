@@ -34,6 +34,21 @@ npm install    # first time only / after a dependency change
 npm run start  # equivalent to `ng serve`
 ```
 
+## Multiple worktrees (several agents on the same PC)
+
+One Postgres container is shared; each worktree gets its own database
+(`daysktop` for the main worktree, `daysktop_<worktree-dir-name>` for the
+others). From inside any worktree:
+
+```bash
+cd apps/backend
+npm run db:worktree             # override the DB name with DB_NAME=<name> npm run db:worktree
+```
+
+It creates the database if missing, points `apps/backend/.env` at it, and
+applies migrations + seed. Also give each worktree its own ports
+(`PORT` in `apps/backend/.env`, `ng serve --port ... --proxy-config ...`).
+
 ## Stopping
 
 - Backend / frontend: `Ctrl+C` in their respective terminal.
