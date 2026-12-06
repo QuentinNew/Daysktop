@@ -11,12 +11,15 @@ import { MediaCard } from '../../ui/atoms/media-card/media-card';
 import { Tabs } from '../../ui/atoms/tabs/tabs';
 import { Button } from '../../ui/atoms/button/button';
 import { Icon } from '../../ui/atoms/icon/icon';
-import { SpeechBubble, SpeechBubbleColor, SpeechBubbleTailPosition } from '../../ui/atoms/speech-bubble/speech-bubble';
+import { ChatMessage } from '../../ui/atoms/chat-message/chat-message';
+import { TextField } from '../../ui/atoms/text-field/text-field';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { MediaService } from '../../media/media.service';
 import { Media } from '../../media/media.model';
 import { MediaPickerDialog } from '../../media/media-picker-dialog/media-picker-dialog';
 import { EntrySearchPanel } from '../../entries/entry-search-panel/entry-search-panel';
+
+type ChatMessageItem = { text: string; sender: 'user' | 'ai' | 'typing' };
 
 function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -37,7 +40,8 @@ function isSameMonth(a: Date, b: Date): boolean {
     Button,
     Icon,
     EntrySearchPanel,
-    SpeechBubble,
+    ChatMessage,
+    TextField,
     ScrollBar,
   ],
   templateUrl: './calendar-page.html',
@@ -47,16 +51,42 @@ export class CalendarPage {
   protected readonly mediaTabs = ['Medias', 'Search', 'ChatAI'];
   protected readonly selectedMediaTab = signal(0);
 
-  protected readonly chatMessages: { text: string; color: SpeechBubbleColor; tailPosition: SpeechBubbleTailPosition }[] = [
-    { text: 'What was my highlight of the month?', color: 'light', tailPosition: 'right' },
-    { text: 'You went hiking with friends and finally finished that book you started.', color: 'dark', tailPosition: 'left' },
-    { text: 'Did I journal every day this week?', color: 'light', tailPosition: 'right' },
-    { text: 'You missed Tuesday, but wrote every other day.', color: 'dark', tailPosition: 'left' },
-    { text: 'How has my mood been trending?', color: 'light', tailPosition: 'right' },
-    { text: 'Mostly positive, with a dip last weekend.', color: 'dark', tailPosition: 'left' },
-    { text: 'Any recurring activities I should keep doing?', color: 'light', tailPosition: 'right' },
-    { text: 'Morning runs show up on your best-mood days.', color: 'dark', tailPosition: 'left' },
-  ];
+  protected readonly chatMessages = signal<ChatMessageItem[]>([]);
+  protected readonly chatInput = signal('');
+
+  protected sendChatMessage(): void {
+    const text = this.chatInput().trim();
+    if (!text) {
+      return;
+    }
+    this.chatMessages.update((messages) => [
+      ...messages,
+      { text, sender: 'user' },
+      { text: '...', sender: 'typing' },
+    ]);
+    this.chatInput.set('');
+    this.scrollChatToBottom();
+    setTimeout(() => {
+      this.chatMessages.update((messages) =>
+        messages.map((m) => (m.sender === 'typing' ? { text: 'AI response not yet implemented', sender: 'ai' as const } : m)),
+      );
+      this.scrollChatToBottom();
+    }, 1000);
+  }
+
+  protected onChatInputKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      this.sendChatMessage();
+    }
+  }
+
+  private scrollChatToBottom(): void {
+    const el = this.chatContainer()?.nativeElement;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }
 
   protected readonly chatScrollProgress = signal(0);
   private readonly chatContainer = viewChild<ElementRef<HTMLDivElement>>('chatContainer');

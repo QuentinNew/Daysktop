@@ -51,6 +51,7 @@
 .calendar-page__side-panel-chat {
   position: relative;
   display: flex;
+  flex-direction: column;
   min-height: 0;
   flex: 1;
   padding: 16px 0;
@@ -79,13 +80,24 @@ app-scroll-bar {
   }
 }
 
-.calendar-page__side-panel-chat-bubble {
-  align-self: flex-start;
-  margin-left: 48px;
+.calendar-page__side-panel-chat-message {
+  align-self: flex-end;
+  max-width: 85%;
 
-  &--right {
-    align-self: flex-end;
-    margin-left: 0;
+  &--left {
+    align-self: flex-start;
+  }
+}
+
+.calendar-page__side-panel-chat-input {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+
+  app-text-field {
+    flex: 1;
+    min-width: 0;
   }
 }
 

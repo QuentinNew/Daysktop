@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.chat-message {
+  font: var(--mat-sys-body-medium);
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+:host(.chat-message--right) .chat-message {
+  text-align: right;
+}

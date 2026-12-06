@@ -65,18 +65,34 @@
         @if (selectedMediaTab() === 2) {
           <div class="calendar-page__side-panel-chat">
             <div class="calendar-page__side-panel-chat-list" #chatContainer (scroll)="onChatScroll($event)">
-              @for (message of chatMessages; track $index) {
-                <app-speech-bubble
-                  class="calendar-page__side-panel-chat-bubble"
-                  [class.calendar-page__side-panel-chat-bubble--right]="message.color === 'dark'"
-                  [color]="message.color"
-                  [tailPosition]="message.tailPosition"
-                >
-                  {{ message.text }}
-                </app-speech-bubble>
+              @for (message of chatMessages(); track $index) {
+                @if (message.sender === 'user') {
+                  <app-chat-message class="calendar-page__side-panel-chat-message" align="right">
+                    {{ message.text }}
+                  </app-chat-message>
+                } @else {
+                  <div class="calendar-page__side-panel-chat-message calendar-page__side-panel-chat-message--left">
+                    {{ message.text }}
+                  </div>
+                }
               }
             </div>
             <app-scroll-bar [progress]="chatScrollProgress()" (progressChange)="onChatScrollBarChange($event)" />
+            <div class="calendar-page__side-panel-chat-input" (keydown)="onChatInputKeydown($event)">
+              <app-text-field
+                label="Message"
+                [value]="chatInput()"
+                (valueChange)="chatInput.set($event)"
+              />
+              <app-button
+                variant="text"
+                [iconOnly]="true"
+                [disabled]="!chatInput().trim()"
+                (click)="sendChatMessage()"
+              >
+                <app-icon name="arrow-right" />
+              </app-button>
+            </div>
           </div>
         }
       </app-text-tile>
