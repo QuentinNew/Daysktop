@@ -78,20 +78,24 @@
               }
             </div>
             <app-scroll-bar [progress]="chatScrollProgress()" (progressChange)="onChatScrollBarChange($event)" />
-            <div class="calendar-page__side-panel-chat-input" (keydown)="onChatInputKeydown($event)">
-              <app-text-field
-                label="Message"
+            <div class="calendar-page__side-panel-chat-input">
+              <input
+                class="calendar-page__side-panel-chat-input-field"
+                type="text"
+                placeholder="Ask"
                 [value]="chatInput()"
-                (valueChange)="chatInput.set($event)"
+                (input)="chatInput.set($any($event.target).value)"
+                (keydown)="onChatInputKeydown($event)"
               />
-              <app-button
-                variant="text"
-                [iconOnly]="true"
+              <button
+                type="button"
+                class="calendar-page__side-panel-chat-send"
                 [disabled]="!chatInput().trim()"
                 (click)="sendChatMessage()"
+                aria-label="Send"
               >
-                <app-icon name="arrow-right" />
-              </app-button>
+                <app-icon name="arrow-right" [size]="20" />
+              </button>
             </div>
           </div>
         }

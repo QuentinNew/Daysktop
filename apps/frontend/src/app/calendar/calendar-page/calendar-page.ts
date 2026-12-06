@@ -12,7 +12,6 @@ import { Tabs } from '../../ui/atoms/tabs/tabs';
 import { Button } from '../../ui/atoms/button/button';
 import { Icon } from '../../ui/atoms/icon/icon';
 import { ChatMessage } from '../../ui/atoms/chat-message/chat-message';
-import { TextField } from '../../ui/atoms/text-field/text-field';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { MediaService } from '../../media/media.service';
 import { Media } from '../../media/media.model';
@@ -41,7 +40,6 @@ function isSameMonth(a: Date, b: Date): boolean {
     Icon,
     EntrySearchPanel,
     ChatMessage,
-    TextField,
     ScrollBar,
   ],
   templateUrl: './calendar-page.html',

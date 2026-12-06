@@ -82,7 +82,6 @@ app-scroll-bar {
 
 .calendar-page__side-panel-chat-message {
   align-self: flex-end;
-  max-width: 85%;
 
   &--left {
     align-self: flex-start;
@@ -91,13 +90,43 @@ app-scroll-bar {
 
 .calendar-page__side-panel-chat-input {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
   padding-top: 12px;
+}
 
-  app-text-field {
-    flex: 1;
-    min-width: 0;
+.calendar-page__side-panel-chat-input-field {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 20px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  outline: none;
+
+  &::placeholder {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.calendar-page__side-panel-chat-send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
 }
 
