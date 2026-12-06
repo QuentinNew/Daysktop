@@ -1,5 +1,6 @@
 :host {
-  display: inline-block;
+  display: inline-flex;
+  flex-direction: column;
 }
 
 .text-tile {
@@ -10,4 +11,8 @@
   color: var(--mat-sys-on-secondary);
   font: var(--mat-sys-body-medium);
   text-align: left;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }

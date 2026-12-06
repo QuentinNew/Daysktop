@@ -41,6 +41,10 @@
   flex-direction: column;
   overflow: hidden;
   max-height: calc(100vh - 10rem);
+
+  app-tabs {
+    flex-shrink: 0;
+  }
 }
 
 .calendar-page__side-panel-header {
