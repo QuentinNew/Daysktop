@@ -63,12 +63,12 @@ export class CalendarPage {
       { text: '...', sender: 'typing' },
     ]);
     this.chatInput.set('');
-    this.scrollChatToBottom();
+    setTimeout(() => this.scrollChatToBottom());
     setTimeout(() => {
       this.chatMessages.update((messages) =>
         messages.map((m) => (m.sender === 'typing' ? { text: 'AI response not yet implemented', sender: 'ai' as const } : m)),
       );
-      this.scrollChatToBottom();
+      setTimeout(() => this.scrollChatToBottom());
     }, 1000);
   }
 
