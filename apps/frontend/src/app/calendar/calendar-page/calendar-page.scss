@@ -36,6 +36,14 @@
   }
 }
 
+.calendar-page__side-panel {
+  align-self: stretch;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .calendar-page__side-panel-header {
   display: flex;
   align-items: center;
