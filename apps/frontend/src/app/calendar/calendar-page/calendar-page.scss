@@ -45,6 +45,13 @@
   app-tabs {
     flex-shrink: 0;
   }
+
+  &::ng-deep .text-tile {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .calendar-page__side-panel-header {
