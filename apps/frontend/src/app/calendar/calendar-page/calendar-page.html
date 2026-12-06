@@ -65,18 +65,38 @@
         @if (selectedMediaTab() === 2) {
           <div class="calendar-page__side-panel-chat">
             <div class="calendar-page__side-panel-chat-list" #chatContainer (scroll)="onChatScroll($event)">
-              @for (message of chatMessages; track $index) {
-                <app-speech-bubble
-                  class="calendar-page__side-panel-chat-bubble"
-                  [class.calendar-page__side-panel-chat-bubble--right]="message.color === 'dark'"
-                  [color]="message.color"
-                  [tailPosition]="message.tailPosition"
-                >
-                  {{ message.text }}
-                </app-speech-bubble>
+              @for (message of chatMessages(); track $index) {
+                @if (message.sender === 'user') {
+                  <app-chat-message class="calendar-page__side-panel-chat-message" align="right">
+                    {{ message.text }}
+                  </app-chat-message>
+                } @else {
+                  <div class="calendar-page__side-panel-chat-message calendar-page__side-panel-chat-message--left">
+                    {{ message.text }}
+                  </div>
+                }
               }
             </div>
             <app-scroll-bar [progress]="chatScrollProgress()" (progressChange)="onChatScrollBarChange($event)" />
+            <div class="calendar-page__side-panel-chat-input">
+              <input
+                class="calendar-page__side-panel-chat-input-field"
+                type="text"
+                placeholder="Ask"
+                [value]="chatInput()"
+                (input)="chatInput.set($any($event.target).value)"
+                (keydown)="onChatInputKeydown($event)"
+              />
+              <button
+                type="button"
+                class="calendar-page__side-panel-chat-send"
+                [disabled]="!chatInput().trim()"
+                (click)="sendChatMessage()"
+                aria-label="Send"
+              >
+                <app-icon name="arrow-right" [size]="20" />
+              </button>
+            </div>
           </div>
         }
       </app-text-tile>
