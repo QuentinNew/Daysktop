@@ -72,7 +72,11 @@
                   </app-chat-message>
                 } @else {
                   <div class="calendar-page__side-panel-chat-message calendar-page__side-panel-chat-message--left">
-                    {{ message.text }}
+                    <app-ai-chat-message
+                      [text]="message.text"
+                      [entries]="entries()"
+                      (entrySelect)="onEntrySelect($event)"
+                    />
                   </div>
                 }
               }

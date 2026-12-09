@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+.ai-chat-message {
+  font: var(--mat-sys-body-medium);
+  white-space: pre-wrap;
+  word-break: break-word;
+}

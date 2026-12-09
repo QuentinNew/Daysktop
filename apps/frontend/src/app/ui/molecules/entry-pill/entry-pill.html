@@ -1,0 +1,4 @@
+<button type="button" class="entry-pill" [style.--mood-color]="color()" (click)="select.emit()">
+  <app-mood [face]="face()" [color]="color()" [size]="20" />
+  <span class="entry-pill__label">{{ label() }}</span>
+</button>

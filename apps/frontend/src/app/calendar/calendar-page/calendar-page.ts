@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject, startWith, switchMap } from 'rxjs';
 import { EntriesService } from '../../entries/entries.service';
-import { toEntryViewModel } from '../../entries/entry-view-model';
+import { EntryViewModel, toEntryViewModel } from '../../entries/entry-view-model';
 import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
 import { Calendar, CalendarEntry } from '../../ui/organisms/calendar/calendar';
 import { TextTile } from '../../ui/layout/text-tile/text-tile';
@@ -12,6 +12,7 @@ import { Tabs } from '../../ui/atoms/tabs/tabs';
 import { Button } from '../../ui/atoms/button/button';
 import { Icon } from '../../ui/atoms/icon/icon';
 import { ChatMessage } from '../../ui/atoms/chat-message/chat-message';
+import { AiChatMessage } from '../../ui/molecules/ai-chat-message/ai-chat-message';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { MediaService } from '../../media/media.service';
 import { Media } from '../../media/media.model';
@@ -40,6 +41,7 @@ function isSameMonth(a: Date, b: Date): boolean {
     Icon,
     EntrySearchPanel,
     ChatMessage,
+    AiChatMessage,
     ScrollBar,
   ],
   templateUrl: './calendar-page.html',
@@ -66,7 +68,14 @@ export class CalendarPage {
     setTimeout(() => this.scrollChatToBottom());
     setTimeout(() => {
       this.chatMessages.update((messages) =>
-        messages.map((m) => (m.sender === 'typing' ? { text: 'AI response not yet implemented', sender: 'ai' as const } : m)),
+        messages.map((m) =>
+          m.sender === 'typing'
+            ? {
+                text: 'Sure! Your highlight of the current month was <entry id=1 />. You went hiking and slept well.',
+                sender: 'ai' as const,
+              }
+            : m,
+        ),
       );
       setTimeout(() => this.scrollChatToBottom());
     }, 1000);
@@ -152,7 +161,7 @@ export class CalendarPage {
 
   private readonly entriesService = inject(EntriesService);
 
-  private readonly entries = toSignal(this.entriesService.list(), { initialValue: [] });
+  protected readonly entries = toSignal(this.entriesService.list(), { initialValue: [] });
 
   protected readonly selectedActivityIds = signal<number[]>([]);
   protected readonly searchKeyword = signal('');
@@ -235,6 +244,11 @@ export class CalendarPage {
 
   protected changeMonth(date: Date): void {
     this.displayedMonth.set(date);
+  }
+
+  protected onEntrySelect(entry: EntryViewModel): void {
+    this.selectDay(entry.date);
+    this.changeMonth(new Date(entry.date.getFullYear(), entry.date.getMonth(), 1));
   }
 
   @HostListener('window:keydown', ['$event'])
