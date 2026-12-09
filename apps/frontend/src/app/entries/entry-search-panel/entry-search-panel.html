@@ -1,12 +1,4 @@
 <div class="entry-search-panel">
-  <app-activity-picker
-    class="entry-search-panel__activities"
-    [groups]="activityGroups()"
-    [selected]="activityIds()"
-    [multiple]="true"
-    [maxHeight]="'480px'"
-    (toggle)="toggleActivity($event)"
-  />
   <div class="entry-search-panel__search-bar">
     <app-search-bar
       [value]="keyword()"
@@ -18,4 +10,12 @@
       <app-icon name="search" />
     </app-button>
   </div>
+  <app-activity-picker
+    class="entry-search-panel__activities"
+    [groups]="activityGroups()"
+    [selected]="activityIds()"
+    [multiple]="true"
+    [maxHeight]="'480px'"
+    (toggle)="toggleActivity($event)"
+  />
 </div>

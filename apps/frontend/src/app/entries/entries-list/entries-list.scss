@@ -22,12 +22,22 @@ h1 {
 }
 
 // Fixed to the right of the 800px column, beyond the scroll-bar.
+// Pinned to the top and capped above the fixed menubar (92px clearance,
+// same as the scroll-bar's bottom offset) so the search bar on top of the
+// panel is always visible.
 .search-panel {
   position: fixed;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 32px;
   left: calc(50% + 440px);
+  max-height: calc(100vh - 124px);
   z-index: 10;
+
+  &::ng-deep .text-tile {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 124px);
+    overflow: hidden;
+  }
 }
 
 app-scroll-bar {

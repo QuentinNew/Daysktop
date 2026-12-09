@@ -26,7 +26,7 @@ const MENUBAR_ENTRIES: MenubarEntry[] = [
   styleUrl: './menubar.scss',
 })
 export class Menubar {
-  readonly selected = input<MenubarItem>('entries');
+  readonly selected = input<MenubarItem | undefined>();
   readonly width = input(480);
   readonly itemSelect = output<MenubarItem>();
 

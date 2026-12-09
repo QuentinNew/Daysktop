@@ -43,6 +43,9 @@
   position: relative;
   align-self: stretch;
   flex: 0 0 288px;
+  // Never taller than the viewport minus the page top offset (4rem) and the
+  // fixed menubar (92px clearance), so the panel's bottom stays visible.
+  max-height: calc(100vh - 4rem - 92px);
 
   app-tabs {
     flex-shrink: 0;
@@ -62,12 +65,22 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-shrink: 0;
 }
 
 .calendar-page__side-panel-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 16px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .calendar-page__side-panel-chat {
