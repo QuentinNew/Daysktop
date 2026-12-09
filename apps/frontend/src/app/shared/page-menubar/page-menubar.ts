@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router, UrlTree } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { Menubar, MenubarItem } from '../../ui/molecules/menubar/menubar';
@@ -11,8 +11,8 @@ const ROUTES: Partial<Record<MenubarItem, string>> = {
   activities: '/activities',
 };
 
-function selectedFromUrl(url: string): MenubarItem | undefined {
-  const segment = url.split('/')[1];
+function selectedFromUrl(urlTree: UrlTree): MenubarItem | undefined {
+  const segment = urlTree.root.children['primary']?.segments[0]?.path;
   if (segment === 'search') {
     return 'entries';
   }
@@ -36,7 +36,7 @@ export class PageMenubar {
     { initialValue: this.router.url },
   );
 
-  protected readonly selected = computed(() => selectedFromUrl(this.url()));
+  protected readonly selected = computed(() => selectedFromUrl(this.router.parseUrl(this.url())));
 
   protected onItemSelect(item: MenubarItem): void {
     const path = ROUTES[item];
