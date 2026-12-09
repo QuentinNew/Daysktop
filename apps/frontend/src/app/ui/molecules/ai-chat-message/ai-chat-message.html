@@ -1,0 +1,14 @@
+<div class="ai-chat-message">
+  @for (segment of segments(); track $index) {
+    @if (segment.entry; as entry) {
+      <app-entry-pill
+        [date]="entry.date"
+        [face]="entry.moodFace"
+        [color]="entry.moodColor"
+        (select)="entrySelect.emit(entry)"
+      />
+    } @else {
+      {{ segment.text }}
+    }
+  }
+</div>
