@@ -1,11 +1,22 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
 .entry-search-panel {
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 16px 0;
+  flex: 1;
+  min-height: 0;
 }
 
+// The picker takes the space left under the pinned search bar and scrolls internally.
 .entry-search-panel__activities {
+  flex: 1;
   min-height: 0;
 }
 
