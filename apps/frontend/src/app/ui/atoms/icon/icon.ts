@@ -13,7 +13,10 @@ export type IconName =
   | 'circle-check'
   | 'circle-x'
   | 'circle-plus'
-  | 'pencil';
+  | 'pencil'
+  | 'upload'
+  | 'trash'
+  | 'file';
 
 export type ActivityIconName =
   | 'balloon'

@@ -3,8 +3,12 @@
   <div class="settings-page__content">
     <app-tile-with-title title="Import / Export" [width]="560">
       <p>You can import your .dailyo file here.</p>
-      <p>Accepted types : .daylio, .json</p>
-      <input type="file" class="file-upload" accept=".daylio,.json" (change)="onImportFileSelected($event)">
+      <app-file-uploader
+        [acceptedExtensions]="['.daylio', '.json']"
+        [file]="fileSelected"
+        (fileChange)="onFileChange($event)"
+        (error)="onFileError($event)"
+      ></app-file-uploader>
       <app-button [disabled]="importButtonDisabled()" (click)="onImport()">Import</app-button>
 
       <div class="tile-row">
