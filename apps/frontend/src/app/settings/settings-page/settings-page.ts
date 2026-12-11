@@ -8,6 +8,7 @@ import { ExportService } from '../export.service';
 import { EntriesService } from '../../entries/entries.service';
 import { ConfirmDialog } from '../../ui/organisms/confirm-dialog/confirm-dialog';
 import { Notification, NotificationVariant } from '../../ui/organisms/notification/notification';
+import { FileUploader } from '../../ui/molecules/file-uploader/file-uploader';
 
 interface SettingsNotification {
   variant: NotificationVariant;
@@ -17,7 +18,7 @@ interface SettingsNotification {
 
 @Component({
   selector: 'app-settings-page',
-  imports: [TileWithTitle, Button, Notification],
+  imports: [TileWithTitle, Button, Notification, FileUploader],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })
@@ -33,11 +34,13 @@ export class SettingsPage {
 
   protected readonly notification = signal<SettingsNotification | null>(null);
 
-  public onImportFileSelected(event: Event): void {
-    if (event.target instanceof HTMLInputElement && event.target.files && event.target.files.length > 0) {
-      this.fileSelected = event.target.files[0];
-      this.importButtonDisabled.set(false)
-    }
+  protected onFileChange(file: File | null): void {
+    this.fileSelected = file;
+    this.importButtonDisabled.set(!file);
+  }
+
+  protected onFileError(message: string): void {
+    this.notification.set({ variant: 'error', title: message });
   }
 
   protected onImport(): void {

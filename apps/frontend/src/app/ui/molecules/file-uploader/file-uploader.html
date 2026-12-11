@@ -1,0 +1,27 @@
+@if (file(); as selected) {
+  <div class="file-card">
+    <app-icon name="file" [size]="40" class="file-card__icon" />
+    <div class="file-card__meta">
+      <span class="file-card__name" [title]="selected.name">{{ selected.name }}</span>
+      <span class="file-card__size">{{ fileSize() }}</span>
+    </div>
+    <button type="button" class="file-card__remove" aria-label="Remove file" (click)="onRemove()">
+      <app-icon name="trash" [size]="24" />
+    </button>
+  </div>
+} @else {
+  <button
+    type="button"
+    class="drop-zone"
+    [class.drop-zone--dragover]="isDragOver()"
+    (click)="onZoneClick()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)"
+  >
+    <app-icon name="upload" [size]="40" />
+    <span class="drop-zone__label">Upload a file</span>
+    <span class="drop-zone__extensions">{{ acceptedLabel() }}</span>
+  </button>
+}
+<input #fileInput type="file" class="file-input" [accept]="acceptAttr()" (change)="onInputChange($event)" />
