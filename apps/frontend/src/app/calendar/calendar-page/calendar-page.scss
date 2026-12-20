@@ -13,6 +13,9 @@
 
 .calendar-page__main {
   padding-top: 1rem;
+  // Fill the viewport down to the fixed menubar: what is left once the page
+  // paddings (3rem top, 6rem bottom, which clears the menubar) are taken out.
+  min-height: calc(100vh - 10rem);
   display: flex;
   flex-direction: row;
   flex: 1;
@@ -194,4 +197,32 @@ app-scroll-bar {
   background: none;
   color: var(--mat-sys-primary);
   cursor: pointer;
+}
+
+// The calendar grows with the row (it is the tallest column), spreading its
+// week rows over the extra height.
+app-calendar {
+  display: flex;
+  flex-direction: column;
+
+  &::ng-deep app-text-tile {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  &::ng-deep .text-tile {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  &::ng-deep .calendar__grid {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+
+  &::ng-deep .calendar__cell {
+    justify-content: center;
+  }
 }
