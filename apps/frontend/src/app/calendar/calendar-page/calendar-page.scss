@@ -13,8 +13,6 @@
 
 .calendar-page__main {
   padding-top: 1rem;
-  // Fill the viewport down to the fixed menubar: what is left once the page
-  // paddings (3rem top, 6rem bottom, which clears the menubar) are taken out.
   min-height: calc(100vh - 10rem);
   display: flex;
   flex-direction: row;
@@ -23,8 +21,6 @@
   gap: 3rem;
 }
 
-// The entry is taken out of flow so its (potentially very long) note never
-// grows the row: the row height is set by the calendar, and the entry fills it.
 .calendar-page__entry {
   position: relative;
   flex: 0 0 auto;
@@ -39,22 +35,15 @@
   }
 }
 
-// Tabbed panel on top, music player below. The column stretches to the row
-// height (set by the calendar) and the panel takes what the player leaves.
 .calendar-page__side {
   display: flex;
   flex-direction: column;
   gap: 16px;
   align-self: stretch;
   flex: 0 0 288px;
-  // Never taller than the viewport minus the page top offset (4rem) and the
-  // fixed menubar (92px clearance), so the player's bottom stays visible.
   max-height: calc(100vh - 4rem - 92px);
 }
 
-// Same trick as .calendar-page__entry: the host takes the remaining column
-// height while its content is taken out of flow, so a long media grid or chat
-// never grows the row past the calendar.
 .calendar-page__side-panel {
   position: relative;
   flex: 1;

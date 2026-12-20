@@ -1,6 +1,3 @@
-// Fixed size, scaled from the mockup (951 x 307 px). The card is as wide as the
-// 288 px media tile above it; the disk is centred on the card's left edge and
-// overhangs into the margin, slightly taller than the card.
 :host {
   display: block;
   flex: none;
@@ -52,8 +49,6 @@
   width: 93px;
   height: 93px;
   border-radius: 50%;
-  // Always attached and only paused, so stopping keeps the angle and resuming
-  // continues from it instead of snapping back to 0deg.
   animation: music-player-spin 6s linear infinite paused;
 
   &--spinning {
@@ -136,7 +131,6 @@
   color: var(--mat-sys-primary);
 }
 
-// The play button touches the disk's right edge, as in the mockup.
 .music-player__controls {
   position: absolute;
   right: 12px;
@@ -169,6 +163,5 @@
 .music-player__seek {
   flex: 1;
   min-width: 0;
-  // The scroll bar stretches by default; centre it on the play button instead.
   align-self: center;
 }

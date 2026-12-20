@@ -29,7 +29,6 @@ export class ImageFramer {
   readonly focalX = input(50);
   readonly focalY = input(50);
   readonly round = input(false);
-  /** When false the image is only displayed: no drag, no wheel zoom. */
   readonly interactive = input(true);
 
   readonly framingChange = output<ImageFraming>();

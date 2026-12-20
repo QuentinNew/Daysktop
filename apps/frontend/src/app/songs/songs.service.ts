@@ -25,7 +25,6 @@ function toFormData(input: SongInput, audio: File | null): FormData {
 }
 
 export function songAudioUrl(song: Pick<Song, 'id' | 'audioPath'>): string {
-  // audioPath changes whenever the mp3 is replaced, which busts the browser cache.
   return `/api/songs/${song.id}/audio?f=${encodeURIComponent(song.audioPath ?? '')}`;
 }
 

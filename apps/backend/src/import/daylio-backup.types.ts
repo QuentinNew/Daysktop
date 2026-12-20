@@ -24,7 +24,6 @@ export interface DaylioCustomMood {
 
 export interface DaylioDayEntry {
   id: number;
-  /** 0-indexed, like JS Date#getMonth() */
   month: number;
   day: number;
   year: number;
@@ -55,13 +54,11 @@ export interface ExportedSong {
   id: number;
   name: string;
   source: string;
-  /** File name relative to SONGS_DIR; the mp3 itself is not exported. */
   audioPath: string | null;
   picture: string;
   zoom: number;
   focalX: number;
   focalY: number;
-  /** Absent from exports made before the start time existed. */
   startTime?: number;
   months: ExportedMediaMonth[];
 }
@@ -71,7 +68,6 @@ export interface DaylioBackup {
   tags: DaylioTag[];
   customMoods: DaylioCustomMood[];
   dayEntries: DaylioDayEntry[];
-  /** Only present in Daysktop's own exports; absent from real Daylio backups. */
   media?: ExportedMedia[];
   songs?: ExportedSong[];
 }

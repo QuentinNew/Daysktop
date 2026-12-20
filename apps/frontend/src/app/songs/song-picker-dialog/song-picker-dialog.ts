@@ -17,7 +17,6 @@ export interface SongPickerDialogData {
   year: number;
   month: number;
   songId?: number;
-  /** True when the song is already assigned to this month (opened from the player's pencil). */
   assigned?: boolean;
 }
 
@@ -52,7 +51,6 @@ export class SongPickerDialog implements OnDestroy {
   protected readonly editing = signal<EditingSong | null>(null);
   protected readonly busy = signal(false);
   protected readonly audioError = signal('');
-  /** True once the library or the month assignment changed, so the page must refresh. */
   private changed = false;
 
   protected readonly editingValid = computed(() => {
@@ -88,7 +86,6 @@ export class SongPickerDialog implements OnDestroy {
   protected readonly previewProgress = computed(() =>
     this.previewDuration() > 0 ? this.previewTime() / this.previewDuration() : 0,
   );
-  /** What the preview plays: the freshly picked file, else the stored mp3. */
   private readonly previewSource = computed(() => {
     const editing = this.editing();
     if (editing?.audio) {
@@ -261,7 +258,6 @@ export class SongPickerDialog implements OnDestroy {
     }
   }
 
-  /** Autofills the name from the mp3 tags, unless the user typed one in the meantime. */
   private async fillNameFrom(file: File): Promise<void> {
     const title = await readMp3Title(file);
     const current = this.editing();

@@ -19,7 +19,6 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { SongsService } from './songs.service.js';
 import { audioExists, audioFilePath, MAX_AUDIO_BYTES } from './songs.storage.js';
 
-// Multipart fields all arrive as strings (or are absent).
 type SongBody = Record<string, unknown>;
 
 interface AssignMonthBody {
@@ -119,7 +118,6 @@ export class SongsController {
     if (!song.audioPath || !(await audioExists(song.audioPath))) {
       throw new NotFoundException(`Song ${id} has no audio`);
     }
-    // sendFile handles Range requests, which the seek bar relies on.
     res.type('audio/mpeg').sendFile(audioFilePath(song.audioPath));
   }
 

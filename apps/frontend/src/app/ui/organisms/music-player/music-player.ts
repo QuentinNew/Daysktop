@@ -26,18 +26,15 @@ function formatTime(seconds: number, padMinutes: boolean): string {
   styleUrl: './music-player.scss',
 })
 export class MusicPlayer {
-  /** Null shows the "add a music" state. */
   readonly song = input<MusicPlayerSong | null>(null);
   readonly playing = input(false);
   readonly currentTime = input(0);
   readonly duration = input(0);
-  /** The song exists but its mp3 is not on the server: playback is disabled. */
   readonly audioMissing = input(false);
 
   readonly addClick = output<void>();
   readonly editClick = output<void>();
   readonly playToggle = output<void>();
-  /** Requested position, in seconds. */
   readonly seek = output<number>();
 
   /** @ignore */

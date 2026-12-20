@@ -4,14 +4,8 @@ import { songAudioUrl } from './songs.service';
 
 export const FADE_OUT_MS = 300;
 export const FADE_IN_MS = 600;
-/** Silence between the end of a fade-out and the start of the next song. */
 export const GAP_MS = 400;
 
-/**
- * Plays the song of the displayed month: loops it, fades between songs and
- * remembers a manual pause. App-wide, so the music keeps playing across pages
- * and there is only ever one audio element.
- */
 @Injectable({ providedIn: 'root' })
 export class SongPlayback {
   readonly playing = signal(false);
@@ -22,7 +16,6 @@ export class SongPlayback {
   private currentKey: string | null = null;
   private userPaused = false;
   private suspended = false;
-  /** Bumped on every change of song so a stale fade or play() never wins. */
   private generation = 0;
 
   constructor() {
@@ -33,7 +26,6 @@ export class SongPlayback {
     this.audio.addEventListener('pause', () => this.playing.set(false));
   }
 
-  /** Switches to `song` (or silence). Does nothing when it is already the loaded one. */
   async load(song: Song | null): Promise<void> {
     const key = song?.hasAudio ? `${song.id}:${song.audioPath}` : null;
     if (key === this.currentKey) {
@@ -81,7 +73,6 @@ export class SongPlayback {
     }
   }
 
-  /** Silences the page music (e.g. while a preview plays); `resume` restores it. */
   suspend(): void {
     this.suspended = !this.audio.paused;
     this.audio.pause();
@@ -104,13 +95,11 @@ export class SongPlayback {
     try {
       await this.audio.play();
     } catch {
-      // Autoplay refused by the browser: stay paused until the user presses play.
       return;
     }
     await this.fadeTo(1, FADE_IN_MS, generation);
   }
 
-  /** Ramps the volume; resolves early when a newer generation takes over. */
   private fadeTo(target: number, durationMs: number, generation: number): Promise<void> {
     const from = this.audio.volume;
     if (this.audio.paused || from === target) {

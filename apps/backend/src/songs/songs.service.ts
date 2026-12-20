@@ -28,7 +28,6 @@ export class SongsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(userId: number, input: SongInput, audio: Buffer) {
-    // The file name needs the song id, so the row comes first.
     const created = await this.prisma.song.create({ data: { userId, ...input } });
     const audioPath = audioFileName(created.id, created.name);
     try {
@@ -71,7 +70,6 @@ export class SongsService {
 
   async update(userId: number, id: number, input: UpdateSongInput, audio?: Buffer) {
     const existing = await this.findOne(userId, id);
-    // The file name follows the song name; a song without audio keeps none.
     const audioPath =
       audio || existing.audioPath ? audioFileName(id, input.name ?? existing.name) : null;
     if (audio && audioPath) {

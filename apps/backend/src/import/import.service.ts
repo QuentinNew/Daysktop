@@ -185,7 +185,6 @@ export class ImportService {
     return media.length;
   }
 
-  /** Replaces the user's songs; audio files are never touched, only their relative paths are restored. */
   private async importSongs(
     tx: PrismaTx,
     songs: ExportedSong[] | undefined,

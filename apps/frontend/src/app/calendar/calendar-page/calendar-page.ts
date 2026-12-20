@@ -186,7 +186,6 @@ export class CalendarPage {
   protected readonly playback = inject(SongPlayback);
   private readonly songsService = inject(SongsService);
   private readonly songsRefresh$ = new Subject<void>();
-  /** Undefined until the first load, so an empty list is never mistaken for "no songs". */
   private readonly songs = toSignal(
     this.songsRefresh$.pipe(
       startWith(undefined),
@@ -284,8 +283,6 @@ export class CalendarPage {
 
   private readonly displayedMonth = signal<Date | null>(null);
 
-  // Leaving the page does not touch the music; coming back must not stop it
-  // while the songs reload.
   private readonly syncPlayback = effect(() => {
     if (this.songs()) {
       void this.playback.load(this.monthSong());
