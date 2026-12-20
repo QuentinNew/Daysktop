@@ -7,7 +7,7 @@
     <app-mood [face]="moodFace()" [color]="moodColor()" [size]="56" />
 
     <div class="entry__mood-info">
-      <span class="entry__mood-name" [style.color]="moodColor()">{{ moodName() }}</span>
+      <span class="entry__mood-name" [style.color]="moodColor()">{{ moodName() ?? ('entries.noMood' | translate) }}</span>
 
       <div class="entry__activities">
         @for (activity of activities(); track activity.label) {
@@ -25,6 +25,6 @@
       }
     </div>
   } @else {
-    <p class="entry__note entry__note--empty">No note for this day</p>
+    <p class="entry__note entry__note--empty">{{ 'entries.noNote' | translate }}</p>
   }
 </app-text-tile>

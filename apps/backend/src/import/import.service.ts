@@ -6,11 +6,13 @@ import type {
   DaylioBackup,
   DaylioDayEntry,
   ExportedMedia,
+  ExportedSettings,
   ExportedSong,
 } from './daylio-backup.types.js';
 import { parseBackupBuffer } from './daylio-archive.js';
 import { DaylioImportError } from './import.errors.js';
 import { isSafeAudioPath } from '../songs/songs.storage.js';
+import { isLanguage } from '../settings/language.js';
 
 type PrismaTx = Prisma.TransactionClient;
 
@@ -131,6 +133,7 @@ export class ImportService {
 
         const mediaImported = await this.importMedia(tx, backup.media, userId);
         const songsImported = await this.importSongs(tx, backup.songs, userId);
+        await this.importSettings(tx, backup.settings, userId);
 
         return {
           groupsImported: groupIdByDaylioId.size,
@@ -237,6 +240,21 @@ export class ImportService {
     }
 
     return songs.length;
+  }
+
+  private async importSettings(
+    tx: PrismaTx,
+    settings: ExportedSettings | undefined,
+    userId: number,
+  ): Promise<void> {
+    const language = settings?.language ?? null;
+    if (language === null) {
+      return;
+    }
+    if (!isLanguage(language)) {
+      throw new DaylioImportError(`Unsupported language "${String(language)}"`);
+    }
+    await tx.user.update({ where: { id: userId }, data: { language } });
   }
 
   private async importGroups(

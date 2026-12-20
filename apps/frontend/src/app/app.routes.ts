@@ -4,27 +4,27 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'calendar' },
   {
     path: 'entries',
-    title: 'Entries',
+    title: 'pages.entries',
     loadComponent: () => import('./entries/entries-list/entries-list').then((m) => m.EntriesList),
   },
   {
     path: 'search',
-    title: 'Search results',
+    title: 'pages.search',
     loadComponent: () => import('./entries/entries-list/entries-list').then((m) => m.EntriesList),
   },
   {
     path: 'calendar',
-    title: 'Calendar',
+    title: 'pages.calendar',
     loadComponent: () => import('./calendar/calendar-page/calendar-page').then((m) => m.CalendarPage),
   },
   {
     path: 'settings',
-    title: 'Settings',
+    title: 'pages.settings',
     loadComponent: () => import('./settings/settings-page/settings-page').then((m) => m.SettingsPage),
   },
   {
     path: 'activities',
-    title: 'Activities',
+    title: 'pages.activities',
     loadComponent: () =>
       import('./activities/activities-page/activities-page').then((m) => m.ActivitiesPage),
   },

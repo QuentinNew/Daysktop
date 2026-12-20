@@ -16,7 +16,7 @@ export interface EntryViewModel {
   date: Date;
   moodFace: MoodFace;
   moodColor: string;
-  moodName: string;
+  moodName: string | null;
   activities: EntryActivity[];
   note: string;
 }
@@ -32,7 +32,7 @@ export function toEntryViewModel(entry: Entry): EntryViewModel {
     date: parseLocalDate(entry.localDate),
     moodFace: entry.mood ? MOOD_GROUP_FACES[entry.mood.moodGroupId] : 'neutral',
     moodColor: entry.mood?.color ?? 'var(--mat-sys-primary)',
-    moodName: entry.mood?.name ?? 'No mood',
+    moodName: entry.mood?.name ?? null,
     activities: entry.activities.map((activity) => ({
       label: activity.name,
       icon: resolveActivityIcon(activity.icon),

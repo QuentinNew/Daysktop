@@ -1,5 +1,5 @@
 <div class="song-picker-dialog">
-  <h2 class="song-picker-dialog__title">Music</h2>
+  <h2 class="song-picker-dialog__title">{{ 'music.title' | translate }}</h2>
 
   <div class="song-picker-dialog__toolbar">
     <app-search-bar [value]="search()" (valueChange)="search.set($event)" />
@@ -43,9 +43,9 @@
             <app-tile [width]="80" [height]="80" color="var(--mat-sys-surface-variant)" />
           }
 
-          <app-text-field label="Name" [value]="editing.name" (valueChange)="updateField('name', $event)" />
-          <app-text-field label="Source" [value]="editing.source" (valueChange)="updateField('source', $event)" />
-          <app-text-field label="Image URL" [value]="editing.picture" (valueChange)="updatePicture($event)" />
+          <app-text-field [label]="'common.name' | translate" [value]="editing.name" (valueChange)="updateField('name', $event)" />
+          <app-text-field [label]="'music.source' | translate" [value]="editing.source" (valueChange)="updateField('source', $event)" />
+          <app-text-field [label]="'common.imageUrl' | translate" [value]="editing.picture" (valueChange)="updatePicture($event)" />
 
           <app-file-uploader
             [accept]="['.mp3']"
@@ -58,7 +58,7 @@
               <button
                 type="button"
                 class="song-picker-dialog__preview-play"
-                [attr.aria-label]="previewPlaying() ? 'Pause preview' : 'Play preview'"
+                [attr.aria-label]="(previewPlaying() ? 'music.pausePreview' : 'music.playPreview') | translate"
                 (click)="togglePreview()"
               >
                 <app-icon [name]="previewPlaying() ? 'player-pause' : 'player-play'" [size]="16" />
@@ -75,49 +75,49 @@
             </div>
             <div class="song-picker-dialog__start">
               <label class="song-picker-dialog__start-field">
-                <span class="song-picker-dialog__hint">Starts at</span>
+                <span class="song-picker-dialog__hint">{{ 'music.startsAt' | translate }}</span>
                 <input
                   class="song-picker-dialog__start-input"
                   type="text"
                   inputmode="numeric"
                   placeholder="0:00"
-                  aria-label="Start time (m:ss)"
+                  [attr.aria-label]="'music.startTime' | translate"
                   [value]="formatTime(editing.startTime)"
                   (change)="onStartTimeInput($event)"
                   (keydown.enter)="$any($event.target).blur()"
                 />
               </label>
-              <app-button variant="outlined" (click)="setStartHere()">Set start here</app-button>
+              <app-button variant="outlined" (click)="setStartHere()">{{ 'music.setStartHere' | translate }}</app-button>
             </div>
           }
           @if (audioError()) {
-            <span class="song-picker-dialog__hint song-picker-dialog__hint--error">{{ audioError() }}</span>
+            <span class="song-picker-dialog__hint song-picker-dialog__hint--error">{{ audioError() | translate }}</span>
           } @else if (editing.id !== null && !editing.audio && !canPreview()) {
             <span class="song-picker-dialog__hint">
-              Audio missing: upload the mp3 again.
+              {{ 'music.audioMissingHint' | translate }}
             </span>
           }
         </div>
 
         <div class="song-picker-dialog__form-actions">
           @if (editing.id !== null) {
-            <app-button variant="filled" color="error" [disabled]="busy()" (click)="delete()">Delete</app-button>
+            <app-button variant="filled" color="error" [disabled]="busy()" (click)="delete()">{{ 'common.delete' | translate }}</app-button>
           }
           @if (canRemoveFromMonth()) {
-            <app-button variant="outlined" [disabled]="busy()" (click)="removeFromMonth()">Remove</app-button>
+            <app-button variant="outlined" [disabled]="busy()" (click)="removeFromMonth()">{{ 'common.remove' | translate }}</app-button>
           }
-          <app-button variant="filled" [disabled]="!editingValid() || busy()" (click)="save()">Save</app-button>
+          <app-button variant="filled" [disabled]="!editingValid() || busy()" (click)="save()">{{ 'common.save' | translate }}</app-button>
         </div>
       } @else {
         <div class="song-picker-dialog__new-buttons">
-          <app-button variant="filled" (click)="startNew()">New song</app-button>
+          <app-button variant="filled" (click)="startNew()">{{ 'music.new' | translate }}</app-button>
         </div>
       }
     </div>
   </div>
 
   <div class="song-picker-dialog__actions">
-    <app-button variant="outlined" [disabled]="busy()" (click)="cancel()">Cancel</app-button>
-    <app-button variant="filled" [disabled]="!editingValid() || busy()" (click)="confirm()">Select</app-button>
+    <app-button variant="outlined" [disabled]="busy()" (click)="cancel()">{{ 'common.cancel' | translate }}</app-button>
+    <app-button variant="filled" [disabled]="!editingValid() || busy()" (click)="confirm()">{{ 'common.select' | translate }}</app-button>
   </div>
 </div>

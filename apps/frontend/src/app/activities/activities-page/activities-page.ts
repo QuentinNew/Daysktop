@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslatePipe } from '@ngx-translate/core';
 import { MoodsService } from '../../moods/moods.service';
 import { Mood } from '../../entries/entry.model';
 import { MOOD_GROUP_FACES } from '../../entries/entry-view-model';
@@ -18,7 +19,7 @@ import { Notification, NotificationVariant } from '../../ui/organisms/notificati
 
 interface EditNotification {
   variant: NotificationVariant;
-  title: string;
+  titleKey: string;
 }
 
 @Component({
@@ -34,6 +35,7 @@ interface EditNotification {
     ScrollBar,
     Icon,
     Notification,
+    TranslatePipe,
   ],
   templateUrl: './activities-page.html',
   styleUrl: './activities-page.scss',
@@ -205,11 +207,11 @@ export class ActivitiesPage {
           this.editedColor.set(null);
           this.editedMoodName.set(null);
           this.isSaving.set(false);
-          this.editNotification.set({ variant: 'success', title: 'Mood updated' });
+          this.editNotification.set({ variant: 'success', titleKey: 'activities.moodUpdated' });
         },
         error: () => {
           this.isSaving.set(false);
-          this.editNotification.set({ variant: 'error', title: 'Failed to update mood' });
+          this.editNotification.set({ variant: 'error', titleKey: 'activities.moodUpdateFailed' });
         },
       });
   }
@@ -266,11 +268,11 @@ export class ActivitiesPage {
           this.editedIcon.set(null);
           this.editedName.set(null);
           this.isSavingActivity.set(false);
-          this.editNotification.set({ variant: 'success', title: 'Activity updated' });
+          this.editNotification.set({ variant: 'success', titleKey: 'activities.activityUpdated' });
         },
         error: () => {
           this.isSavingActivity.set(false);
-          this.editNotification.set({ variant: 'error', title: 'Failed to update activity' });
+          this.editNotification.set({ variant: 'error', titleKey: 'activities.activityUpdateFailed' });
         },
       });
   }

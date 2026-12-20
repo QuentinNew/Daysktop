@@ -10,6 +10,7 @@ import { MoodsModule } from './moods/moods.module.js';
 import { MediaModule } from './media/media.module.js';
 import { SongsModule } from './songs/songs.module.js';
 import { AiModule } from './ai/ai.module.js';
+import { SettingsModule } from './settings/settings.module.js';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { AiModule } from './ai/ai.module.js';
     MediaModule,
     SongsModule,
     AiModule,
+    SettingsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

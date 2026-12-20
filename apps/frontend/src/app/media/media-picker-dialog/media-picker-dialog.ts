@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MediaService } from '../media.service';
 import { Media, MediaType } from '../media.model';
 import { Tabs } from '../../ui/atoms/tabs/tabs';
@@ -7,9 +8,11 @@ import { SearchBar } from '../../ui/atoms/search-bar/search-bar';
 import { MediaCard } from '../../ui/atoms/media-card/media-card';
 import { Button } from '../../ui/atoms/button/button';
 import { TextField } from '../../ui/atoms/text-field/text-field';
+import { Select } from '../../ui/atoms/select/select';
 import { Tile } from '../../ui/layout/tile/tile';
 import { ImageFramer, ImageFraming } from '../../ui/atoms/image-framer/image-framer';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
+import { openConfirmDialog } from '../../ui/organisms/confirm-dialog/confirm-dialog';
 
 export interface MediaPickerDialogData {
   year: number;
@@ -29,12 +32,11 @@ interface EditingMedia {
   updatedAt: string | null;
 }
 
-const FILTER_LABELS = ['All', 'Games', 'Series', 'Other'];
 const FILTER_TYPES: (MediaType | null)[] = [null, 'GAME', 'SERIE', 'OTHER'];
 
 @Component({
   selector: 'app-media-picker-dialog',
-  imports: [Tabs, SearchBar, MediaCard, Button, TextField, Tile, ImageFramer, ScrollBar],
+  imports: [Tabs, SearchBar, MediaCard, Button, TextField, Tile, ImageFramer, ScrollBar, Select, TranslatePipe],
   templateUrl: './media-picker-dialog.html',
   styleUrl: './media-picker-dialog.scss',
 })
@@ -42,8 +44,9 @@ export class MediaPickerDialog {
   private readonly data = inject<MediaPickerDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<MediaPickerDialog, Media | undefined>);
   private readonly mediaService = inject(MediaService);
+  private readonly dialog = inject(MatDialog);
+  private readonly translate = inject(TranslateService);
 
-  protected readonly filterLabels = FILTER_LABELS;
   protected readonly selectedFilter = signal(0);
   protected readonly search = signal('');
   protected readonly media = signal<Media[]>([]);
@@ -213,10 +216,20 @@ export class MediaPickerDialog {
     if (!editing || editing.id === null || this.busy()) {
       return;
     }
-    if (!confirm(`Delete "${editing.name}"? This cannot be undone.`)) {
-      return;
-    }
     const id = editing.id;
+    openConfirmDialog(this.dialog, {
+      title: this.translate.instant('media.deleteTitle'),
+      message: this.translate.instant('common.deleteWarning', { name: editing.name }),
+      confirmLabel: this.translate.instant('common.delete'),
+      confirmColor: 'error',
+    }).subscribe((confirmed) => {
+      if (confirmed) {
+        this.remove(id);
+      }
+    });
+  }
+
+  private remove(id: number): void {
     this.busy.set(true);
     this.mediaService.remove(id).subscribe(() => {
       this.busy.set(false);

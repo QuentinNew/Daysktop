@@ -7,9 +7,16 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Language {
+  en
+  fr
+}
+
 model User {
-  id       Int    @id @default(autoincrement())
-  username String @unique
+  id       Int       @id @default(autoincrement())
+  username String    @unique
+  /// Null until the user picks one: the frontend then follows the browser.
+  language Language?
 
   entries    Entry[]
   activities Activity[]

@@ -1,6 +1,7 @@
 import { Component, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subject, startWith, switchMap } from 'rxjs';
 import { EntriesService } from '../../entries/entries.service';
 import { EntryViewModel, toEntryViewModel } from '../../entries/entry-view-model';
@@ -48,12 +49,14 @@ function isSameMonth(a: Date, b: Date): boolean {
     AiChatMessage,
     ScrollBar,
     MusicPlayer,
+    TranslatePipe,
   ],
   templateUrl: './calendar-page.html',
   styleUrl: './calendar-page.scss',
 })
 export class CalendarPage {
-  protected readonly mediaTabs = ['Medias', 'Search', 'ChatAI'];
+  private readonly translate = inject(TranslateService);
+
   protected readonly selectedMediaTab = signal(0);
 
   protected readonly chatMessages = signal<ChatMessageItem[]>([]);
@@ -76,7 +79,7 @@ export class CalendarPage {
         messages.map((m) =>
           m.sender === 'typing'
             ? {
-                text: 'Sure! Your highlight of the current month was <entry id=1 />. You went hiking and slept well.',
+                text: this.translate.instant('calendar.chatAnswer'),
                 sender: 'ai' as const,
               }
             : m,

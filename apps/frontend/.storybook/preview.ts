@@ -3,11 +3,12 @@ import { applicationConfig } from '@storybook/angular-vite';
 import { provideHttpClient } from '@angular/common/http';
 import { setCompodocJson } from '@storybook/addon-docs/angular';
 import docJson from '../documentation.json';
+import { provideTranslations } from '../src/app/i18n/translations';
 import '../src/styles.scss';
 setCompodocJson(docJson);
 
 const preview: Preview = {
-  decorators: [applicationConfig({ providers: [provideHttpClient()] })],
+  decorators: [applicationConfig({ providers: [provideHttpClient(), provideTranslations()] })],
   parameters: {
     controls: {
       matchers: {

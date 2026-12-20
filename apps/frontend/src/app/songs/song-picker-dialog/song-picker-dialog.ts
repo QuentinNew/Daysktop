@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnDestroy, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SongsService, songAudioUrl } from '../songs.service';
 import { Song } from '../song.model';
 import { readMp3Title } from '../mp3-title';
@@ -12,6 +13,7 @@ import { ImageFramer, ImageFraming } from '../../ui/atoms/image-framer/image-fra
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { Icon } from '../../ui/atoms/icon/icon';
 import { FileUploader } from '../../ui/atoms/file-uploader/file-uploader';
+import { openConfirmDialog } from '../../ui/organisms/confirm-dialog/confirm-dialog';
 
 export interface SongPickerDialogData {
   year: number;
@@ -38,7 +40,7 @@ const MAX_START_SECONDS = 24 * 60 * 60;
 
 @Component({
   selector: 'app-song-picker-dialog',
-  imports: [SearchBar, MediaCard, Button, TextField, Tile, ImageFramer, ScrollBar, FileUploader, Icon],
+  imports: [SearchBar, MediaCard, Button, TextField, Tile, ImageFramer, ScrollBar, FileUploader, Icon, TranslatePipe],
   templateUrl: './song-picker-dialog.html',
   styleUrl: './song-picker-dialog.scss',
 })
@@ -46,11 +48,14 @@ export class SongPickerDialog implements OnDestroy {
   protected readonly data = inject<SongPickerDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<SongPickerDialog, boolean>);
   private readonly songsService = inject(SongsService);
+  private readonly dialog = inject(MatDialog);
+  private readonly translate = inject(TranslateService);
 
   protected readonly search = signal('');
   protected readonly songs = signal<Song[]>([]);
   protected readonly editing = signal<EditingSong | null>(null);
   protected readonly busy = signal(false);
+  /** Translation key. */
   protected readonly audioError = signal('');
 
   protected readonly editingValid = computed(() => {
@@ -282,7 +287,7 @@ export class SongPickerDialog implements OnDestroy {
       return;
     }
     if (file && file.size > MAX_AUDIO_BYTES) {
-      this.audioError.set('The file is larger than 20 MB');
+      this.audioError.set('music.fileTooLarge');
       return;
     }
     this.audioError.set('');
@@ -301,7 +306,7 @@ export class SongPickerDialog implements OnDestroy {
   }
 
   protected rejectAudio(): void {
-    this.audioError.set('Only .mp3 files are accepted');
+    this.audioError.set('music.onlyMp3');
   }
 
   protected cancel(): void {
@@ -334,10 +339,20 @@ export class SongPickerDialog implements OnDestroy {
     if (!editing || editing.id === null || this.busy()) {
       return;
     }
-    if (!confirm(`Delete "${editing.name}"? This cannot be undone.`)) {
-      return;
-    }
     const id = editing.id;
+    openConfirmDialog(this.dialog, {
+      title: this.translate.instant('music.deleteTitle'),
+      message: this.translate.instant('common.deleteWarning', { name: editing.name }),
+      confirmLabel: this.translate.instant('common.delete'),
+      confirmColor: 'error',
+    }).subscribe((confirmed) => {
+      if (confirmed) {
+        this.remove(id);
+      }
+    });
+  }
+
+  private remove(id: number): void {
     this.busy.set(true);
     this.songsService.remove(id).subscribe({
       next: () => {

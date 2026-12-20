@@ -1,7 +1,7 @@
 <div class="page">
 
   <div class="panels">
-    <app-tile-with-title title="Moods" [width]="380">
+    <app-tile-with-title [title]="'activities.moods' | translate" [width]="380">
       <div class="moods">
         <div class="moods__list">
           @for (mood of moods(); track mood.id) {
@@ -23,24 +23,24 @@
             </app-tile>
 
             <div class="moods__grid">
-              <app-text-field label="Name" [value]="selectedMoodName()" (valueChange)="onMoodNameChange($event)" />
-              <app-color-picker label="Color" [value]="selectedMoodColor()" (valueChange)="onColorChange($event)" />
-              <app-text-field label="ID" [value]="mood.id.toString()" />
-              <app-text-field label="Face" variant="filled" [value]="moodFace(mood)" />
+              <app-text-field [label]="'common.name' | translate" [value]="selectedMoodName()" (valueChange)="onMoodNameChange($event)" />
+              <app-color-picker [label]="'activities.color' | translate" [value]="selectedMoodColor()" (valueChange)="onColorChange($event)" />
+              <app-text-field [label]="'activities.id' | translate" [value]="mood.id.toString()" />
+              <app-text-field [label]="'activities.face' | translate" variant="filled" [value]="'moodFaces.' + moodFace(mood) | translate" />
             </div>
           </div>
 
           <div class="moods__actions">
             <app-button variant="outlined" [disabled]="isSaving()" (click)="resetEdits()">
-              Reset
+              {{ 'common.reset' | translate }}
             </app-button>
-            <app-button [disabled]="isSaving()" (click)="save()">Save</app-button>
+            <app-button [disabled]="isSaving()" (click)="save()">{{ 'common.save' | translate }}</app-button>
           </div>
         }
       </div>
     </app-tile-with-title>
 
-    <app-tile-with-title title="Activities" [width]="380">
+    <app-tile-with-title [title]="'pages.activities' | translate" [width]="380">
       <app-activity-picker
         [groups]="activityGroups()"
         [selected]="selectedActivity() ? [selectedActivity()!.id] : []"
@@ -54,7 +54,7 @@
           <app-tile color="#000000" [width]="90" [height]="90">
             <app-icon [name]="selectedActivityIcon()" folder="activity" [size]="48" />
           </app-tile>
-          <app-text-field label="Name" [value]="selectedActivityName()" (valueChange)="onActivityNameChange($event)" />
+          <app-text-field [label]="'common.name' | translate" [value]="selectedActivityName()" (valueChange)="onActivityNameChange($event)" />
         </div>
 
         <div class="activity-edit__icons-wrapper">
@@ -83,9 +83,9 @@
 
         <div class="moods__actions">
           <app-button variant="outlined" [disabled]="isSavingActivity()" (click)="resetActivityEdits()">
-            Reset
+            {{ 'common.reset' | translate }}
           </app-button>
-          <app-button [disabled]="isSavingActivity()" (click)="saveActivity()">Save</app-button>
+          <app-button [disabled]="isSavingActivity()" (click)="saveActivity()">{{ 'common.save' | translate }}</app-button>
         </div>
       </div>
     }
@@ -95,7 +95,7 @@
     <app-notification
       class="page__notification"
       [variant]="notification.variant"
-      [title]="notification.title"
+      [title]="notification.titleKey | translate"
     />
   }
 </div>

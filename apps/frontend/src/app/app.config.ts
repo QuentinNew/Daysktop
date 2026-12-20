@@ -1,8 +1,10 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient } from '@angular/common/http';
 import { PreloadAllModules, provideRouter, TitleStrategy, withPreloading } from '@angular/router';
 import { routes } from './app.routes';
+import { LanguageService } from './i18n/language.service';
+import { provideTranslations } from './i18n/translations';
 import { PageTitleStrategy } from './page-title-strategy';
 
 export const appConfig: ApplicationConfig = {
@@ -11,6 +13,8 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     provideRouter(routes, withPreloading(PreloadAllModules)),
     provideAnimationsAsync(),
+    provideTranslations(),
+    provideAppInitializer(() => inject(LanguageService).load()),
     { provide: TitleStrategy, useExisting: PageTitleStrategy }
   ]
 };

@@ -3,7 +3,7 @@
   <input
     type="text"
     class="search-bar__input"
-    [placeholder]="placeholder()"
+    [placeholder]="placeholder() ?? ('common.search' | translate)"
     [value]="value()"
     (input)="onInput($event)"
     (keydown.enter)="emitSearch()"

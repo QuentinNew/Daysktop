@@ -1,5 +1,5 @@
 <div class="page">
-  <h1>Entries</h1>
+  <h1>{{ 'pages.entries' | translate }}</h1>
 
   @if (isSearch) {
     <app-text-tile class="search-panel" color="var(--mat-sys-secondary)" [width]="288">
@@ -8,7 +8,7 @@
   }
 
   @if (entryViewModels().length === 0) {
-    <p>{{ isSearch ? 'No entries found.' : 'No entries yet.' }}</p>
+    <p>{{ (isSearch ? 'entries.notFound' : 'entries.empty') | translate }}</p>
   } @else {
     <app-entries-month-selector
       class="month-selector"
