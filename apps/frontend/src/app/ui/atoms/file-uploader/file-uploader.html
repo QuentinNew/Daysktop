@@ -7,7 +7,7 @@
       <span class="file-uploader__name">{{ file.name }}</span>
       <span class="file-uploader__size">{{ sizeLabel() }}</span>
     </div>
-    <button type="button" class="file-uploader__remove" aria-label="Remove file" (click)="remove()">
+    <button type="button" class="file-uploader__remove" aria-label="Delete file" matTooltip="Delete file" (click)="remove()">
       <app-icon name="trash" [size]="24" />
     </button>
   </div>

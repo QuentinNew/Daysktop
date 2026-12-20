@@ -1,9 +1,10 @@
 import { Component, computed, ElementRef, input, model, output, signal, viewChild } from '@angular/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Icon } from '../icon/icon';
 
 @Component({
   selector: 'app-file-uploader',
-  imports: [Icon],
+  imports: [Icon, MatTooltipModule],
   templateUrl: './file-uploader.html',
   styleUrl: './file-uploader.scss',
 })
