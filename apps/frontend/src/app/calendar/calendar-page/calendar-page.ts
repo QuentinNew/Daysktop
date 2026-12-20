@@ -205,6 +205,7 @@ export class CalendarPage {
   protected openSongPicker(): void {
     const date = this.calendarDate();
     const song = this.monthSong();
+    this.playback.suspend();
     const dialogRef = this.dialog.open(SongPickerDialog, {
       data: { year: date.getFullYear(), month: date.getMonth() + 1, songId: song?.id, assigned: !!song },
       panelClass: 'media-picker-dialog-panel',
@@ -212,6 +213,7 @@ export class CalendarPage {
       maxWidth: '95vw',
     });
     dialogRef.afterClosed().subscribe((changed) => {
+      void this.playback.resume();
       if (changed) {
         this.songsRefresh$.next();
       }

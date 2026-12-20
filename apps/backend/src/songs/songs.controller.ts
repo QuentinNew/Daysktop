@@ -27,6 +27,8 @@ interface AssignMonthBody {
   month?: unknown;
 }
 
+const MAX_START_TIME = 24 * 60 * 60;
+
 const AUDIO_UPLOAD = FileInterceptor('audio', {
   limits: { fileSize: MAX_AUDIO_BYTES },
   fileFilter: (_req, file, callback) => {
@@ -98,6 +100,7 @@ export class SongsController {
         zoom: parseOptionalNumber(body.zoom, 'zoom', 1, 4),
         focalX: parseOptionalNumber(body.focalX, 'focalX', 0, 100),
         focalY: parseOptionalNumber(body.focalY, 'focalY', 0, 100),
+        startTime: parseOptionalNumber(body.startTime, 'startTime', 0, MAX_START_TIME),
       },
       audio.buffer,
     );
@@ -138,6 +141,7 @@ export class SongsController {
         zoom: parseOptionalNumber(body.zoom, 'zoom', 1, 4),
         focalX: parseOptionalNumber(body.focalX, 'focalX', 0, 100),
         focalY: parseOptionalNumber(body.focalY, 'focalY', 0, 100),
+        startTime: parseOptionalNumber(body.startTime, 'startTime', 0, MAX_START_TIME),
       },
       audio?.buffer,
     );

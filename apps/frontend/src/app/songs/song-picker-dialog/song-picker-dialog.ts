@@ -1,6 +1,6 @@
-import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { SongsService } from '../songs.service';
+import { SongsService, songAudioUrl } from '../songs.service';
 import { Song } from '../song.model';
 import { SearchBar } from '../../ui/atoms/search-bar/search-bar';
 import { MediaCard } from '../../ui/atoms/media-card/media-card';
@@ -9,6 +9,7 @@ import { TextField } from '../../ui/atoms/text-field/text-field';
 import { Tile } from '../../ui/layout/tile/tile';
 import { ImageFramer, ImageFraming } from '../../ui/atoms/image-framer/image-framer';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
+import { Icon } from '../../ui/atoms/icon/icon';
 import { FileUploader } from '../../ui/atoms/file-uploader/file-uploader';
 
 export interface SongPickerDialogData {
@@ -27,6 +28,7 @@ interface EditingSong {
   zoom: number;
   focalX: number;
   focalY: number;
+  startTime: number;
   audio: File | null;
   hasAudio: boolean;
 }
@@ -35,11 +37,11 @@ const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 
 @Component({
   selector: 'app-song-picker-dialog',
-  imports: [SearchBar, MediaCard, Button, TextField, Tile, ImageFramer, ScrollBar, FileUploader],
+  imports: [SearchBar, MediaCard, Button, TextField, Tile, ImageFramer, ScrollBar, FileUploader, Icon],
   templateUrl: './song-picker-dialog.html',
   styleUrl: './song-picker-dialog.scss',
 })
-export class SongPickerDialog {
+export class SongPickerDialog implements OnDestroy {
   protected readonly data = inject<SongPickerDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<SongPickerDialog, boolean>);
   private readonly songsService = inject(SongsService);
@@ -78,7 +80,53 @@ export class SongPickerDialog {
   protected readonly gridOverflows = signal(false);
   private readonly gridContainer = viewChild<ElementRef<HTMLElement>>('gridContainer');
 
+  private readonly preview = new Audio();
+  protected readonly previewPlaying = signal(false);
+  protected readonly previewTime = signal(0);
+  protected readonly previewDuration = signal(0);
+  protected readonly previewProgress = computed(() =>
+    this.previewDuration() > 0 ? this.previewTime() / this.previewDuration() : 0,
+  );
+  /** What the preview plays: the freshly picked file, else the stored mp3. */
+  private readonly previewSource = computed(() => {
+    const editing = this.editing();
+    if (editing?.audio) {
+      return editing.audio;
+    }
+    return editing?.id != null && editing.hasAudio ? editing.id : null;
+  });
+  private readonly songsById = computed(() => new Map(this.songs().map((song) => [song.id, song])));
+  protected readonly canPreview = computed(() => this.previewSource() !== null);
+
   constructor() {
+    this.preview.addEventListener('timeupdate', () => this.previewTime.set(this.preview.currentTime));
+    this.preview.addEventListener('loadedmetadata', () => this.previewDuration.set(this.preview.duration));
+    this.preview.addEventListener('play', () => this.previewPlaying.set(true));
+    this.preview.addEventListener('pause', () => this.previewPlaying.set(false));
+
+    effect((onCleanup) => {
+      const source = this.previewSource();
+      untracked(() => {
+        this.preview.pause();
+        this.previewTime.set(0);
+        this.previewDuration.set(0);
+        if (source === null) {
+          this.preview.removeAttribute('src');
+          return;
+        }
+        let objectUrl: string | null = null;
+        if (source instanceof File) {
+          objectUrl = URL.createObjectURL(source);
+          this.preview.src = objectUrl;
+        } else {
+          const song = this.songsById().get(source);
+          this.preview.src = song ? songAudioUrl(song) : '';
+        }
+        this.preview.currentTime = this.editing()?.startTime ?? 0;
+        onCleanup(() => objectUrl && URL.revokeObjectURL(objectUrl));
+      });
+    });
+
     this.songsService.list().subscribe((songs) => {
       this.songs.set(songs);
       const preselected = songs.find((item) => item.id === this.data.songId);
@@ -102,6 +150,37 @@ export class SongPickerDialog {
       observer.observe(el);
       onCleanup(() => observer.disconnect());
     });
+  }
+
+  ngOnDestroy(): void {
+    this.preview.pause();
+    this.preview.removeAttribute('src');
+  }
+
+  protected togglePreview(): void {
+    if (this.preview.paused) {
+      void this.preview.play();
+    } else {
+      this.preview.pause();
+    }
+  }
+
+  protected seekPreview(progress: number): void {
+    const seconds = progress * this.previewDuration();
+    this.preview.currentTime = seconds;
+    this.previewTime.set(seconds);
+  }
+
+  protected setStartHere(): void {
+    const editing = this.editing();
+    if (editing) {
+      this.editing.set({ ...editing, startTime: Math.floor(this.preview.currentTime) });
+    }
+  }
+
+  protected formatTime(seconds: number): string {
+    const total = Math.max(0, Math.floor(seconds));
+    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
   }
 
   protected onGridScroll(event: Event): void {
@@ -138,6 +217,7 @@ export class SongPickerDialog {
       zoom: 1,
       focalX: 50,
       focalY: 50,
+      startTime: 0,
       audio: null,
       hasAudio: false,
     });
@@ -255,6 +335,7 @@ export class SongPickerDialog {
       zoom: song.zoom,
       focalX: song.focalX,
       focalY: song.focalY,
+      startTime: song.startTime,
       audio: null,
       hasAudio: song.hasAudio,
     };
@@ -268,6 +349,7 @@ export class SongPickerDialog {
       zoom: editing.zoom,
       focalX: editing.focalX,
       focalY: editing.focalY,
+      startTime: editing.startTime,
     };
     return editing.id === null
       ? this.songsService.create(input, editing.audio!)

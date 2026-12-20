@@ -127,6 +127,8 @@ model Song {
   zoom      Float    @default(1)
   focalX    Float    @default(50) @map("focal_x")
   focalY    Float    @default(50) @map("focal_y")
+  /// Seconds into the song where playback begins when its month is selected.
+  startTime Float    @default(0) @map("start_time")
   /// File name of the mp3, relative to SONGS_DIR. Null when the audio is missing.
   audioPath String?  @map("audio_path")
   createdAt DateTime @default(now()) @map("created_at")

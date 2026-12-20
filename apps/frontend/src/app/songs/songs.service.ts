@@ -10,6 +10,7 @@ export interface SongInput {
   zoom: number;
   focalX: number;
   focalY: number;
+  startTime: number;
 }
 
 function toFormData(input: SongInput, audio: File | null): FormData {

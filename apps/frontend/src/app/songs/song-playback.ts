@@ -18,6 +18,7 @@ export class SongPlayback implements OnDestroy {
   private readonly audio = new Audio();
   private currentKey: string | null = null;
   private userPaused = false;
+  private suspended = false;
   /** Bumped on every change of song so a stale fade or play() never wins. */
   private generation = 0;
 
@@ -52,7 +53,8 @@ export class SongPlayback implements OnDestroy {
     }
 
     this.audio.src = songAudioUrl(song);
-    this.audio.currentTime = 0;
+    this.audio.currentTime = song.startTime;
+    this.currentTime.set(song.startTime);
     if (!this.userPaused) {
       await this.play(generation);
     }
@@ -69,6 +71,19 @@ export class SongPlayback implements OnDestroy {
       this.userPaused = true;
       this.audio.pause();
     }
+  }
+
+  /** Silences the page music (e.g. while a preview plays); `resume` restores it. */
+  suspend(): void {
+    this.suspended = !this.audio.paused;
+    this.audio.pause();
+  }
+
+  async resume(): Promise<void> {
+    if (this.suspended && this.currentKey) {
+      await this.play(this.generation);
+    }
+    this.suspended = false;
   }
 
   seek(seconds: number): void {

@@ -61,6 +61,8 @@ export interface ExportedSong {
   zoom: number;
   focalX: number;
   focalY: number;
+  /** Absent from exports made before the start time existed. */
+  startTime?: number;
   months: ExportedMediaMonth[];
 }
 

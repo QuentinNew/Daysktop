@@ -84,6 +84,7 @@ export class ExportService {
         zoom: s.zoom,
         focalX: s.focalX,
         focalY: s.focalY,
+        startTime: s.startTime,
         months: s.months.map((sm) => ({ year: sm.year, month: sm.month })),
       })),
     };

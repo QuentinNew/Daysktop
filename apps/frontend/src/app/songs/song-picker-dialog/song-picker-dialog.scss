@@ -23,7 +23,7 @@
 .song-picker-dialog__main {
   display: flex;
   gap: 24px;
-  height: 520px;
+  height: 560px;
 }
 
 .song-picker-dialog__grid-wrapper {
@@ -57,7 +57,7 @@
 }
 
 .song-picker-dialog__edit-panel {
-  width: 260px;
+  width: 320px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -103,4 +103,42 @@
   display: flex;
   justify-content: flex-end;
   gap: 12px;
+}
+
+.song-picker-dialog__preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.song-picker-dialog__preview-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  background: var(--mat-sys-primary);
+  color: #fff;
+  cursor: pointer;
+}
+
+.song-picker-dialog__preview-bar {
+  flex: 1;
+  min-width: 0;
+}
+
+.song-picker-dialog__preview-time {
+  flex-shrink: 0;
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-outline);
+}
+
+.song-picker-dialog__start {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }

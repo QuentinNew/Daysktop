@@ -215,6 +215,7 @@ export class ImportService {
           zoom: item.zoom,
           focalX: item.focalX,
           focalY: item.focalY,
+          startTime: item.startTime ?? 0,
           months: {
             create: item.months.map((m) => ({ userId, year: m.year, month: m.month })),
           },

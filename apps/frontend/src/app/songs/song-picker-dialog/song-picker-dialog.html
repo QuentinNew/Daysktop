@@ -32,7 +32,7 @@
           @if (editing.picture) {
             <app-image-framer
               [image]="editing.picture"
-              [size]="100"
+              [size]="80"
               [zoom]="editing.zoom"
               [focalX]="editing.focalX"
               [focalY]="editing.focalY"
@@ -40,7 +40,7 @@
               (framingChange)="updateFraming($event)"
             />
           } @else {
-            <app-tile [width]="100" [height]="100" color="var(--mat-sys-surface-variant)" />
+            <app-tile [width]="80" [height]="80" color="var(--mat-sys-surface-variant)" />
           }
 
           <app-text-field label="Name" [value]="editing.name" (valueChange)="updateField('name', $event)" />
@@ -53,11 +53,36 @@
             (fileChange)="updateAudio($event)"
             (fileRejected)="rejectAudio()"
           />
+          @if (canPreview()) {
+            <div class="song-picker-dialog__preview">
+              <button
+                type="button"
+                class="song-picker-dialog__preview-play"
+                [attr.aria-label]="previewPlaying() ? 'Pause preview' : 'Play preview'"
+                (click)="togglePreview()"
+              >
+                <app-icon [name]="previewPlaying() ? 'player-pause' : 'player-play'" [size]="16" />
+              </button>
+              <app-scroll-bar
+                class="song-picker-dialog__preview-bar"
+                orientation="horizontal"
+                [progress]="previewProgress()"
+                (progressChange)="seekPreview($event)"
+              />
+              <span class="song-picker-dialog__preview-time">
+                {{ formatTime(previewTime()) }} / {{ formatTime(previewDuration()) }}
+              </span>
+            </div>
+            <div class="song-picker-dialog__start">
+              <span class="song-picker-dialog__hint">Starts at {{ formatTime(editing.startTime) }}</span>
+              <app-button variant="outlined" (click)="setStartHere()">Set start here</app-button>
+            </div>
+          }
           @if (audioError()) {
             <span class="song-picker-dialog__hint song-picker-dialog__hint--error">{{ audioError() }}</span>
-          } @else if (editing.id !== null && !editing.audio) {
+          } @else if (editing.id !== null && !editing.audio && !canPreview()) {
             <span class="song-picker-dialog__hint">
-              {{ editing.hasAudio ? 'Current audio is kept. Upload a file to replace it.' : 'Audio missing: upload the mp3 again.' }}
+              Audio missing: upload the mp3 again.
             </span>
           }
         </div>

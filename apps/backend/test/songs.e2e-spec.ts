@@ -74,6 +74,15 @@ describe('Songs (e2e)', () => {
     expect(await readdir(dir)).toEqual([updated.audioPath]);
   });
 
+  it('defaults the start time to 0 and updates it', async () => {
+    const created = await songs.create(userId, SONG, AUDIO);
+    expect(created.startTime).toBe(0);
+
+    const updated = await songs.update(userId, created.id, { startTime: 12.5 });
+
+    expect(updated.startTime).toBe(12.5);
+  });
+
   it('keeps the audio file when updating without a new upload', async () => {
     const created = await songs.create(userId, SONG, AUDIO);
 
@@ -127,7 +136,7 @@ describe('Songs (e2e)', () => {
   });
 
   it('exports songs with their relative audio path and re-imports them', async () => {
-    const song = await songs.create(userId, SONG, AUDIO);
+    const song = await songs.create(userId, { ...SONG, startTime: 42 }, AUDIO);
     await songs.assignMonth(userId, song.id, { year: 2026, month: 3 });
 
     const backup = await exportService.exportBackup(userId);
@@ -140,6 +149,7 @@ describe('Songs (e2e)', () => {
         zoom: 1,
         focalX: 50,
         focalY: 50,
+        startTime: 42,
         months: [{ year: 2026, month: 3 }],
       },
     ]);
@@ -148,7 +158,7 @@ describe('Songs (e2e)', () => {
 
     expect(result.songsImported).toBe(1);
     const reimported = await songs.findOneWithAudioFlag(userId, song.id);
-    expect(reimported).toMatchObject({ audioPath: song.audioPath, hasAudio: true });
+    expect(reimported).toMatchObject({ audioPath: song.audioPath, hasAudio: true, startTime: 42 });
     expect(reimported.months).toMatchObject([{ year: 2026, month: 3 }]);
   });
 
