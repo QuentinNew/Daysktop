@@ -1,9 +1,8 @@
-import { Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
-import { CdkDrag, CdkDragMove } from '@angular/cdk/drag-drop';
+import { Component, ElementRef, input, output, viewChild } from '@angular/core';
 
 @Component({
   selector: 'app-scroll-bar',
-  imports: [CdkDrag],
+  imports: [],
   templateUrl: './scroll-bar.html',
   styleUrl: './scroll-bar.scss',
 })
@@ -13,22 +12,27 @@ export class ScrollBar {
   readonly orientation = input<'vertical' | 'horizontal'>('vertical');
   readonly progressChange = output<number>();
 
-  protected readonly freeDragPosition = signal({ x: 0, y: 0 });
-
   private readonly bar = viewChild<ElementRef<HTMLDivElement>>('bar');
+  private dragging = false;
 
-  protected onTrackMouseDown(event: MouseEvent): void {
-    this.emitProgressFor(this.orientation() === 'horizontal' ? event.clientX : event.clientY);
+  protected onPointerDown(event: PointerEvent): void {
+    event.preventDefault();
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    this.dragging = true;
+    this.emitProgressFor(event);
   }
 
-  protected onThumbDragMoved(event: CdkDragMove): void {
-    const native = event.event;
-    const point = native instanceof MouseEvent ? native : (native.touches[0] ?? native.changedTouches[0]);
-    this.emitProgressFor(this.orientation() === 'horizontal' ? point?.clientX ?? 0 : point?.clientY ?? 0);
-    this.freeDragPosition.set({ x: 0, y: 0 });
+  protected onPointerMove(event: PointerEvent): void {
+    if (this.dragging) {
+      this.emitProgressFor(event);
+    }
   }
 
-  private emitProgressFor(client: number): void {
+  protected onPointerUp(): void {
+    this.dragging = false;
+  }
+
+  private emitProgressFor(event: PointerEvent): void {
     const bar = this.bar()?.nativeElement;
     if (!bar) {
       return;
@@ -37,6 +41,7 @@ export class ScrollBar {
     const rect = bar.getBoundingClientRect();
     const horizontal = this.orientation() === 'horizontal';
     const length = horizontal ? rect.width : rect.height;
+    const client = horizontal ? event.clientX : event.clientY;
     const ratio = length === 0 ? 0 : (client - (horizontal ? rect.left : rect.top)) / length;
     this.progressChange.emit(Math.min(1, Math.max(0, ratio)));
   }
