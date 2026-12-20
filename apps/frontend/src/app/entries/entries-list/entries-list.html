@@ -10,6 +10,13 @@
   @if (entryViewModels().length === 0) {
     <p>{{ isSearch ? 'No entries found.' : 'No entries yet.' }}</p>
   } @else {
+    <app-entries-month-selector
+      class="month-selector"
+      [groups]="monthGroups()"
+      [activeIndex]="topIndex()"
+      (monthSelect)="onMonthSelect($event)"
+    />
+
     <div class="entries">
       <div #topSentinel class="entries__sentinel"></div>
       @for (entry of visibleEntries(); track entry.id) {

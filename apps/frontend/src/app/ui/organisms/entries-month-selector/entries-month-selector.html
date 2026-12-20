@@ -1,0 +1,25 @@
+<nav class="month-selector" aria-label="Jump to month">
+  @for (group of groups(); track group.year) {
+    <button
+      type="button"
+      class="month-selector__year"
+      [class.month-selector__year--active]="group.year === active()?.year"
+      [attr.aria-expanded]="expandedYears().has(group.year)"
+      (click)="toggleYear(group.year)"
+    >
+      {{ group.year }}
+    </button>
+    @if (expandedYears().has(group.year)) {
+      @for (month of group.months; track month.month) {
+        <button
+          type="button"
+          class="month-selector__month"
+          [class.month-selector__month--active]="group.year === active()?.year && month.month === active()?.month"
+          (click)="monthSelect.emit(month.firstIndex)"
+        >
+          {{ monthLabel(month.month) }}
+        </button>
+      }
+    }
+  }
+</nav>

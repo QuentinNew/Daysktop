@@ -40,6 +40,22 @@ h1 {
   }
 }
 
+// Fixed to the left of the 800px column, mirroring the search panel.
+// Hidden when the free space left of the column is too narrow for it.
+.month-selector {
+  position: fixed;
+  top: 32px;
+  right: calc(50% + 440px);
+  max-height: calc(100vh - 124px);
+  z-index: 10;
+}
+
+@media (max-width: 1220px) {
+  .month-selector {
+    display: none;
+  }
+}
+
 app-scroll-bar {
   position: fixed;
   top: 32px;
