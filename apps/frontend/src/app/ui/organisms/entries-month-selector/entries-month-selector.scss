@@ -1,8 +1,13 @@
 :host {
   display: block;
-  width: 140px;
+  width: 170px;
   max-height: 100%;
   overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .month-selector {
@@ -20,6 +25,7 @@
   background: none;
   color: var(--mat-sys-on-surface);
   font: inherit;
+  font-size: 1.15rem;
   text-align: left;
   cursor: pointer;
 
@@ -35,7 +41,7 @@
 
 .month-selector__month {
   padding-left: 20px;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--mat-sys-on-surface);
 }
 
 .month-selector__year--active {
