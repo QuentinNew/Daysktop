@@ -13,12 +13,13 @@ const meta: Meta<MonthPicker> = {
   render: (args) => ({
     props: {
       ...args,
-      dateChange: function (this: { date: Date }, date: Date) {
-        this.date = date;
-      },
+      // The date controls emit timestamps instead of Date objects.
+      date: new Date(args.date),
+      earliest: new Date(args.earliest),
+      latest: new Date(args.latest),
     },
     template:
-      '<app-month-picker [date]="date" [earliest]="earliest" [latest]="latest" (dateChange)="dateChange($event)" />',
+      '<app-month-picker [date]="date" [earliest]="earliest" [latest]="latest" (dateChange)="date = $event; dateChange($event)" />',
   }),
 };
 

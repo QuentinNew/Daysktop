@@ -9,6 +9,11 @@ const meta: Meta<Menubar> = {
     selected: 'entries',
     width: 480,
   },
+  render: (args) => ({
+    props: args,
+    template:
+      '<app-menubar [selected]="selected" [width]="width" (itemSelect)="selected = $event; itemSelect($event)" />',
+  }),
 };
 
 export default meta;

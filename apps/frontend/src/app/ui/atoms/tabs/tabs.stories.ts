@@ -9,6 +9,11 @@ const meta: Meta<Tabs> = {
     labels: ['Medias', 'Search', 'ChatAI'],
     selected: 0,
   },
+  render: (args) => ({
+    props: args,
+    template:
+      '<app-tabs [labels]="labels" [selected]="selected" (selectedChange)="selected = $event; selectedChange($event)" />',
+  }),
 };
 
 export default meta;

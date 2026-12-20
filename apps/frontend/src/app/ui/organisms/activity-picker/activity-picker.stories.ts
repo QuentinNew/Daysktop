@@ -27,7 +27,21 @@ const meta: Meta<ActivityPicker> = {
     groups,
     selected: [],
     multiple: false,
+    maxHeight: 'calc(100vh - 240px)',
   },
+  render: (args) => ({
+    props: {
+      ...args,
+      nextSelection: (selected: number[], id: number, multiple: boolean) => {
+        if (selected.includes(id)) {
+          return selected.filter((other) => other !== id);
+        }
+        return multiple ? [...selected, id] : [id];
+      },
+    },
+    template:
+      '<app-activity-picker [groups]="groups" [selected]="selected" [multiple]="multiple" [maxHeight]="maxHeight" (toggle)="selected = nextSelection(selected, $event, multiple); toggle($event)" />',
+  }),
 };
 
 export default meta;

@@ -11,7 +11,14 @@ const ICON_NAMES: IconName[] = [
   'search',
   'settings',
   'circle-check',
-  'circle-x'
+  'circle-x',
+  'circle-plus',
+  'pencil',
+  'upload',
+  'file',
+  'trash',
+  'player-play',
+  'player-pause',
 ];
 
 const meta: Meta<Icon> = {

@@ -10,6 +10,11 @@ const meta: Meta<ColorPicker> = {
     value: '#2ba597',
     disabled: false,
   },
+  render: (args) => ({
+    props: args,
+    template:
+      '<app-color-picker [label]="label" [value]="value" [disabled]="disabled" (valueChange)="value = $event; valueChange($event)" />',
+  }),
 };
 
 export default meta;

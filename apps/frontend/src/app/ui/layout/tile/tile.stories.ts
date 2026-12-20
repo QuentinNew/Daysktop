@@ -23,8 +23,9 @@ type Story = StoryObj<Tile>;
 export const Empty: Story = {};
 
 export const WithContent: Story = {
+  args: { width: 128 },
   render: (args) => ({
     props: args,
-    template: `<app-tile [color]="color" [width]="width*2" [height]="height" style="color: white; font-weight: 600;">A</app-tile>`,
+    template: `<app-tile [color]="color" [width]="width" [height]="height" style="color: white; font-weight: 600;">A</app-tile>`,
   }),
 };

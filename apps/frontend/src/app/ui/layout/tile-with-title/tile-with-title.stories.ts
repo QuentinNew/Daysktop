@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { componentWrapperDecorator } from '@storybook/angular-vite';
 import { TileWithTitle } from './tile-with-title';
 
 const meta: Meta<TileWithTitle> = {
   title: 'Layout/TileWithTitle',
   component: TileWithTitle,
   tags: ['autodocs'],
+  decorators: [componentWrapperDecorator((story) => `<div style="padding-top: 16px">${story}</div>`)],
   args: {
     title: 'Import / Export',
     width: 420,

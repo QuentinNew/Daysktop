@@ -12,11 +12,14 @@ const meta: Meta<Button> = {
   },
   args: {
     variant: 'filled',
+    color: 'primary',
+    type: 'button',
     disabled: false,
+    iconOnly: false,
   },
   render: (args) => ({
     props: args,
-    template: `<app-button [variant]="variant" [disabled]="disabled">Click me</app-button>`,
+    template: `<app-button [variant]="variant" [color]="color" [type]="type" [disabled]="disabled" [iconOnly]="iconOnly">Click me</app-button>`,
   }),
 };
 
@@ -33,7 +36,7 @@ export const WithOnlyIcon: Story = {
   render: (args) => ({
     props: args,
     moduleMetadata: { imports: [Icon] },
-    template: `<app-button [variant]="variant" [disabled]="disabled" [iconOnly]="true"><app-icon name="arrow-right" /></app-button>`,
+    template: `<app-button [variant]="variant" [color]="color" [type]="type" [disabled]="disabled" [iconOnly]="true"><app-icon name="arrow-right" /></app-button>`,
   }),
 };
 
@@ -42,7 +45,7 @@ export const WithTrailingIcon: Story = {
   render: (args) => ({
     props: args,
     moduleMetadata: { imports: [Icon] },
-    template: `<app-button [variant]="variant" [disabled]="disabled">Next <app-icon name="arrow-right" /></app-button>`,
+    template: `<app-button [variant]="variant" [color]="color" [type]="type" [disabled]="disabled" [iconOnly]="iconOnly">Next <app-icon name="arrow-right" /></app-button>`,
   }),
 };
 

@@ -21,9 +21,17 @@ const config: StorybookConfig = {
         "-e",
         "json",
         "-d",
-        "."
+        ".",
+        "--disablePrivate",
+        "--disableProtected"
       ]
     }
-  }
+  },
+  // Keep the native `light-dark()` colors of the Material theme: the fallback Vite generates for
+  // older browsers breaks them, because `color-scheme` is set on `body` and the theme on `html`.
+  viteFinal: (config) => ({
+    ...config,
+    build: { ...config.build, cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'] },
+  }),
 };
 export default config;

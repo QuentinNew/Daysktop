@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { componentWrapperDecorator } from '@storybook/angular-vite';
 import { Entry } from './entry';
 
 const meta: Meta<Entry> = {
   title: 'Organisms/Entry',
   component: Entry,
   tags: ['autodocs'],
+  decorators: [componentWrapperDecorator((story) => `<div style="padding-top: 16px">${story}</div>`)],
   args: {
     date: new Date(2026, 7, 31),
     moodFace: 'happy',

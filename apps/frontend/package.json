@@ -7,7 +7,10 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "clean:docs-json": "node -e \"fs.rmSync('documentation.json', { force: true })\"",
+    "prestorybook": "npm run clean:docs-json",
     "storybook": "ng run frontend:storybook",
+    "prebuild-storybook": "npm run clean:docs-json",
     "build-storybook": "ng run frontend:build-storybook"
   },
   "private": true,

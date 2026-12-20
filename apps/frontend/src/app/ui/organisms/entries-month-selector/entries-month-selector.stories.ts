@@ -20,6 +20,11 @@ const meta: Meta<EntriesMonthSelector> = {
     ],
     activeIndex: 0,
   },
+  render: (args) => ({
+    props: args,
+    template:
+      '<app-entries-month-selector [groups]="groups" [activeIndex]="activeIndex" (monthSelect)="activeIndex = $event; monthSelect($event)" />',
+  }),
 };
 
 export default meta;

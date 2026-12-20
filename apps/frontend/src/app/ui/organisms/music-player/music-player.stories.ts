@@ -15,6 +15,10 @@ const meta: Meta<MusicPlayer> = {
           [currentTime]="currentTime"
           [duration]="duration"
           [audioMissing]="audioMissing"
+          (addClick)="addClick($event)"
+          (editClick)="editClick($event)"
+          (playToggle)="playing = !playing; playToggle($event)"
+          (seek)="currentTime = $event; seek($event)"
         />
       </div>`,
   }),

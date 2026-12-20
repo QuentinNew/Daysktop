@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { componentWrapperDecorator } from '@storybook/angular-vite';
 import { MenuButton } from './menu-button';
 import { Icon } from '../icon/icon';
 
@@ -6,6 +7,7 @@ const meta: Meta<MenuButton> = {
   title: 'Atoms/MenuButton',
   component: MenuButton,
   tags: ['autodocs'],
+  decorators: [componentWrapperDecorator((story) => `<div style="display: inline-block; padding: 16px; background: var(--mat-sys-primary)">${story}</div>`)],
   args: {
     label: 'Entries',
     selected: false,

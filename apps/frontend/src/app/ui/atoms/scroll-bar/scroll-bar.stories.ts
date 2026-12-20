@@ -11,7 +11,13 @@ const meta: Meta<ScrollBar> = {
   args: {
     progress: 0,
     height: 300,
+    orientation: 'vertical',
   },
+  render: (args) => ({
+    props: args,
+    template:
+      '<app-scroll-bar [height]="height" [orientation]="orientation" [progress]="progress" (progressChange)="progress = $event; progressChange($event)" />',
+  }),
 };
 
 export default meta;
@@ -31,6 +37,6 @@ export const Horizontal: Story = {
   args: { orientation: 'horizontal', progress: 0.3 },
   render: (args) => ({
     props: args,
-    template: `<div style="display: block; width: 300px"><app-scroll-bar [orientation]="orientation" [progress]="progress" /></div>`,
+    template: `<div style="width: 300px"><app-scroll-bar style="display: block" [orientation]="orientation" [progress]="progress" (progressChange)="progress = $event; progressChange($event)" /></div>`,
   }),
 };

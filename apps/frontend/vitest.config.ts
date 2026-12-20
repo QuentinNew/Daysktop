@@ -11,6 +11,8 @@ export default defineConfig({
   test: {
     projects: [{
       extends: true,
+      // `storybook/test` has CommonJS dependencies: without pre-bundling, their exports are missing in the browser.
+      optimizeDeps: { include: ['storybook/test'] },
       plugins: [// Forwards Angular build options (styles, assets, zoneless, …) into standalone vitest runs
       storybookAngularVitest({}),
       // The plugin will run tests for the stories defined in your Storybook config

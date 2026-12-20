@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { componentWrapperDecorator } from '@storybook/angular-vite';
 import { Calendar, CalendarEntry } from './calendar';
 
 const sampleEntries: CalendarEntry[] = [
@@ -15,21 +16,25 @@ const meta: Meta<Calendar> = {
   title: 'Organisms/Calendar',
   component: Calendar,
   tags: ['autodocs'],
+  decorators: [componentWrapperDecorator((story) => `<div style="padding-top: 16px">${story}</div>`)],
   args: {
     date: new Date(2026, 7, 1),
     earliest: new Date(2026, 0, 1),
     latest: new Date(2026, 11, 1),
     entries: sampleEntries,
+    highlightedDates: null,
+    width: 420,
   },
   render: (args) => ({
     props: {
       ...args,
-      dateChange: function (this: { date: Date }, date: Date) {
-        this.date = date;
-      },
+      // The date controls emit timestamps instead of Date objects.
+      date: new Date(args.date),
+      earliest: new Date(args.earliest),
+      latest: new Date(args.latest),
     },
     template:
-      '<app-calendar [date]="date" [earliest]="earliest" [latest]="latest" [entries]="entries" (dateChange)="dateChange($event)" />',
+      '<app-calendar [date]="date" [earliest]="earliest" [latest]="latest" [entries]="entries" [highlightedDates]="highlightedDates" [width]="width" (dateChange)="date = $event; dateChange($event)" (daySelect)="daySelect($event)" />',
   }),
 };
 
