@@ -23,14 +23,14 @@
   border: 0;
   border-radius: 8px;
   background: none;
-  color: var(--mat-sys-on-surface);
+  color: #ffffff;
   font: inherit;
-  font-size: 1.15rem;
+  font-size: 1rem;
   text-align: left;
   cursor: pointer;
 
   &:hover {
-    background: var(--mat-sys-surface-container-high);
+    background: rgba(255, 255, 255, 0.12);
   }
 }
 
@@ -41,7 +41,6 @@
 
 .month-selector__month {
   padding-left: 20px;
-  color: var(--mat-sys-on-surface);
 }
 
 .month-selector__year--active {
