@@ -92,7 +92,7 @@
 
 .song-picker-dialog__form-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
   gap: 12px;
   margin-top: auto;
@@ -141,4 +141,26 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.song-picker-dialog__start-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.song-picker-dialog__start-input {
+  width: 56px;
+  padding: 4px 0;
+  border: none;
+  border-bottom: 2px solid var(--mat-sys-outline);
+  background: none;
+  outline: none;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-secondary);
+  text-align: center;
+
+  &:focus {
+    border-bottom-color: var(--mat-sys-primary);
+  }
 }

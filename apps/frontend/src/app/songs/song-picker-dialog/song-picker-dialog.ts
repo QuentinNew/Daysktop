@@ -34,6 +34,7 @@ interface EditingSong {
 }
 
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
+const MAX_START_SECONDS = 24 * 60 * 60;
 
 @Component({
   selector: 'app-song-picker-dialog',
@@ -174,6 +175,30 @@ export class SongPickerDialog implements OnDestroy {
     if (editing) {
       this.editing.set({ ...editing, startTime: Math.floor(this.preview.currentTime) });
     }
+  }
+
+  protected onStartTimeInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const editing = this.editing();
+    const seconds = this.parseTime(input.value);
+    if (!editing || seconds === null) {
+      input.value = this.formatTime(editing?.startTime ?? 0);
+      return;
+    }
+    const max = this.previewDuration() > 0 ? Math.floor(this.previewDuration()) : MAX_START_SECONDS;
+    const startTime = Math.min(seconds, max);
+    this.editing.set({ ...editing, startTime });
+    input.value = this.formatTime(startTime);
+    this.preview.currentTime = startTime;
+  }
+
+  private parseTime(text: string): number | null {
+    const match = /^(?:(\d+):)?(\d+)$/.exec(text.trim());
+    if (!match) {
+      return null;
+    }
+    const seconds = Number(match[1] ?? 0) * 60 + Number(match[2]);
+    return match[1] !== undefined && Number(match[2]) > 59 ? null : seconds;
   }
 
   protected formatTime(seconds: number): string {

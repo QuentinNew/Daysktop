@@ -74,7 +74,19 @@
               </span>
             </div>
             <div class="song-picker-dialog__start">
-              <span class="song-picker-dialog__hint">Starts at {{ formatTime(editing.startTime) }}</span>
+              <label class="song-picker-dialog__start-field">
+                <span class="song-picker-dialog__hint">Starts at</span>
+                <input
+                  class="song-picker-dialog__start-input"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="0:00"
+                  aria-label="Start time (m:ss)"
+                  [value]="formatTime(editing.startTime)"
+                  (change)="onStartTimeInput($event)"
+                  (keydown.enter)="$any($event.target).blur()"
+                />
+              </label>
               <app-button variant="outlined" (click)="setStartHere()">Set start here</app-button>
             </div>
           }
@@ -92,7 +104,7 @@
             <app-button variant="filled" color="error" [disabled]="busy()" (click)="delete()">Delete</app-button>
           }
           @if (canRemoveFromMonth()) {
-            <app-button variant="outlined" [disabled]="busy()" (click)="removeFromMonth()">Remove from this month</app-button>
+            <app-button variant="outlined" [disabled]="busy()" (click)="removeFromMonth()">Remove</app-button>
           }
           <app-button variant="filled" [disabled]="!editingValid() || busy()" (click)="save()">Save</app-button>
         </div>
