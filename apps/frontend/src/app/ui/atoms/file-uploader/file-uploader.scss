@@ -1,0 +1,82 @@
+:host {
+  display: block;
+}
+
+.file-uploader__input {
+  display: none;
+}
+
+.file-uploader__zone {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: #000000;
+  color: #ffffff;
+  font-family: Nunito, sans-serif;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect width='100%25' height='100%25' fill='none' rx='16' ry='16' stroke='%232ba697' stroke-width='2' stroke-dasharray='8 6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.file-uploader__zone--empty {
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+
+  &:hover,
+  &:focus-visible,
+  &.file-uploader__zone--dragging {
+    background-color: #0d1f1d;
+  }
+}
+
+.file-uploader__zone--file {
+  justify-content: flex-start;
+}
+
+.file-uploader__details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.file-uploader__zone--file .file-uploader__details {
+  flex: 1;
+}
+
+.file-uploader__title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.19;
+}
+
+.file-uploader__name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.19;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-uploader__size {
+  font-size: 12px;
+  line-height: 1.43;
+  color: #6d7a77;
+}
+
+.file-uploader__file-icon {
+  color: #2aa395;
+  flex-shrink: 0;
+}
+
+.file-uploader__remove {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #ba1a1a;
+  cursor: pointer;
+}

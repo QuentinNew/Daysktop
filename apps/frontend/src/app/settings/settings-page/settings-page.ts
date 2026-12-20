@@ -3,6 +3,7 @@ import {HttpErrorResponse} from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { TileWithTitle } from '../../ui/layout/tile-with-title/tile-with-title';
 import {Button} from '../../ui/atoms/button/button';
+import { FileUploader } from '../../ui/atoms/file-uploader/file-uploader';
 import { ImportService } from '../import.service';
 import { ExportService } from '../export.service';
 import { EntriesService } from '../../entries/entries.service';
@@ -17,7 +18,7 @@ interface SettingsNotification {
 
 @Component({
   selector: 'app-settings-page',
-  imports: [TileWithTitle, Button, Notification],
+  imports: [TileWithTitle, Button, FileUploader, Notification],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })
@@ -27,25 +28,28 @@ export class SettingsPage {
   private readonly entriesService = inject(EntriesService);
   private readonly dialog = inject(MatDialog);
 
-  protected readonly importButtonDisabled = signal(true)
+  protected readonly importExtensions = ['.daylio', '.json'];
 
-  protected fileSelected: File | null = null;
+  protected readonly fileSelected = signal<File | null>(null);
 
   protected readonly notification = signal<SettingsNotification | null>(null);
 
-  public onImportFileSelected(event: Event): void {
-    if (event.target instanceof HTMLInputElement && event.target.files && event.target.files.length > 0) {
-      this.fileSelected = event.target.files[0];
-      this.importButtonDisabled.set(false)
-    }
+  protected onImportFileRejected(): void {
+    this.notification.set({
+      variant: 'error',
+      title: 'Invalid file type',
+      subtext: `Accepted types: ${this.importExtensions.join(', ')}`,
+    });
   }
 
   protected onImport(): void {
-    if (!this.fileSelected) {
+    const file = this.fileSelected();
+    if (!file) {
       return;
     }
-    this.importService.importDaylio(this.fileSelected).subscribe({
+    this.importService.importDaylio(file).subscribe({
       next: () => {
+        this.fileSelected.set(null);
         this.entriesService.refresh();
         this.notification.set({ variant: 'success', title: 'Import successful' });
       },

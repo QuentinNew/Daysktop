@@ -7,6 +7,7 @@ import { Tile } from '../tile/tile';
   imports: [TextTile, Tile],
   templateUrl: './tile-with-title.html',
   styleUrl: './tile-with-title.scss',
+  host: { '[attr.title]': 'null' },
 })
 export class TileWithTitle {
   readonly title = input.required<string>();
