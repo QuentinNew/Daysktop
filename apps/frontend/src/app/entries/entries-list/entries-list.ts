@@ -17,10 +17,12 @@ import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { combineLatest, debounceTime, switchMap } from 'rxjs';
 import { EntriesService } from '../entries.service';
 import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
+import { EntriesMonthSelector } from '../../ui/organisms/entries-month-selector/entries-month-selector';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { TextTile } from '../../ui/layout/text-tile/text-tile';
 import { EntrySearchPanel, toSearchQueryParams } from '../entry-search-panel/entry-search-panel';
 import { toEntryViewModel } from '../entry-view-model';
+import { groupEntryMonths } from '../entry-months';
 
 const BATCH_SIZE = 20;
 const MAX_RENDERED = 60;
@@ -37,7 +39,7 @@ function parseSearchParams(params: ParamMap): { keyword: string; activityIds: nu
 
 @Component({
   selector: 'app-entries-list',
-  imports: [EntryOrganism, ScrollBar, TextTile, EntrySearchPanel],
+  imports: [EntryOrganism, ScrollBar, TextTile, EntrySearchPanel, EntriesMonthSelector],
   templateUrl: './entries-list.html',
   styleUrl: './entries-list.scss',
 })
@@ -62,6 +64,8 @@ export class EntriesList {
   );
   protected readonly entryViewModels = computed(() => this.entries().map(toEntryViewModel));
 
+  protected readonly monthGroups = computed(() => groupEntryMonths(this.entryViewModels().map((entry) => entry.date)));
+
   private readonly initialSearch = parseSearchParams(this.route.snapshot.queryParamMap);
   protected readonly searchKeyword = signal(this.initialSearch.keyword);
   protected readonly searchActivityIds = signal(this.initialSearch.activityIds);
@@ -74,6 +78,7 @@ export class EntriesList {
   );
 
   protected readonly scrollProgress = signal(0);
+  protected readonly topIndex = signal(0);
   protected readonly showScrollBar = signal(false);
 
   private readonly topSentinel = viewChild<ElementRef<HTMLElement>>('topSentinel');
@@ -106,6 +111,7 @@ export class EntriesList {
       this.windowStart.set(0);
       this.windowEnd.set(Math.min(total, BATCH_SIZE));
       this.scrollProgress.set(0);
+      this.topIndex.set(0);
       this.lastJumpIndex = null;
       window.scrollTo({ top: 0, behavior: 'instant' });
     });
@@ -154,6 +160,7 @@ export class EntriesList {
     }
     this.lastJumpIndex = null;
     this.scrollProgress.set(this.progressFromScroll());
+    this.topIndex.set(this.firstVisibleIndex());
   }
 
   @HostListener('window:resize')
@@ -165,10 +172,22 @@ export class EntriesList {
     const total = this.entryViewModels().length;
     const index = Math.round(progress * (total - 1));
     this.scrollProgress.set(progress);
+    this.jumpToIndex(index);
+  }
+
+  protected onMonthSelect(index: number): void {
+    const total = this.entryViewModels().length;
+    this.scrollProgress.set(total > 1 ? index / (total - 1) : 0);
+    this.jumpToIndex(index);
+  }
+
+  private jumpToIndex(index: number): void {
     if (index === this.lastJumpIndex) {
       return;
     }
     this.lastJumpIndex = index;
+    this.topIndex.set(index);
+    const total = this.entryViewModels().length;
 
     const start = Math.max(0, Math.min(index - BATCH_SIZE / 2, total - BATCH_SIZE));
     this.windowStart.set(start);
@@ -222,9 +241,13 @@ export class EntriesList {
     if (this.windowEnd() === total && window.scrollY + window.innerHeight >= root.scrollHeight - 1) {
       return 1;
     }
-    const elements = this.entryElements();
-    const firstVisible = elements.findIndex((element) => element.nativeElement.getBoundingClientRect().bottom > 0);
-    const index = this.windowStart() + Math.max(0, firstVisible);
-    return index / (total - 1);
+    return this.firstVisibleIndex() / (total - 1);
+  }
+
+  private firstVisibleIndex(): number {
+    const firstVisible = this.entryElements().findIndex(
+      (element) => element.nativeElement.getBoundingClientRect().bottom > 0,
+    );
+    return this.windowStart() + Math.max(0, firstVisible);
   }
 }

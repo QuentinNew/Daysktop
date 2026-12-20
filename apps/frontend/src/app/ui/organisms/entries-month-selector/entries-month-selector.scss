@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  width: 140px;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.month-selector {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.month-selector__year,
+.month-selector__month {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--mat-sys-on-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-high);
+  }
+}
+
+.month-selector__year {
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+.month-selector__month {
+  padding-left: 20px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.month-selector__year--active {
+  color: var(--mat-sys-primary);
+}
+
+.month-selector__month--active {
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+
+  &:hover {
+    background: var(--mat-sys-primary);
+  }
+}
