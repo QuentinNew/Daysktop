@@ -1,24 +1,40 @@
+// Fixed size, scaled from the mockup (951 x 307 px) to the 288 px side column.
+// The disk is the full component height and sits on its left border; the card
+// starts under the disk's centre and is slightly shorter than the disk.
 :host {
   display: block;
+  flex: none;
+  width: 288px;
+  height: 93px;
 }
 
 .music-player {
   position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100px;
-  border-radius: 8px;
-  background: var(--mat-sys-secondary);
+  width: 288px;
+  height: 93px;
   color: var(--mat-sys-on-secondary);
   font: var(--mat-sys-body-medium);
 }
 
-.music-player--empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
+.music-player__card {
+  position: absolute;
+  top: 3px;
+  right: 0;
+  bottom: 0;
+  left: 46px;
+  border-radius: 0 8px 8px 0;
+  background: var(--mat-sys-secondary);
+
+  &--empty {
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 8px;
+  }
 }
 
 .music-player__add {
@@ -31,10 +47,10 @@
 
 .music-player__disk {
   position: absolute;
-  top: 2px;
-  left: -8px;
-  width: 96px;
-  height: 96px;
+  top: 0;
+  left: 0;
+  width: 93px;
+  height: 93px;
   border-radius: 50%;
 
   &--spinning {
@@ -52,23 +68,18 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: var(--mat-sys-secondary);
 }
 
-.music-player__body {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px 10px 96px;
-}
-
 .music-player__header {
+  position: absolute;
+  top: 8px;
+  left: 61px;
+  right: 12px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -85,10 +96,12 @@
 .music-player__name {
   font: var(--mat-sys-title-small);
   font-weight: 700;
+  line-height: 18px;
 }
 
 .music-player__source {
   font: var(--mat-sys-body-small);
+  line-height: 16px;
   color: var(--mat-sys-outline);
 }
 
@@ -109,18 +122,26 @@
 }
 
 .music-player__time {
-  align-self: flex-end;
+  position: absolute;
+  right: 12px;
+  bottom: 32px;
   font: var(--mat-sys-body-small);
+  line-height: 14px;
 }
 
 .music-player__time-current {
   color: var(--mat-sys-primary);
 }
 
+// The play button touches the disk's right edge, as in the mockup.
 .music-player__controls {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  left: 47px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .music-player__play {
@@ -128,10 +149,10 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   border: none;
-  border-radius: 8px;
+  border-radius: 7px;
   background: var(--mat-sys-primary);
   color: #fff;
   cursor: pointer;

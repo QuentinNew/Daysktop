@@ -49,7 +49,6 @@ function isSameMonth(a: Date, b: Date): boolean {
     ScrollBar,
     MusicPlayer,
   ],
-  providers: [SongPlayback],
   templateUrl: './calendar-page.html',
   styleUrl: './calendar-page.scss',
 })
@@ -187,19 +186,19 @@ export class CalendarPage {
   protected readonly playback = inject(SongPlayback);
   private readonly songsService = inject(SongsService);
   private readonly songsRefresh$ = new Subject<void>();
+  /** Undefined until the first load, so an empty list is never mistaken for "no songs". */
   private readonly songs = toSignal(
     this.songsRefresh$.pipe(
       startWith(undefined),
       switchMap(() => this.songsService.list()),
     ),
-    { initialValue: [] },
   );
 
   protected readonly monthSong = computed(() => {
     const date = this.calendarDate();
     const year = date.getFullYear();
     const month = date.getMonth() + 1;
-    return this.songs().find((song) => song.months.some((m) => m.year === year && m.month === month)) ?? null;
+    return (this.songs() ?? []).find((song) => song.months.some((m) => m.year === year && m.month === month)) ?? null;
   });
 
   protected openSongPicker(): void {
@@ -285,8 +284,12 @@ export class CalendarPage {
 
   private readonly displayedMonth = signal<Date | null>(null);
 
+  // Leaving the page does not touch the music; coming back must not stop it
+  // while the songs reload.
   private readonly syncPlayback = effect(() => {
-    void this.playback.load(this.monthSong());
+    if (this.songs()) {
+      void this.playback.load(this.monthSong());
+    }
   });
 
   private readonly watchMediaGrid = effect((onCleanup) => {

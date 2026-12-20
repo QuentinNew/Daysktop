@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { Song } from './song.model';
 import { songAudioUrl } from './songs.service';
 
@@ -7,10 +7,11 @@ export const FADE_IN_MS = 600;
 
 /**
  * Plays the song of the displayed month: loops it, fades between songs and
- * remembers a manual pause. Provided per page so leaving the page stops the music.
+ * remembers a manual pause. App-wide, so the music keeps playing across pages
+ * and there is only ever one audio element.
  */
-@Injectable()
-export class SongPlayback implements OnDestroy {
+@Injectable({ providedIn: 'root' })
+export class SongPlayback {
   readonly playing = signal(false);
   readonly currentTime = signal(0);
   readonly duration = signal(0);
@@ -89,17 +90,6 @@ export class SongPlayback implements OnDestroy {
   seek(seconds: number): void {
     this.audio.currentTime = seconds;
     this.currentTime.set(seconds);
-  }
-
-  ngOnDestroy(): void {
-    this.currentKey = null;
-    const generation = ++this.generation;
-    void this.fadeTo(0, FADE_OUT_MS, generation).then(() => {
-      if (generation === this.generation) {
-        this.audio.pause();
-        this.audio.removeAttribute('src');
-      }
-    });
   }
 
   private async play(generation: number): Promise<void> {
