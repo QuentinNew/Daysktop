@@ -4,6 +4,8 @@ import { songAudioUrl } from './songs.service';
 
 export const FADE_OUT_MS = 300;
 export const FADE_IN_MS = 600;
+/** Silence between the end of a fade-out and the start of the next song. */
+export const GAP_MS = 400;
 
 /**
  * Plays the song of the displayed month: loops it, fades between songs and
@@ -50,6 +52,11 @@ export class SongPlayback {
 
     if (!song || key === null) {
       this.audio.removeAttribute('src');
+      return;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, GAP_MS));
+    if (generation !== this.generation) {
       return;
     }
 
