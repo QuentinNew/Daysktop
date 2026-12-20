@@ -2,8 +2,10 @@
   <h1>Settings</h1>
   <div class="settings-page__content">
     <app-tile-with-title title="Import / Export" [width]="560">
-      <app-file-uploader [accept]="importExtensions" [(file)]="fileSelected" (fileRejected)="onImportFileRejected()" />
-      <app-button [disabled]="!fileSelected()" (click)="onImport()">Import</app-button>
+      <div class="import-row">
+        <app-file-uploader [accept]="importExtensions" [(file)]="fileSelected" (fileRejected)="onImportFileRejected()" />
+        <app-button [disabled]="!fileSelected()" (click)="onImport()">Import</app-button>
+      </div>
 
       <div class="tile-row">
         <p>You can export all your data (entries and medias) as a backup file.</p>

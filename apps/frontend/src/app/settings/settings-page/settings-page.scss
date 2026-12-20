@@ -38,6 +38,14 @@
   margin-top: 16px;
 }
 
-app-file-uploader {
+.import-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   margin-bottom: 12px;
+
+  app-file-uploader {
+    flex: 1;
+    min-width: 0;
+  }
 }
