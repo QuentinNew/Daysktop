@@ -48,7 +48,7 @@
 .music-player__disk {
   position: absolute;
   top: 0;
-  left: -46px;
+  left: -38px;
   width: 93px;
   height: 93px;
   border-radius: 50%;
@@ -78,7 +78,7 @@
 .music-player__header {
   position: absolute;
   top: 8px;
-  left: 61px;
+  left: 69px;
   right: 12px;
   display: flex;
   align-items: flex-start;
@@ -138,7 +138,7 @@
   position: absolute;
   right: 12px;
   bottom: 4px;
-  left: 47px;
+  left: 55px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -166,4 +166,6 @@
 .music-player__seek {
   flex: 1;
   min-width: 0;
+  // The scroll bar stretches by default; centre it on the play button instead.
+  align-self: center;
 }

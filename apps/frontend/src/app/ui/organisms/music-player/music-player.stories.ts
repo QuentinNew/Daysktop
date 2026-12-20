@@ -8,7 +8,7 @@ const meta: Meta<MusicPlayer> = {
   render: (args) => ({
     props: args,
     template: `
-      <div style="width: 288px; padding: 16px 16px 16px 64px;">
+      <div style="width: 288px; padding: 16px 16px 16px 56px;">
         <app-music-player
           [song]="song"
           [playing]="playing"
