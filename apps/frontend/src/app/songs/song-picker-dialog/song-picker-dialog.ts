@@ -2,6 +2,7 @@ import { Component, ElementRef, OnDestroy, computed, effect, inject, signal, unt
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { SongsService, songAudioUrl } from '../songs.service';
 import { Song } from '../song.model';
+import { readMp3Title } from '../mp3-title';
 import { SearchBar } from '../../ui/atoms/search-bar/search-bar';
 import { MediaCard } from '../../ui/atoms/media-card/media-card';
 import { Button } from '../../ui/atoms/button/button';
@@ -255,6 +256,18 @@ export class SongPickerDialog implements OnDestroy {
     }
     this.audioError.set('');
     this.editing.set({ ...editing, audio: file });
+    if (file && editing.name.trim().length === 0) {
+      void this.fillNameFrom(file);
+    }
+  }
+
+  /** Autofills the name from the mp3 tags, unless the user typed one in the meantime. */
+  private async fillNameFrom(file: File): Promise<void> {
+    const title = await readMp3Title(file);
+    const current = this.editing();
+    if (current?.audio === file && current.name.trim().length === 0) {
+      this.editing.set({ ...current, name: title });
+    }
   }
 
   protected rejectAudio(): void {
