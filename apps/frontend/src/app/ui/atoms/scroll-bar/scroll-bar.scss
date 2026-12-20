@@ -35,3 +35,23 @@
     cursor: grabbing;
   }
 }
+
+.scroll-bar--horizontal {
+  width: 100%;
+  height: 8px;
+
+  .scroll-bar__track {
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    transform: translateY(-50%);
+  }
+
+  .scroll-bar__thumb {
+    top: 50%;
+    left: 0;
+    margin-left: -4px;
+    margin-top: -4px;
+  }
+}

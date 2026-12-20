@@ -62,6 +62,7 @@ describe('Daylio import (e2e)', () => {
       entriesSkippedExisting: 0,
       entriesSkippedCollision: 0,
       mediaImported: 0,
+      songsImported: 0,
     });
 
     const groups = await prisma.group.findMany({ orderBy: { order: 'asc' } });
@@ -137,6 +138,7 @@ describe('Daylio import (e2e)', () => {
       entriesSkippedExisting: 2,
       entriesSkippedCollision: 0,
       mediaImported: 0,
+      songsImported: 0,
     });
 
     expect(await prisma.group.count()).toBe(2);
@@ -255,6 +257,7 @@ describe('Daylio import (e2e)', () => {
       entriesSkippedExisting: 0,
       entriesSkippedCollision: 0,
       mediaImported: 0,
+      songsImported: 0,
     });
     expect(await prisma.entry.count()).toBe(2);
   });

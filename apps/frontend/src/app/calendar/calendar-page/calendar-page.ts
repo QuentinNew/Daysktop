@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject, startWith, switchMap } from 'rxjs';
@@ -17,6 +17,10 @@ import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { MediaService } from '../../media/media.service';
 import { Media } from '../../media/media.model';
 import { MediaPickerDialog } from '../../media/media-picker-dialog/media-picker-dialog';
+import { SongsService } from '../../songs/songs.service';
+import { SongPickerDialog } from '../../songs/song-picker-dialog/song-picker-dialog';
+import { SongPlayback } from '../../songs/song-playback';
+import { MusicPlayer } from '../../ui/organisms/music-player/music-player';
 import { EntrySearchPanel } from '../../entries/entry-search-panel/entry-search-panel';
 
 type ChatMessageItem = { text: string; sender: 'user' | 'ai' | 'typing' };
@@ -43,7 +47,9 @@ function isSameMonth(a: Date, b: Date): boolean {
     ChatMessage,
     AiChatMessage,
     ScrollBar,
+    MusicPlayer,
   ],
+  providers: [SongPlayback],
   templateUrl: './calendar-page.html',
   styleUrl: './calendar-page.scss',
 })
@@ -144,6 +150,25 @@ export class CalendarPage {
       .subscribe(() => this.mediaRefresh$.next());
   }
 
+  protected readonly mediaGridScrollProgress = signal(0);
+  protected readonly mediaGridOverflows = signal(false);
+  private readonly mediaGrid = viewChild<ElementRef<HTMLElement>>('mediaGrid');
+
+  protected onMediaGridScroll(event: Event): void {
+    const el = event.target as HTMLElement;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    this.mediaGridScrollProgress.set(maxScroll > 0 ? el.scrollTop / maxScroll : 0);
+  }
+
+  protected onMediaGridScrollBarChange(progress: number): void {
+    const el = this.mediaGrid()?.nativeElement;
+    if (!el) {
+      return;
+    }
+    el.scrollTop = progress * (el.scrollHeight - el.clientHeight);
+    this.mediaGridScrollProgress.set(progress);
+  }
+
   protected openMediaPicker(media?: Media): void {
     const date = this.calendarDate();
     const dialogRef = this.dialog.open(MediaPickerDialog, {
@@ -155,6 +180,40 @@ export class CalendarPage {
     dialogRef.afterClosed().subscribe((result) => {
       if (result) {
         this.mediaRefresh$.next();
+      }
+    });
+  }
+
+  protected readonly playback = inject(SongPlayback);
+  private readonly songsService = inject(SongsService);
+  private readonly songsRefresh$ = new Subject<void>();
+  private readonly songs = toSignal(
+    this.songsRefresh$.pipe(
+      startWith(undefined),
+      switchMap(() => this.songsService.list()),
+    ),
+    { initialValue: [] },
+  );
+
+  protected readonly monthSong = computed(() => {
+    const date = this.calendarDate();
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    return this.songs().find((song) => song.months.some((m) => m.year === year && m.month === month)) ?? null;
+  });
+
+  protected openSongPicker(): void {
+    const date = this.calendarDate();
+    const song = this.monthSong();
+    const dialogRef = this.dialog.open(SongPickerDialog, {
+      data: { year: date.getFullYear(), month: date.getMonth() + 1, songId: song?.id, assigned: !!song },
+      panelClass: 'media-picker-dialog-panel',
+      width: '1000px',
+      maxWidth: '95vw',
+    });
+    dialogRef.afterClosed().subscribe((changed) => {
+      if (changed) {
+        this.songsRefresh$.next();
       }
     });
   }
@@ -224,6 +283,26 @@ export class CalendarPage {
 
   private readonly displayedMonth = signal<Date | null>(null);
 
+  private readonly syncPlayback = effect(() => {
+    void this.playback.load(this.monthSong());
+  });
+
+  private readonly watchMediaGrid = effect((onCleanup) => {
+    this.mediaGridItems();
+    const el = this.mediaGrid()?.nativeElement;
+    if (!el) {
+      this.mediaGridOverflows.set(false);
+      return;
+    }
+
+    const update = () => this.mediaGridOverflows.set(el.scrollHeight > el.clientHeight);
+    update();
+
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    onCleanup(() => observer.disconnect());
+  });
+
   protected readonly calendarDate = computed(
     () => this.displayedMonth() ?? this.selectedEntry()?.date ?? new Date(),
   );
@@ -244,6 +323,10 @@ export class CalendarPage {
 
   protected changeMonth(date: Date): void {
     this.displayedMonth.set(date);
+  }
+
+  protected seekSong(seconds: number): void {
+    this.playback.seek(seconds);
   }
 
   protected onEntrySelect(entry: EntryViewModel): void {

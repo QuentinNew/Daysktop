@@ -1,13 +1,14 @@
-<div class="scroll-bar" #bar [style.height.px]="height()" (mousedown)="onTrackMouseDown($event)">
+<div class="scroll-bar" [class.scroll-bar--horizontal]="orientation() === 'horizontal'" #bar [style.height.px]="height()" (mousedown)="onTrackMouseDown($event)">
   <div class="scroll-bar__track"></div>
   <div
     class="scroll-bar__thumb"
     cdkDrag
-    cdkDragLockAxis="y"
+    [cdkDragLockAxis]="orientation() === 'horizontal' ? 'x' : 'y'"
     [cdkDragBoundary]="bar"
     [cdkDragFreeDragPosition]="freeDragPosition()"
     (cdkDragMoved)="onThumbDragMoved($event)"
     (mousedown)="$event.stopPropagation()"
-    [style.top.%]="progress() * 100"
+    [style.top.%]="orientation() === 'horizontal' ? null : progress() * 100"
+    [style.left.%]="orientation() === 'horizontal' ? progress() * 100 : null"
   ></div>
 </div>

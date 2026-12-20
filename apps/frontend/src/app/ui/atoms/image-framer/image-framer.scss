@@ -25,3 +25,15 @@
 .image-framer__image--hidden {
   visibility: hidden;
 }
+
+.image-framer--round {
+  border-radius: 50%;
+}
+
+.image-framer--static {
+  cursor: default;
+
+  &:active {
+    cursor: default;
+  }
+}

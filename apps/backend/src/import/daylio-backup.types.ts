@@ -51,6 +51,19 @@ export interface ExportedMedia {
   months: ExportedMediaMonth[];
 }
 
+export interface ExportedSong {
+  id: number;
+  name: string;
+  source: string;
+  /** File name relative to SONGS_DIR; the mp3 itself is not exported. */
+  audioPath: string | null;
+  picture: string;
+  zoom: number;
+  focalX: number;
+  focalY: number;
+  months: ExportedMediaMonth[];
+}
+
 export interface DaylioBackup {
   tag_groups: DaylioTagGroup[];
   tags: DaylioTag[];
@@ -58,4 +71,5 @@ export interface DaylioBackup {
   dayEntries: DaylioDayEntry[];
   /** Only present in Daysktop's own exports; absent from real Daylio backups. */
   media?: ExportedMedia[];
+  songs?: ExportedSong[];
 }
