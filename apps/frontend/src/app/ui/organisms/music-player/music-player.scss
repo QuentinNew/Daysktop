@@ -52,9 +52,12 @@
   width: 93px;
   height: 93px;
   border-radius: 50%;
+  // Always attached and only paused, so stopping keeps the angle and resuming
+  // continues from it instead of snapping back to 0deg.
+  animation: music-player-spin 6s linear infinite paused;
 
   &--spinning {
-    animation: music-player-spin 6s linear infinite;
+    animation-play-state: running;
   }
 }
 
