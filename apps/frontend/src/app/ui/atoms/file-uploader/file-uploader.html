@@ -1,0 +1,33 @@
+<input #picker type="file" class="file-uploader__input" [accept]="acceptAttribute()" (change)="onPick($event)" />
+
+@if (file(); as file) {
+  <div class="file-uploader__zone file-uploader__zone--file">
+    <app-icon name="file" [size]="34" class="file-uploader__file-icon" />
+    <div class="file-uploader__details">
+      <span class="file-uploader__name">{{ file.name }}</span>
+      <span class="file-uploader__size">{{ sizeLabel() }}</span>
+    </div>
+    <button type="button" class="file-uploader__remove" aria-label="Remove file" (click)="remove()">
+      <app-icon name="trash" [size]="24" />
+    </button>
+  </div>
+} @else {
+  <div
+    class="file-uploader__zone file-uploader__zone--empty"
+    [class.file-uploader__zone--dragging]="dragging()"
+    role="button"
+    tabindex="0"
+    (click)="openPicker()"
+    (keydown.enter)="openPicker()"
+    (keydown.space)="openPicker(); $event.preventDefault()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="dragging.set(false)"
+    (drop)="onDrop($event)"
+  >
+    <app-icon name="upload" [size]="24" />
+    <div class="file-uploader__details">
+      <span class="file-uploader__title">Upload a file</span>
+      <span class="file-uploader__size">{{ acceptLabel() }}</span>
+    </div>
+  </div>
+}

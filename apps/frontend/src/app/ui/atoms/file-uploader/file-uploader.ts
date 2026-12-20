@@ -1,0 +1,73 @@
+import { Component, computed, ElementRef, input, model, output, signal, viewChild } from '@angular/core';
+import { Icon } from '../icon/icon';
+
+@Component({
+  selector: 'app-file-uploader',
+  imports: [Icon],
+  templateUrl: './file-uploader.html',
+  styleUrl: './file-uploader.scss',
+})
+export class FileUploader {
+  /** Allowed extensions, lowercase with a leading dot (e.g. `['.daylio', '.json']`). */
+  readonly accept = input<string[]>([]);
+  readonly file = model<File | null>(null);
+  readonly fileRejected = output<File>();
+
+  /** @ignore */
+  protected readonly dragging = signal(false);
+  /** @ignore */
+  protected readonly acceptLabel = computed(() => this.accept().join(', '));
+  /** @ignore */
+  protected readonly acceptAttribute = computed(() => this.accept().join(','));
+  /** @ignore */
+  protected readonly sizeLabel = computed(() => this.formatSize(this.file()?.size ?? 0));
+
+  private readonly input = viewChild<ElementRef<HTMLInputElement>>('picker');
+
+  protected openPicker(): void {
+    this.input()?.nativeElement.click();
+  }
+
+  protected onPick(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    this.handleFile(target.files?.[0]);
+    target.value = '';
+  }
+
+  protected onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(true);
+  }
+
+  protected onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(false);
+    this.handleFile(event.dataTransfer?.files[0]);
+  }
+
+  protected remove(): void {
+    this.file.set(null);
+  }
+
+  private handleFile(file: File | undefined): void {
+    if (!file) {
+      return;
+    }
+    const name = file.name.toLowerCase();
+    if (this.accept().some((extension) => name.endsWith(extension))) {
+      this.file.set(file);
+    } else {
+      this.fileRejected.emit(file);
+    }
+  }
+
+  private formatSize(bytes: number): string {
+    if (bytes >= 1024 * 1024) {
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+    if (bytes >= 1024) {
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+    return `${bytes} B`;
+  }
+}
