@@ -117,7 +117,7 @@
   </div>
 
   <div class="song-picker-dialog__actions">
-    <app-button variant="outlined" (click)="cancel()">Cancel</app-button>
+    <app-button variant="outlined" [disabled]="busy()" (click)="cancel()">Cancel</app-button>
     <app-button variant="filled" [disabled]="!editingValid() || busy()" (click)="confirm()">Select</app-button>
   </div>
 </div>

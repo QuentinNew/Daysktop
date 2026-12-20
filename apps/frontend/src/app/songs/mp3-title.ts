@@ -23,6 +23,9 @@ export function parseId3Title(bytes: Uint8Array): string | null {
   const version = bytes[3];
   const end = Math.min(length, bytes.length);
   let offset = 10;
+  if ((bytes[5] & 0x40) !== 0 && (version === 3 || version === 4)) {
+    offset += version === 4 ? syncsafe(bytes, 10) : 4 + plain(bytes, 10);
+  }
   while (offset + 10 <= end && bytes[offset] !== 0) {
     const id = String.fromCharCode(...bytes.subarray(offset, offset + 4));
     const size = version === 4 ? syncsafe(bytes, offset + 4) : plain(bytes, offset + 4);

@@ -31,6 +31,6 @@ export const Horizontal: Story = {
   args: { orientation: 'horizontal', progress: 0.3 },
   render: (args) => ({
     props: args,
-    template: `<div style="width: 300px"><app-scroll-bar [orientation]="orientation" [progress]="progress" /></div>`,
+    template: `<div style="display: block; width: 300px"><app-scroll-bar [orientation]="orientation" [progress]="progress" /></div>`,
   }),
 };

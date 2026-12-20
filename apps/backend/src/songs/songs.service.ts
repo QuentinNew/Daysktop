@@ -23,6 +23,10 @@ const SONG_INCLUDE = {
   months: true,
 } as const;
 
+function ignoreError(): void {
+  return undefined;
+}
+
 @Injectable()
 export class SongsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -32,16 +36,17 @@ export class SongsService {
     const audioPath = audioFileName(created.id, created.name);
     try {
       await saveAudio(audioPath, audio);
+      const song = await this.prisma.song.update({
+        where: { id: created.id },
+        data: { audioPath },
+        include: SONG_INCLUDE,
+      });
+      return await this.withAudioFlag(song);
     } catch (error) {
-      await this.prisma.song.delete({ where: { id: created.id } });
+      await removeAudio(audioPath).catch(ignoreError);
+      await this.prisma.song.delete({ where: { id: created.id } }).catch(ignoreError);
       throw error;
     }
-    const song = await this.prisma.song.update({
-      where: { id: created.id },
-      data: { audioPath },
-      include: SONG_INCLUDE,
-    });
-    return this.withAudioFlag(song);
   }
 
   async findAll(userId: number) {
@@ -72,26 +77,37 @@ export class SongsService {
     const existing = await this.findOne(userId, id);
     const audioPath =
       audio || existing.audioPath ? audioFileName(id, input.name ?? existing.name) : null;
+    const renamed = !audio && !!audioPath && !!existing.audioPath && audioPath !== existing.audioPath;
     if (audio && audioPath) {
       await saveAudio(audioPath, audio);
-      if (existing.audioPath && existing.audioPath !== audioPath) {
-        await removeAudio(existing.audioPath);
-      }
-    } else if (audioPath && existing.audioPath) {
+    } else if (renamed && audioPath && existing.audioPath) {
       await renameAudio(existing.audioPath, audioPath);
     }
-    const song = await this.prisma.song.update({
-      where: { id },
-      data: { ...input, audioPath: audioPath ?? undefined },
-      include: SONG_INCLUDE,
-    });
+    let song;
+    try {
+      song = await this.prisma.song.update({
+        where: { id },
+        data: { ...input, audioPath: audioPath ?? undefined },
+        include: SONG_INCLUDE,
+      });
+    } catch (error) {
+      if (renamed && audioPath && existing.audioPath) {
+        await renameAudio(audioPath, existing.audioPath).catch(ignoreError);
+      } else if (audio && audioPath && audioPath !== existing.audioPath) {
+        await removeAudio(audioPath).catch(ignoreError);
+      }
+      throw error;
+    }
+    if (audio && existing.audioPath && existing.audioPath !== audioPath) {
+      await removeAudio(existing.audioPath).catch(ignoreError);
+    }
     return this.withAudioFlag(song);
   }
 
   async remove(userId: number, id: number) {
     const song = await this.findOne(userId, id);
-    await this.prisma.song.delete({ where: { id } });
     await removeAudio(song.audioPath);
+    await this.prisma.song.delete({ where: { id } });
   }
 
   async assignMonth(userId: number, id: number, input: AssignMonthInput) {

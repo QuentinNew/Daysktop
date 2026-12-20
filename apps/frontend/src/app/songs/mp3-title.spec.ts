@@ -33,6 +33,13 @@ describe('parseId3Title', () => {
     expect(parseId3Title(tag([frame('TIT2', [1, ...utf16], 3)], 3))).toBe('Hi');
   });
 
+  it('skips the extended header of a v2.3 tag', () => {
+    const extended = [0, 0, 0, 6, 0, 0, 0, 0, 0, 0];
+    const body = [...extended, ...frame('TIT2', [0, ...text('After header')], 3)];
+    const bytes = new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0x40, ...syncsafeBytes(body.length), ...body]);
+    expect(parseId3Title(bytes)).toBe('After header');
+  });
+
   it('returns null without a title frame or without an ID3 tag', () => {
     expect(parseId3Title(tag([frame('TPE1', [0, ...text('Artist')], 3)], 3))).toBeNull();
     expect(parseId3Title(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]))).toBeNull();

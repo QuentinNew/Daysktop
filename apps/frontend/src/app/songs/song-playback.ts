@@ -16,6 +16,8 @@ export class SongPlayback {
   private currentKey: string | null = null;
   private userPaused = false;
   private suspended = false;
+  private resumeOnRelease = false;
+  private loadedKey: string | null = null;
   private generation = 0;
 
   constructor() {
@@ -44,6 +46,7 @@ export class SongPlayback {
 
     if (!song || key === null) {
       this.audio.removeAttribute('src');
+      this.loadedKey = null;
       return;
     }
 
@@ -53,15 +56,24 @@ export class SongPlayback {
     }
 
     this.audio.src = songAudioUrl(song);
+    this.loadedKey = key;
     this.audio.currentTime = song.startTime;
     this.currentTime.set(song.startTime);
     if (!this.userPaused) {
-      await this.play(generation);
+      if (this.suspended) {
+        this.resumeOnRelease = true;
+      } else {
+        await this.play(generation);
+      }
     }
   }
 
   async toggle(): Promise<void> {
     if (!this.currentKey) {
+      return;
+    }
+    if (this.loadedKey !== this.currentKey) {
+      this.userPaused = false;
       return;
     }
     if (this.audio.paused) {
@@ -74,15 +86,17 @@ export class SongPlayback {
   }
 
   suspend(): void {
-    this.suspended = !this.audio.paused;
+    this.resumeOnRelease = !this.audio.paused;
+    this.suspended = true;
     this.audio.pause();
   }
 
   async resume(): Promise<void> {
-    if (this.suspended && this.currentKey) {
+    this.suspended = false;
+    if (this.resumeOnRelease && this.currentKey && this.loadedKey === this.currentKey) {
       await this.play(this.generation);
     }
-    this.suspended = false;
+    this.resumeOnRelease = false;
   }
 
   seek(seconds: number): void {

@@ -1,4 +1,6 @@
-import { Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
+
+const KEYBOARD_STEP = 0.05;
 
 @Component({
   selector: 'app-scroll-bar',
@@ -11,6 +13,8 @@ export class ScrollBar {
   readonly height = input<number | undefined>(undefined);
   readonly orientation = input<'vertical' | 'horizontal'>('vertical');
   readonly progressChange = output<number>();
+
+  protected readonly valueNow = computed(() => Math.round(this.progress() * 100));
 
   private readonly bar = viewChild<ElementRef<HTMLDivElement>>('bar');
   private dragging = false;
@@ -30,6 +34,27 @@ export class ScrollBar {
 
   protected onPointerUp(): void {
     this.dragging = false;
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    const horizontal = this.orientation() === 'horizontal';
+    const back = horizontal ? 'ArrowLeft' : 'ArrowUp';
+    const forward = horizontal ? 'ArrowRight' : 'ArrowDown';
+    let next: number;
+    if (event.key === back) {
+      next = this.progress() - KEYBOARD_STEP;
+    } else if (event.key === forward) {
+      next = this.progress() + KEYBOARD_STEP;
+    } else if (event.key === 'Home') {
+      next = 0;
+    } else if (event.key === 'End') {
+      next = 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    this.progressChange.emit(Math.min(1, Math.max(0, next)));
   }
 
   private emitProgressFor(event: PointerEvent): void {

@@ -180,6 +180,30 @@ describe('Songs (e2e)', () => {
     expect(reimported.months).toMatchObject([{ year: 2026, month: 3 }]);
   });
 
+  it('rejects an import where two songs share one audio file', async () => {
+    const backup = await exportService.exportBackup(userId);
+    const base = { ...SONG, audioPath: '1-intro.mp3', zoom: 1, focalX: 50, focalY: 50, months: [] };
+    backup.songs = [
+      { id: 1, ...base },
+      { id: 2, ...base },
+    ];
+
+    await expect(importService.importDaylioBackup(backup, userId)).rejects.toThrow(DaylioImportError);
+  });
+
+  it('accepts an import with several songs without audio', async () => {
+    const backup = await exportService.exportBackup(userId);
+    const base = { ...SONG, audioPath: null, zoom: 1, focalX: 50, focalY: 50, months: [] };
+    backup.songs = [
+      { id: 1, ...base },
+      { id: 2, ...base },
+    ];
+
+    const result = await importService.importDaylioBackup(backup, userId);
+
+    expect(result.songsImported).toBe(2);
+  });
+
   it('rejects an import whose audioPath escapes the songs folder', async () => {
     const backup = await exportService.exportBackup(userId);
     backup.songs = [

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { access, mkdir, rename, unlink, writeFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 
@@ -39,21 +40,40 @@ export function audioFileName(songId: number, name: string): string {
   return `${songId}-${slug || 'song'}.mp3`;
 }
 
+function isMissingFile(error: unknown): boolean {
+  return (error as NodeJS.ErrnoException).code === 'ENOENT';
+}
+
 export async function saveAudio(audioPath: string, buffer: Buffer): Promise<void> {
   await mkdir(songsDir(), { recursive: true });
-  await writeFile(audioFilePath(audioPath), buffer);
+  const staged = audioFilePath(`.upload-${randomUUID()}.tmp`);
+  try {
+    await writeFile(staged, buffer);
+    await rename(staged, audioFilePath(audioPath));
+  } catch (error) {
+    await unlink(staged).catch(() => undefined);
+    throw error;
+  }
 }
 
 export async function renameAudio(from: string, to: string): Promise<void> {
   if (from === to || !isSafeAudioPath(from) || !isSafeAudioPath(to)) {
     return;
   }
-  await rename(audioFilePath(from), audioFilePath(to)).catch(() => undefined);
+  await rename(audioFilePath(from), audioFilePath(to)).catch((error: unknown) => {
+    if (!isMissingFile(error)) {
+      throw error;
+    }
+  });
 }
 
 export async function removeAudio(audioPath: string | null): Promise<void> {
   if (!audioPath || !isSafeAudioPath(audioPath)) {
     return;
   }
-  await unlink(audioFilePath(audioPath)).catch(() => undefined);
+  await unlink(audioFilePath(audioPath)).catch((error: unknown) => {
+    if (!isMissingFile(error)) {
+      throw error;
+    }
+  });
 }

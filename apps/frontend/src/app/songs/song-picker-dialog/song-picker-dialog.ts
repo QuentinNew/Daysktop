@@ -52,7 +52,6 @@ export class SongPickerDialog implements OnDestroy {
   protected readonly editing = signal<EditingSong | null>(null);
   protected readonly busy = signal(false);
   protected readonly audioError = signal('');
-  private changed = false;
 
   protected readonly editingValid = computed(() => {
     const editing = this.editing();
@@ -126,10 +125,14 @@ export class SongPickerDialog implements OnDestroy {
       });
     });
 
+    effect(() => {
+      this.dialogRef.disableClose = this.busy();
+    });
+
     this.songsService.list().subscribe((songs) => {
       this.songs.set(songs);
       const preselected = songs.find((item) => item.id === this.data.songId);
-      if (preselected) {
+      if (preselected && !this.editing()) {
         this.select(preselected);
       }
     });
@@ -222,6 +225,9 @@ export class SongPickerDialog implements OnDestroy {
   }
 
   protected select(song: Song): void {
+    if (this.busy()) {
+      return;
+    }
     if (this.editing()?.id === song.id) {
       this.editing.set(null);
       return;
@@ -231,6 +237,9 @@ export class SongPickerDialog implements OnDestroy {
   }
 
   protected startNew(): void {
+    if (this.busy()) {
+      return;
+    }
     this.audioError.set('');
     this.editing.set({
       id: null,
@@ -296,7 +305,9 @@ export class SongPickerDialog implements OnDestroy {
   }
 
   protected cancel(): void {
-    this.dialogRef.close(this.changed);
+    if (!this.busy()) {
+      this.dialogRef.close(false);
+    }
   }
 
   protected save(): void {
@@ -305,14 +316,16 @@ export class SongPickerDialog implements OnDestroy {
       return;
     }
     this.busy.set(true);
-    this.persist(editing).subscribe((saved) => {
-      this.busy.set(false);
-      this.changed = true;
-      this.editing.set(this.toEditing(saved));
-      this.songs.update((songs) => {
-        const index = songs.findIndex((item) => item.id === saved.id);
-        return index === -1 ? [...songs, saved] : songs.map((item) => (item.id === saved.id ? saved : item));
-      });
+    this.persist(editing).subscribe({
+      next: (saved) => {
+        this.busy.set(false);
+        this.editing.set(this.toEditing(saved));
+        this.songs.update((songs) => {
+          const index = songs.findIndex((item) => item.id === saved.id);
+          return index === -1 ? [...songs, saved] : songs.map((item) => (item.id === saved.id ? saved : item));
+        });
+      },
+      error: () => this.busy.set(false),
     });
   }
 
@@ -326,11 +339,13 @@ export class SongPickerDialog implements OnDestroy {
     }
     const id = editing.id;
     this.busy.set(true);
-    this.songsService.remove(id).subscribe(() => {
-      this.busy.set(false);
-      this.changed = true;
-      this.songs.update((songs) => songs.filter((item) => item.id !== id));
-      this.editing.set(null);
+    this.songsService.remove(id).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.songs.update((songs) => songs.filter((item) => item.id !== id));
+        this.editing.set(null);
+      },
+      error: () => this.busy.set(false),
     });
   }
 
@@ -340,9 +355,12 @@ export class SongPickerDialog implements OnDestroy {
       return;
     }
     this.busy.set(true);
-    this.songsService.unassignMonth(editing.id, this.data.year, this.data.month).subscribe(() => {
-      this.busy.set(false);
-      this.dialogRef.close(true);
+    this.songsService.unassignMonth(editing.id, this.data.year, this.data.month).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.dialogRef.close(true);
+      },
+      error: () => this.busy.set(false),
     });
   }
 
@@ -352,11 +370,20 @@ export class SongPickerDialog implements OnDestroy {
       return;
     }
     this.busy.set(true);
-    this.persist(editing).subscribe((saved) => {
-      this.songsService.assignMonth(saved.id, this.data.year, this.data.month).subscribe(() => {
-        this.busy.set(false);
-        this.dialogRef.close(true);
-      });
+    this.persist(editing).subscribe({
+      next: (saved) => {
+        this.songsService.assignMonth(saved.id, this.data.year, this.data.month).subscribe({
+          next: () => {
+            this.busy.set(false);
+            this.dialogRef.close(true);
+          },
+          error: () => {
+            this.busy.set(false);
+            this.editing.set(this.toEditing(saved));
+          },
+        });
+      },
+      error: () => this.busy.set(false),
     });
   }
 

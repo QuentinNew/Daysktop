@@ -2,6 +2,13 @@
   class="scroll-bar"
   [class.scroll-bar--horizontal]="orientation() === 'horizontal'"
   #bar
+  role="slider"
+  tabindex="0"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-valuenow]="valueNow()"
+  [attr.aria-orientation]="orientation()"
+  (keydown)="onKeydown($event)"
   [style.height.px]="height()"
   (pointerdown)="onPointerDown($event)"
   (pointermove)="onPointerMove($event)"

@@ -210,11 +210,9 @@ export class CalendarPage {
       width: '1000px',
       maxWidth: '95vw',
     });
-    dialogRef.afterClosed().subscribe((changed) => {
+    dialogRef.afterClosed().subscribe(() => {
       void this.playback.resume();
-      if (changed) {
-        this.songsRefresh$.next();
-      }
+      this.songsRefresh$.next();
     });
   }
 

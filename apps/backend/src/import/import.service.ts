@@ -194,10 +194,18 @@ export class ImportService {
       return 0;
     }
 
+    const usedPaths = new Set<string>();
     for (const item of songs) {
-      if (item.audioPath !== null && !isSafeAudioPath(item.audioPath)) {
+      if (item.audioPath === null) {
+        continue;
+      }
+      if (!isSafeAudioPath(item.audioPath)) {
         throw new DaylioImportError(`Invalid audioPath for song "${item.name}"`);
       }
+      if (usedPaths.has(item.audioPath)) {
+        throw new DaylioImportError(`Several songs share the audioPath "${item.audioPath}"`);
+      }
+      usedPaths.add(item.audioPath);
     }
 
     await tx.song.deleteMany({ where: { userId } });
