@@ -1,6 +1,6 @@
-// Fixed size, scaled from the mockup (951 x 307 px) to the 288 px side column.
-// The disk is the full component height and sits on its left border; the card
-// starts under the disk's centre and is slightly shorter than the disk.
+// Fixed size, scaled from the mockup (951 x 307 px). The card is as wide as the
+// 288 px media tile above it; the disk is centred on the card's left edge and
+// overhangs into the margin, slightly taller than the card.
 :host {
   display: block;
   flex: none;
@@ -21,8 +21,8 @@
   top: 3px;
   right: 0;
   bottom: 0;
-  left: 46px;
-  border-radius: 0 8px 8px 0;
+  left: 0;
+  border-radius: 8px;
   background: var(--mat-sys-secondary);
 
   &--empty {
@@ -48,7 +48,7 @@
 .music-player__disk {
   position: absolute;
   top: 0;
-  left: 0;
+  left: -46px;
   width: 93px;
   height: 93px;
   border-radius: 50%;
