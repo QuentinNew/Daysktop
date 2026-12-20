@@ -13,6 +13,7 @@
 
 .calendar-page__main {
   padding-top: 1rem;
+  min-height: calc(100vh - 10rem);
   display: flex;
   flex-direction: row;
   flex: 1;
@@ -20,8 +21,6 @@
   gap: 3rem;
 }
 
-// The entry is taken out of flow so its (potentially very long) note never
-// grows the row: the row height is set by the calendar, and the entry fills it.
 .calendar-page__entry {
   position: relative;
   flex: 0 0 auto;
@@ -36,16 +35,19 @@
   }
 }
 
-// Same trick as .calendar-page__entry: the host stretches to the row height
-// (set by the calendar) while its content is taken out of flow, so a long
-// media grid or chat never grows the row past the calendar.
-.calendar-page__side-panel {
-  position: relative;
+.calendar-page__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   align-self: stretch;
   flex: 0 0 288px;
-  // Never taller than the viewport minus the page top offset (4rem) and the
-  // fixed menubar (92px clearance), so the panel's bottom stays visible.
   max-height: calc(100vh - 4rem - 92px);
+}
+
+.calendar-page__side-panel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 
   app-tabs {
     flex-shrink: 0;
@@ -68,9 +70,17 @@
   flex-shrink: 0;
 }
 
+.calendar-page__side-panel-grid-wrapper {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
 .calendar-page__side-panel-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: min-content;
   gap: 16px;
   flex: 1;
   min-height: 0;

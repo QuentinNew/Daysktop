@@ -6,9 +6,11 @@ import type {
   DaylioBackup,
   DaylioDayEntry,
   ExportedMedia,
+  ExportedSong,
 } from './daylio-backup.types.js';
 import { parseBackupBuffer } from './daylio-archive.js';
 import { DaylioImportError } from './import.errors.js';
+import { isSafeAudioPath } from '../songs/songs.storage.js';
 
 type PrismaTx = Prisma.TransactionClient;
 
@@ -36,6 +38,7 @@ export interface ImportResult {
   entriesSkippedExisting: number;
   entriesSkippedCollision: number;
   mediaImported: number;
+  songsImported: number;
 }
 
 @Injectable()
@@ -127,6 +130,7 @@ export class ImportService {
         }
 
         const mediaImported = await this.importMedia(tx, backup.media, userId);
+        const songsImported = await this.importSongs(tx, backup.songs, userId);
 
         return {
           groupsImported: groupIdByDaylioId.size,
@@ -136,6 +140,7 @@ export class ImportService {
           entriesSkippedExisting,
           entriesSkippedCollision: skippedCollision,
           mediaImported,
+          songsImported,
         };
       },
       { timeout: 120_000 },
@@ -178,6 +183,60 @@ export class ImportService {
     }
 
     return media.length;
+  }
+
+  private async importSongs(
+    tx: PrismaTx,
+    songs: ExportedSong[] | undefined,
+    userId: number,
+  ): Promise<number> {
+    if (!songs) {
+      return 0;
+    }
+
+    const usedPaths = new Set<string>();
+    for (const item of songs) {
+      if (item.audioPath === null) {
+        continue;
+      }
+      if (!isSafeAudioPath(item.audioPath)) {
+        throw new DaylioImportError(`Invalid audioPath for song "${item.name}"`);
+      }
+      if (usedPaths.has(item.audioPath)) {
+        throw new DaylioImportError(`Several songs share the audioPath "${item.audioPath}"`);
+      }
+      usedPaths.add(item.audioPath);
+    }
+
+    await tx.song.deleteMany({ where: { userId } });
+
+    for (const item of songs) {
+      await tx.song.create({
+        data: {
+          id: item.id,
+          userId,
+          name: item.name,
+          source: item.source,
+          audioPath: item.audioPath,
+          picture: item.picture,
+          zoom: item.zoom,
+          focalX: item.focalX,
+          focalY: item.focalY,
+          startTime: item.startTime ?? 0,
+          months: {
+            create: item.months.map((m) => ({ userId, year: m.year, month: m.month })),
+          },
+        },
+      });
+    }
+
+    if (songs.length > 0) {
+      await tx.$executeRawUnsafe(
+        `SELECT setval(pg_get_serial_sequence('songs', 'id'), (SELECT COALESCE(MAX(id), 1) FROM songs))`,
+      );
+    }
+
+    return songs.length;
   }
 
   private async importGroups(

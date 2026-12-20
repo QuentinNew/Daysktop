@@ -104,6 +104,7 @@ describe('Export (e2e)', () => {
       entriesSkippedExisting: 1,
       entriesSkippedCollision: 0,
       mediaImported: 2,
+      songsImported: 0,
     });
 
     expect(await prisma.group.count()).toBe(1);

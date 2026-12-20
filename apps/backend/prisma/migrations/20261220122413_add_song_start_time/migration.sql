@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "songs" ADD COLUMN     "start_time" DOUBLE PRECISION NOT NULL DEFAULT 0;

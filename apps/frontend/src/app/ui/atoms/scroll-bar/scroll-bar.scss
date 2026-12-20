@@ -8,6 +8,13 @@
   width: 8px;
   height: 100%;
   cursor: pointer;
+  touch-action: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 -12px;
+  }
 }
 
 .scroll-bar__track {
@@ -29,9 +36,29 @@
   margin-top: -4px;
   border-radius: 50%;
   background: var(--mat-sys-primary);
-  cursor: grab;
+  pointer-events: none;
+}
 
-  &:active {
-    cursor: grabbing;
+.scroll-bar--horizontal {
+  width: 100%;
+  height: 8px;
+
+  &::before {
+    inset: -12px 0;
+  }
+
+  .scroll-bar__track {
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    transform: translateY(-50%);
+  }
+
+  .scroll-bar__thumb {
+    top: 50%;
+    left: 0;
+    margin-left: -4px;
+    margin-top: -4px;
   }
 }

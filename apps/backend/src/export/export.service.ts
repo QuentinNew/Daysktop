@@ -7,7 +7,7 @@ export class ExportService {
   constructor(private readonly prisma: PrismaService) {}
 
   async exportBackup(userId: number): Promise<DaylioBackup> {
-    const [groups, activities, moods, entries, media] = await Promise.all([
+    const [groups, activities, moods, entries, media, songs] = await Promise.all([
       this.prisma.group.findMany({ where: { userId }, orderBy: { id: 'asc' } }),
       this.prisma.activity.findMany({ where: { userId }, orderBy: { id: 'asc' } }),
       this.prisma.mood.findMany({ orderBy: { id: 'asc' } }),
@@ -17,6 +17,11 @@ export class ExportService {
         orderBy: { localDate: 'asc' },
       }),
       this.prisma.media.findMany({
+        where: { userId },
+        include: { months: true },
+        orderBy: { id: 'asc' },
+      }),
+      this.prisma.song.findMany({
         where: { userId },
         include: { months: true },
         orderBy: { id: 'asc' },
@@ -69,6 +74,18 @@ export class ExportService {
         focalX: m.focalX,
         focalY: m.focalY,
         months: m.months.map((mm) => ({ year: mm.year, month: mm.month })),
+      })),
+      songs: songs.map((s) => ({
+        id: s.id,
+        name: s.name,
+        source: s.source,
+        audioPath: s.audioPath,
+        picture: s.picture,
+        zoom: s.zoom,
+        focalX: s.focalX,
+        focalY: s.focalY,
+        startTime: s.startTime,
+        months: s.months.map((sm) => ({ year: sm.year, month: sm.month })),
       })),
     };
   }

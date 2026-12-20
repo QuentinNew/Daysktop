@@ -1,13 +1,24 @@
-<div class="scroll-bar" #bar [style.height.px]="height()" (mousedown)="onTrackMouseDown($event)">
+<div
+  class="scroll-bar"
+  [class.scroll-bar--horizontal]="orientation() === 'horizontal'"
+  #bar
+  role="slider"
+  tabindex="0"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-valuenow]="valueNow()"
+  [attr.aria-orientation]="orientation()"
+  (keydown)="onKeydown($event)"
+  [style.height.px]="height()"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp()"
+  (pointercancel)="onPointerUp()"
+>
   <div class="scroll-bar__track"></div>
   <div
     class="scroll-bar__thumb"
-    cdkDrag
-    cdkDragLockAxis="y"
-    [cdkDragBoundary]="bar"
-    [cdkDragFreeDragPosition]="freeDragPosition()"
-    (cdkDragMoved)="onThumbDragMoved($event)"
-    (mousedown)="$event.stopPropagation()"
-    [style.top.%]="progress() * 100"
+    [style.top.%]="orientation() === 'horizontal' ? null : progress() * 100"
+    [style.left.%]="orientation() === 'horizontal' ? progress() * 100 : null"
   ></div>
 </div>

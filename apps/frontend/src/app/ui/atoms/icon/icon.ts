@@ -16,7 +16,9 @@ export type IconName =
   | 'pencil'
   | 'upload'
   | 'file'
-  | 'trash';
+  | 'trash'
+  | 'player-play'
+  | 'player-pause';
 
 export type ActivityIconName =
   | 'balloon'

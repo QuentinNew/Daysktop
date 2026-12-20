@@ -15,6 +15,8 @@ model User {
   activities Activity[]
   groups     Group[]
   media      Media[]
+  songs      Song[]
+  songMonths SongMonth[]
 
   @@map("users")
 }
@@ -114,4 +116,38 @@ model MediaMonth {
 
   @@unique([mediaId, year, month])
   @@map("media_months")
+}
+
+model Song {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  name      String
+  source    String
+  picture   String
+  zoom      Float    @default(1)
+  focalX    Float    @default(50) @map("focal_x")
+  focalY    Float    @default(50) @map("focal_y")
+  startTime Float    @default(0) @map("start_time")
+  audioPath String?  @map("audio_path")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  months SongMonth[]
+
+  @@map("songs")
+}
+
+model SongMonth {
+  id     Int @id @default(autoincrement())
+  songId Int @map("song_id")
+  userId Int @map("user_id")
+  year   Int
+  month  Int
+
+  song Song @relation(fields: [songId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, year, month])
+  @@map("song_months")
 }

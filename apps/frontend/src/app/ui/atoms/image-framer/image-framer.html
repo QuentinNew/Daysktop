@@ -1,5 +1,7 @@
 <div
   class="image-framer"
+  [class.image-framer--round]="round()"
+  [class.image-framer--static]="!interactive()"
   [style.width.px]="size()"
   [style.height.px]="size()"
   (wheel)="onWheel($event)"

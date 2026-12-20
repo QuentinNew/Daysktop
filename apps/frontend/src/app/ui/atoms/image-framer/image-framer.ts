@@ -28,6 +28,8 @@ export class ImageFramer {
   readonly zoom = input(1);
   readonly focalX = input(50);
   readonly focalY = input(50);
+  readonly round = input(false);
+  readonly interactive = input(true);
 
   readonly framingChange = output<ImageFraming>();
 
@@ -55,12 +57,18 @@ export class ImageFramer {
   }
 
   protected onWheel(event: WheelEvent): void {
+    if (!this.interactive()) {
+      return;
+    }
     event.preventDefault();
     const nextZoom = clamp(this.zoom() + (event.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP), MIN_ZOOM, MAX_ZOOM);
     this.framingChange.emit({ zoom: nextZoom, focalX: this.focalX(), focalY: this.focalY() });
   }
 
   protected onPointerDown(event: PointerEvent): void {
+    if (!this.interactive()) {
+      return;
+    }
     this.dragging = true;
     this.lastX = event.clientX;
     this.lastY = event.clientY;

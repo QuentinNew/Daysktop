@@ -8,6 +8,7 @@ import { EntriesModule } from './entries/entries.module.js';
 import { ActivitiesModule } from './activities/activities.module.js';
 import { MoodsModule } from './moods/moods.module.js';
 import { MediaModule } from './media/media.module.js';
+import { SongsModule } from './songs/songs.module.js';
 import { AiModule } from './ai/ai.module.js';
 
 @Module({
@@ -19,6 +20,7 @@ import { AiModule } from './ai/ai.module.js';
     ActivitiesModule,
     MoodsModule,
     MediaModule,
+    SongsModule,
     AiModule,
   ],
   controllers: [AppController],
