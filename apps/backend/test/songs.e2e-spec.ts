@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { NotFoundException } from '@nestjs/common';
@@ -57,21 +57,39 @@ describe('Songs (e2e)', () => {
     }
   });
 
-  it('creates a song with its audio stored on disk', async () => {
+  it('creates a song with its audio stored under a readable name', async () => {
     const song = await songs.create(userId, SONG, AUDIO);
 
-    expect(song).toMatchObject({ ...SONG, months: [], hasAudio: true });
+    expect(song).toMatchObject({ ...SONG, months: [], hasAudio: true, audioPath: `${song.id}-intro.mp3` });
     expect(await readdir(dir)).toEqual([song.audioPath]);
   });
 
-  it('replaces the audio file on update and deletes the old one', async () => {
+  it('builds a safe slug from accents, symbols and empty names', async () => {
+    const accented = await songs.create(userId, { ...SONG, name: 'Café ☆ Théme!! ../x' }, AUDIO);
+    const symbols = await songs.create(userId, { ...SONG, name: '★★★' }, AUDIO);
+
+    expect(accented.audioPath).toBe(`${accented.id}-cafe-theme-x.mp3`);
+    expect(symbols.audioPath).toBe(`${symbols.id}-song.mp3`);
+  });
+
+  it('renames the audio file when the song is renamed', async () => {
     const created = await songs.create(userId, SONG, AUDIO);
 
-    const updated = await songs.update(userId, created.id, { name: 'Renamed' }, AUDIO);
+    const updated = await songs.update(userId, created.id, { name: 'Renamed' });
 
-    expect(updated.name).toBe('Renamed');
-    expect(updated.audioPath).not.toBe(created.audioPath);
+    expect(updated.audioPath).toBe(`${created.id}-renamed.mp3`);
     expect(await readdir(dir)).toEqual([updated.audioPath]);
+    expect(updated.hasAudio).toBe(true);
+  });
+
+  it('replaces the audio file contents on a new upload', async () => {
+    const created = await songs.create(userId, SONG, AUDIO);
+
+    const updated = await songs.update(userId, created.id, {}, Buffer.from('new bytes'));
+
+    expect(updated.audioPath).toBe(created.audioPath);
+    expect(await readdir(dir)).toEqual([updated.audioPath]);
+    expect(await readFile(join(dir, updated.audioPath!), 'utf8')).toBe('new bytes');
   });
 
   it('defaults the start time to 0 and updates it', async () => {
@@ -83,10 +101,10 @@ describe('Songs (e2e)', () => {
     expect(updated.startTime).toBe(12.5);
   });
 
-  it('keeps the audio file when updating without a new upload', async () => {
+  it('keeps the audio file when updating something other than the name', async () => {
     const created = await songs.create(userId, SONG, AUDIO);
 
-    const updated = await songs.update(userId, created.id, { name: 'Renamed' });
+    const updated = await songs.update(userId, created.id, { source: 'Another game' });
 
     expect(updated.audioPath).toBe(created.audioPath);
   });
