@@ -198,31 +198,3 @@ app-scroll-bar {
   color: var(--mat-sys-primary);
   cursor: pointer;
 }
-
-// The calendar grows with the row (it is the tallest column), spreading its
-// week rows over the extra height.
-app-calendar {
-  display: flex;
-  flex-direction: column;
-
-  &::ng-deep app-text-tile {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-  }
-
-  &::ng-deep .text-tile {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-  }
-
-  &::ng-deep .calendar__grid {
-    flex: 1;
-    grid-auto-rows: 1fr;
-  }
-
-  &::ng-deep .calendar__cell {
-    justify-content: center;
-  }
-}
