@@ -63,6 +63,10 @@ export interface ExportedSong {
   months: ExportedMediaMonth[];
 }
 
+export interface ExportedSettings {
+  language: 'en' | 'fr' | null;
+}
+
 export interface DaylioBackup {
   tag_groups: DaylioTagGroup[];
   tags: DaylioTag[];
@@ -70,4 +74,5 @@ export interface DaylioBackup {
   dayEntries: DaylioDayEntry[];
   media?: ExportedMedia[];
   songs?: ExportedSong[];
+  settings?: ExportedSettings;
 }

@@ -1,11 +1,12 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Tile } from '../../layout/tile/tile';
 import { computeImageFraming } from '../../../media/image-framing';
 import { getCachedAspectRatio, setCachedAspectRatio } from '../../../media/image-aspect-ratio-cache';
 
 @Component({
   selector: 'app-media-card',
-  imports: [Tile],
+  imports: [Tile, TranslatePipe],
   templateUrl: './media-card.html',
   styleUrl: './media-card.scss',
 })

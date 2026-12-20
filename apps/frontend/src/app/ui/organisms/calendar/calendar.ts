@@ -1,4 +1,5 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { MonthPicker } from '../../molecules/month-picker/month-picker';
 import { MoodButton } from '../../molecules/mood-button/mood-button';
 import { TextTile } from '../../layout/text-tile/text-tile';
@@ -34,6 +35,8 @@ const WEEKS_PER_GRID = 6;
   styleUrl: './calendar.scss',
 })
 export class Calendar {
+  private readonly translate = inject(TranslateService);
+
   readonly date = input.required<Date>();
   readonly earliest = input.required<Date>();
   readonly latest = input.required<Date>();
@@ -46,7 +49,7 @@ export class Calendar {
 
   protected readonly weekdayLabels = computed(() => {
     const monday = new Date(2024, 0, 1);
-    const formatter = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' });
+    const formatter = new Intl.DateTimeFormat(this.translate.currentLang()!, { weekday: 'short' });
 
     return Array.from({ length: DAYS_PER_WEEK }, (_, i) => {
       const day = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);

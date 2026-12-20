@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { combineLatest, debounceTime, switchMap } from 'rxjs';
 import { EntriesService } from '../entries.service';
 import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
@@ -39,7 +40,7 @@ function parseSearchParams(params: ParamMap): { keyword: string; activityIds: nu
 
 @Component({
   selector: 'app-entries-list',
-  imports: [EntryOrganism, ScrollBar, TextTile, EntrySearchPanel, EntriesMonthSelector],
+  imports: [EntryOrganism, ScrollBar, TextTile, EntrySearchPanel, EntriesMonthSelector, TranslatePipe],
   templateUrl: './entries-list.html',
   styleUrl: './entries-list.scss',
 })

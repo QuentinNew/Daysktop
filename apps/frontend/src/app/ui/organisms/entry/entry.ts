@@ -1,4 +1,5 @@
-import { Component, ElementRef, computed, effect, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TextTile } from '../../layout/text-tile/text-tile';
 import { Mood, MoodFace } from '../../atoms/mood/mood';
 import { ActivityIconName } from '../../atoms/icon/icon';
@@ -12,21 +13,23 @@ export interface EntryActivity {
 
 @Component({
   selector: 'app-entry',
-  imports: [TextTile, Mood, ActivityLabel, ScrollBar],
+  imports: [TextTile, Mood, ActivityLabel, ScrollBar, TranslatePipe],
   templateUrl: './entry.html',
   styleUrl: './entry.scss',
 })
 export class Entry {
+  private readonly translate = inject(TranslateService);
+
   readonly date = input.required<Date>();
   readonly width = input(320);
   readonly moodFace = input.required<MoodFace>();
   readonly moodColor = input('var(--mat-sys-primary)');
-  readonly moodName = input.required<string>();
+  readonly moodName = input.required<string | null>();
   readonly activities = input<EntryActivity[]>([]);
   readonly note = input('');
 
   protected readonly formattedDate = computed(() =>
-    new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(
+    new Intl.DateTimeFormat(this.translate.currentLang()!, { day: 'numeric', month: 'long', year: 'numeric' }).format(
       this.date(),
     ),
   );

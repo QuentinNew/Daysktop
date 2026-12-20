@@ -1,5 +1,6 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { MatMenuModule } from '@angular/material/menu';
+import { TranslateService } from '@ngx-translate/core';
 import { Button } from '../../atoms/button/button';
 import { Icon } from '../../atoms/icon/icon';
 import { TextTile } from '../../layout/text-tile/text-tile';
@@ -11,6 +12,8 @@ import { TextTile } from '../../layout/text-tile/text-tile';
   styleUrl: './month-picker.scss',
 })
 export class MonthPicker {
+  private readonly translate = inject(TranslateService);
+
   readonly date = input.required<Date>();
   readonly earliest = input.required<Date>();
   readonly latest = input.required<Date>();
@@ -67,6 +70,6 @@ export class MonthPicker {
   }
 
   private formatMonth(date: Date): string {
-    return new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(date);
+    return new Intl.DateTimeFormat(this.translate.currentLang()!, { month: 'long', year: 'numeric' }).format(date);
   }
 }

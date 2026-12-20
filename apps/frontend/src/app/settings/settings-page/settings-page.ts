@@ -1,24 +1,36 @@
 import {Component, inject, signal} from '@angular/core';
 import {HttpErrorResponse} from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../../i18n/language.service';
+import { Language } from '../../i18n/translations';
 import { TileWithTitle } from '../../ui/layout/tile-with-title/tile-with-title';
 import {Button} from '../../ui/atoms/button/button';
 import { FileUploader } from '../../ui/atoms/file-uploader/file-uploader';
+import { Select, SelectOption } from '../../ui/atoms/select/select';
 import { ImportService } from '../import.service';
 import { ExportService } from '../export.service';
 import { EntriesService } from '../../entries/entries.service';
-import { ConfirmDialog } from '../../ui/organisms/confirm-dialog/confirm-dialog';
+import { openConfirmDialog } from '../../ui/organisms/confirm-dialog/confirm-dialog';
 import { Notification, NotificationVariant } from '../../ui/organisms/notification/notification';
 
 interface SettingsNotification {
   variant: NotificationVariant;
-  title: string;
+  titleKey: string;
+  subtextKey?: string;
+  params?: Record<string, unknown>;
+  /** Backend message, shown as is. */
   subtext?: string;
 }
 
+const LANGUAGES: SelectOption<Language>[] = [
+  { value: 'en', label: 'English' },
+  { value: 'fr', label: 'Français' },
+];
+
 @Component({
   selector: 'app-settings-page',
-  imports: [TileWithTitle, Button, FileUploader, Notification],
+  imports: [TileWithTitle, Button, FileUploader, Notification, Select, TranslatePipe],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })
@@ -27,6 +39,11 @@ export class SettingsPage {
   private readonly exportService = inject(ExportService);
   private readonly entriesService = inject(EntriesService);
   private readonly dialog = inject(MatDialog);
+  private readonly translate = inject(TranslateService);
+  private readonly languageService = inject(LanguageService);
+
+  protected readonly languages = LANGUAGES;
+  protected readonly language = this.languageService.current;
 
   protected readonly importExtensions = ['.daylio', '.json'];
 
@@ -34,11 +51,18 @@ export class SettingsPage {
 
   protected readonly notification = signal<SettingsNotification | null>(null);
 
+  protected onLanguageChange(language: Language): void {
+    this.languageService.change(language).subscribe({
+      error: () => this.notification.set({ variant: 'error', titleKey: 'settings.languageSaveFailed' }),
+    });
+  }
+
   protected onImportFileRejected(): void {
     this.notification.set({
       variant: 'error',
-      title: 'Invalid file type',
-      subtext: `Accepted types: ${this.importExtensions.join(', ')}`,
+      titleKey: 'settings.invalidFileType',
+      subtextKey: 'settings.acceptedTypes',
+      params: { types: this.importExtensions.join(', ') },
     });
   }
 
@@ -51,26 +75,20 @@ export class SettingsPage {
       next: () => {
         this.fileSelected.set(null);
         this.entriesService.refresh();
-        this.notification.set({ variant: 'success', title: 'Import successful' });
+        this.languageService.load().subscribe();
+        this.notification.set({ variant: 'success', titleKey: 'settings.importSuccessful' });
       },
-      error: (error) => this.notification.set({ variant: 'error', title: 'Import failed', subtext: this.errorSubtext(error) }),
+      error: (error) => this.notification.set({ variant: 'error', titleKey: 'settings.importFailed', subtext: this.errorSubtext(error) }),
     });
   }
 
   protected onRemoveEntriesContent(): void {
-    const dialogRef = this.dialog.open(ConfirmDialog, {
-      width: '420px',
-      maxWidth: '95vw',
-      panelClass: 'confirm-dialog-panel',
-      data: {
-        title: 'Remove entries content',
-        message:
-          'All of your entries\' notes will be replaced with "Lorem ipsum". Activities and moods are not affected. This cannot be undone.',
-        confirmLabel: 'Remove entries content',
-        confirmColor: 'error',
-      },
-    });
-    dialogRef.afterClosed().subscribe((confirmed) => {
+    openConfirmDialog(this.dialog, {
+      title: this.translate.instant('settings.removeContent'),
+      message: this.translate.instant('settings.removeContentWarning'),
+      confirmLabel: this.translate.instant('settings.removeContent'),
+      confirmColor: 'error',
+    }).subscribe((confirmed) => {
       if (!confirmed) {
         return;
       }
@@ -79,10 +97,11 @@ export class SettingsPage {
           this.entriesService.refresh();
           this.notification.set({
             variant: 'success',
-            title: `Entry content removed (${count} ${count === 1 ? 'entry' : 'entries'})`,
+            titleKey: count === 1 ? 'settings.contentRemoved.one' : 'settings.contentRemoved.other',
+            params: { count },
           });
         },
-        error: () => this.notification.set({ variant: 'error', title: 'Remove entries content failed' }),
+        error: () => this.notification.set({ variant: 'error', titleKey: 'settings.contentRemoveFailed' }),
       });
     });
   }
@@ -91,9 +110,9 @@ export class SettingsPage {
     this.exportService.exportBackup().subscribe({
       next: (blob) => {
         this.downloadBlob(blob, 'daysktop-export.json');
-        this.notification.set({ variant: 'success', title: 'Export successful' });
+        this.notification.set({ variant: 'success', titleKey: 'settings.exportSuccessful' });
       },
-      error: () => this.notification.set({ variant: 'error', title: 'Export failed' }),
+      error: () => this.notification.set({ variant: 'error', titleKey: 'settings.exportFailed' }),
     });
   }
 

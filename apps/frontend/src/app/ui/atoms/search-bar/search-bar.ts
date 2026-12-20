@@ -1,15 +1,16 @@
 import { Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Icon } from '../icon/icon';
 
 @Component({
   selector: 'app-search-bar',
-  imports: [Icon],
+  imports: [Icon, TranslatePipe],
   templateUrl: './search-bar.html',
   styleUrl: './search-bar.scss',
 })
 export class SearchBar {
   readonly value = input('');
-  readonly placeholder = input('Search');
+  readonly placeholder = input<string>();
 
   readonly valueChange = output<string>();
   readonly search = output<string>();

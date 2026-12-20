@@ -18,7 +18,7 @@
     <button
       type="button"
       class="media-card__delete"
-      aria-label="Delete"
+      [attr.aria-label]="'common.delete' | translate"
       (click)="$event.stopPropagation(); deleteClick.emit()"
     ></button>
   }

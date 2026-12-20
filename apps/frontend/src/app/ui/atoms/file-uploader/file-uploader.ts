@@ -1,14 +1,17 @@
-import { Component, computed, ElementRef, input, model, output, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, model, output, signal, viewChild } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Icon } from '../icon/icon';
 
 @Component({
   selector: 'app-file-uploader',
-  imports: [Icon, MatTooltipModule],
+  imports: [Icon, MatTooltipModule, TranslatePipe],
   templateUrl: './file-uploader.html',
   styleUrl: './file-uploader.scss',
 })
 export class FileUploader {
+  private readonly translate = inject(TranslateService);
+
   /** Allowed extensions, lowercase with a leading dot (e.g. `['.daylio', '.json']`). */
   readonly accept = input<string[]>([]);
   readonly file = model<File | null>(null);
@@ -62,13 +65,21 @@ export class FileUploader {
     }
   }
 
-  private formatSize(bytes: number): string {
+  private formatSize(bytes: number): { unitKey: string; size: string } {
     if (bytes >= 1024 * 1024) {
-      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      return { unitKey: 'fileUploader.megabytes', size: this.formatDecimal(bytes / (1024 * 1024)) };
     }
     if (bytes >= 1024) {
-      return `${(bytes / 1024).toFixed(1)} KB`;
+      return { unitKey: 'fileUploader.kilobytes', size: this.formatDecimal(bytes / 1024) };
     }
-    return `${bytes} B`;
+    return { unitKey: 'fileUploader.bytes', size: String(bytes) };
+  }
+
+  private formatDecimal(value: number): string {
+    return value.toLocaleString(this.translate.currentLang()!, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+      useGrouping: false,
+    });
   }
 }

@@ -3,6 +3,6 @@
   <p>{{ data.message }}</p>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  <app-button variant="text" (click)="cancel()">{{ data.cancelLabel ?? 'Cancel' }}</app-button>
-  <app-button [color]="data.confirmColor ?? 'primary'" (click)="confirm()">{{ data.confirmLabel ?? 'Confirm' }}</app-button>
+  <app-button variant="text" (click)="cancel()">{{ data.cancelLabel ?? ('common.cancel' | translate) }}</app-button>
+  <app-button [color]="data.confirmColor ?? 'primary'" (click)="confirm()">{{ data.confirmLabel ?? ('common.confirm' | translate) }}</app-button>
 </mat-dialog-actions>

@@ -4,9 +4,9 @@
       <div class="music-player__header">
         <div class="music-player__titles">
           <span class="music-player__name">{{ song.name }}</span>
-          <span class="music-player__source">{{ audioMissing() ? 'Audio missing' : song.source }}</span>
+          <span class="music-player__source">{{ audioMissing() ? ('music.audioMissing' | translate) : song.source }}</span>
         </div>
-        <button type="button" class="music-player__edit" aria-label="Edit music" (click)="editClick.emit()">
+        <button type="button" class="music-player__edit" [attr.aria-label]="'music.edit' | translate" (click)="editClick.emit()">
           <app-icon name="pencil" [size]="20" />
         </button>
       </div>
@@ -20,7 +20,7 @@
           type="button"
           class="music-player__play"
           [disabled]="audioMissing()"
-          [attr.aria-label]="playing() ? 'Pause' : 'Play'"
+          [attr.aria-label]="(playing() ? 'music.pause' : 'music.play') | translate"
           (click)="playToggle.emit()"
         >
           <app-icon [name]="playing() ? 'player-pause' : 'player-play'" [size]="16" />
@@ -48,8 +48,8 @@
     </div>
   } @else {
     <div class="music-player__card music-player__card--empty">
-      <span class="music-player__add-label">Add a music</span>
-      <button type="button" class="music-player__add" aria-label="Add a music" (click)="addClick.emit()">
+      <span class="music-player__add-label">{{ 'music.add' | translate }}</span>
+      <button type="button" class="music-player__add" [attr.aria-label]="'music.add' | translate" (click)="addClick.emit()">
         <app-icon name="circle-plus" [size]="32" />
       </button>
     </div>

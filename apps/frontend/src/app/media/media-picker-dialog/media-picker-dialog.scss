@@ -86,16 +86,6 @@
   color: var(--mat-sys-outline);
 }
 
-.media-picker-dialog__type-select {
-  border: none;
-  border-bottom: 2px solid currentColor;
-  background: #000;
-  outline: none;
-  padding: 4px 0;
-  font: var(--mat-sys-body-medium);
-  color: #fff;
-}
-
 .media-picker-dialog__meta {
   display: flex;
   flex-direction: column;

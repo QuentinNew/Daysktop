@@ -1,7 +1,7 @@
 <div
   class="circle"
   role="img"
-  [attr.aria-label]="computedLabel()"
+  [attr.aria-label]="label() ?? ('moodFaces.' + face() | translate)"
   [style.width.px]="size()"
   [style.height.px]="size()"
   [style.background-color]="color()"

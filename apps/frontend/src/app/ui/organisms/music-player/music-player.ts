@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Icon } from '../../atoms/icon/icon';
 import { ImageFramer } from '../../atoms/image-framer/image-framer';
 import { ScrollBar } from '../../atoms/scroll-bar/scroll-bar';
@@ -21,7 +22,7 @@ function formatTime(seconds: number, padMinutes: boolean): string {
 
 @Component({
   selector: 'app-music-player',
-  imports: [Icon, ImageFramer, ScrollBar],
+  imports: [Icon, ImageFramer, ScrollBar, TranslatePipe],
   templateUrl: './music-player.html',
   styleUrl: './music-player.scss',
 })

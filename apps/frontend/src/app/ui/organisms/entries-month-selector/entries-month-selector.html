@@ -1,4 +1,4 @@
-<nav class="month-selector" aria-label="Jump to month">
+<nav class="month-selector" [attr.aria-label]="'entries.jumpToMonth' | translate">
   @for (group of groups(); track group.year) {
     <button
       type="button"

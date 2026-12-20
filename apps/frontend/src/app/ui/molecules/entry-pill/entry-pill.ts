@@ -1,4 +1,5 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { Mood, MoodFace } from '../../atoms/mood/mood';
 
 @Component({
@@ -8,6 +9,8 @@ import { Mood, MoodFace } from '../../atoms/mood/mood';
   styleUrl: './entry-pill.scss',
 })
 export class EntryPill {
+  private readonly translate = inject(TranslateService);
+
   readonly date = input.required<Date>();
   readonly face = input.required<MoodFace>();
   readonly color = input('var(--mat-sys-primary)');
@@ -15,7 +18,7 @@ export class EntryPill {
   readonly select = output<void>();
 
   protected readonly label = computed(() =>
-    new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(
+    new Intl.DateTimeFormat(this.translate.currentLang()!, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(
       this.date(),
     ),
   );

@@ -1,0 +1,128 @@
+{
+  "common": {
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "delete": "Supprimer",
+    "imageUrl": "URL de l'image",
+    "name": "Nom",
+    "remove": "Retirer",
+    "reset": "Réinitialiser",
+    "save": "Enregistrer",
+    "search": "Rechercher",
+    "select": "Sélectionner",
+    "deleteWarning": "Supprimer « {{name}} » ? Cette action est irréversible."
+  },
+  "pages": {
+    "activities": "Activités",
+    "calendar": "Calendrier",
+    "entries": "Entrées",
+    "search": "Résultats de recherche",
+    "settings": "Paramètres",
+    "statistics": "Statistiques"
+  },
+  "activities": {
+    "activityUpdated": "Activité mise à jour",
+    "activityUpdateFailed": "Échec de la mise à jour de l'activité",
+    "color": "Couleur",
+    "face": "Visage",
+    "id": "ID",
+    "moodUpdated": "Humeur mise à jour",
+    "moodUpdateFailed": "Échec de la mise à jour de l'humeur",
+    "moods": "Humeurs"
+  },
+  "calendar": {
+    "addMedia": "Ajouter un média",
+    "chatAnswer": "Bien sûr ! Le temps fort du mois en cours : <entry id=1 />. Au programme, une randonnée et une bonne nuit de sommeil.",
+    "chatPlaceholder": "Poser une question",
+    "send": "Envoyer",
+    "tabs": {
+      "chat": "IA",
+      "medias": "Médias",
+      "search": "Recherche"
+    }
+  },
+  "entries": {
+    "empty": "Aucune entrée pour le moment.",
+    "jumpToMonth": "Aller au mois",
+    "noMood": "Aucune humeur",
+    "noNote": "Aucune note pour ce jour",
+    "notFound": "Aucune entrée trouvée.",
+    "searchPlaceholder": "rechercher"
+  },
+  "fileUploader": {
+    "bytes": "{{size}} o",
+    "deleteFile": "Supprimer le fichier",
+    "kilobytes": "{{size}} Ko",
+    "megabytes": "{{size}} Mo",
+    "upload": "Importer un fichier"
+  },
+  "media": {
+    "deleteTitle": "Supprimer le média",
+    "filters": {
+      "all": "Tous",
+      "games": "Jeux",
+      "other": "Autres",
+      "series": "Séries"
+    },
+    "newGame": "Nouveau jeu",
+    "newOther": "Nouvel autre média",
+    "newSeries": "Nouvelle série",
+    "title": "Médias",
+    "type": "Type",
+    "types": {
+      "GAME": "Jeu",
+      "OTHER": "Autre",
+      "SERIE": "Série"
+    }
+  },
+  "moodFaces": {
+    "happy": "Content",
+    "neutral": "Neutre",
+    "sad": "Triste",
+    "very-happy": "Très content",
+    "very-sad": "Très triste"
+  },
+  "music": {
+    "add": "Ajouter une musique",
+    "audioMissing": "Audio manquant",
+    "audioMissingHint": "Audio manquant : importer à nouveau le mp3.",
+    "deleteTitle": "Supprimer la musique",
+    "edit": "Modifier la musique",
+    "fileTooLarge": "Le fichier dépasse 20 Mo",
+    "new": "Nouvelle musique",
+    "onlyMp3": "Seuls les fichiers .mp3 sont acceptés",
+    "pause": "Pause",
+    "pausePreview": "Mettre l'extrait en pause",
+    "play": "Lecture",
+    "playPreview": "Écouter l'extrait",
+    "setStartHere": "Démarrer ici",
+    "source": "Source",
+    "startsAt": "Début à",
+    "startTime": "Début de lecture (m:ss)",
+    "title": "Musique"
+  },
+  "settings": {
+    "acceptedTypes": "Types acceptés : {{types}}",
+    "contentRemoved": {
+      "one": "Contenu supprimé ({{count}} entrée)",
+      "other": "Contenu supprimé ({{count}} entrées)"
+    },
+    "contentRemoveFailed": "Échec de la suppression du contenu des entrées",
+    "dangerZone": "Zone de danger",
+    "export": "Exporter",
+    "exportDescription": "Exporter toutes les données (entrées et médias) dans un fichier de sauvegarde.",
+    "exportFailed": "Échec de l'export",
+    "exportSuccessful": "Export réussi",
+    "import": "Importer",
+    "importExport": "Import / Export",
+    "importFailed": "Échec de l'import",
+    "importSuccessful": "Import réussi",
+    "invalidFileType": "Type de fichier invalide",
+    "language": "Langue",
+    "languageSaveFailed": "Échec de l'enregistrement de la langue",
+    "removeContent": "Supprimer le contenu",
+    "removeContentDescription": "Supprimer le contenu (notes) de toutes les entrées. Les activités et les humeurs sont conservées.",
+    "removeContentWarning": "Les notes de toutes les entrées seront remplacées par « Lorem ipsum ». Les activités et les humeurs ne sont pas affectées. Cette action est irréversible.",
+    "userSettings": "Paramètres utilisateur"
+  }
+}

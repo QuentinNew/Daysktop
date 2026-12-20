@@ -1,22 +1,34 @@
 <div class="page">
-  <h1>Settings</h1>
+  <h1>{{ 'pages.settings' | translate }}</h1>
   <div class="settings-page__content">
-    <app-tile-with-title title="Import / Export" [width]="560">
-      <div class="import-row">
-        <app-file-uploader [accept]="importExtensions" [(file)]="fileSelected" (fileRejected)="onImportFileRejected()" />
-        <app-button [disabled]="!fileSelected()" (click)="onImport()">Import</app-button>
-      </div>
-
+    <app-tile-with-title [title]="'settings.userSettings' | translate" [width]="560">
       <div class="tile-row">
-        <p>You can export all your data (entries and medias) as a backup file.</p>
-        <app-button variant="outlined" (click)="onExport()">Export</app-button>
+        <p>{{ 'settings.language' | translate }}</p>
+        <app-select
+          [label]="'settings.language' | translate"
+          [options]="languages"
+          [value]="language()"
+          (valueChange)="onLanguageChange($event)"
+        />
       </div>
     </app-tile-with-title>
 
-    <app-tile-with-title title="Danger zone" [width]="560">
+    <app-tile-with-title [title]="'settings.importExport' | translate" [width]="560">
+      <div class="import-row">
+        <app-file-uploader [accept]="importExtensions" [(file)]="fileSelected" (fileRejected)="onImportFileRejected()" />
+        <app-button [disabled]="!fileSelected()" (click)="onImport()">{{ 'settings.import' | translate }}</app-button>
+      </div>
+
       <div class="tile-row">
-        <p>Remove the content (notes) of all your entries. Activities and moods are kept.</p>
-        <app-button color="error" (click)="onRemoveEntriesContent()">Remove entries content</app-button>
+        <p>{{ 'settings.exportDescription' | translate }}</p>
+        <app-button variant="outlined" (click)="onExport()">{{ 'settings.export' | translate }}</app-button>
+      </div>
+    </app-tile-with-title>
+
+    <app-tile-with-title [title]="'settings.dangerZone' | translate" [width]="560">
+      <div class="tile-row">
+        <p>{{ 'settings.removeContentDescription' | translate }}</p>
+        <app-button color="error" (click)="onRemoveEntriesContent()">{{ 'settings.removeContent' | translate }}</app-button>
       </div>
     </app-tile-with-title>
   </div>
@@ -25,8 +37,8 @@
     <app-notification
       class="settings-page__notification"
       [variant]="notification.variant"
-      [title]="notification.title"
-      [subtext]="notification.subtext ?? ''"
+      [title]="notification.titleKey | translate: notification.params"
+      [subtext]="notification.subtextKey ? (notification.subtextKey | translate: notification.params) : (notification.subtext ?? '')"
     />
   }
 </div>

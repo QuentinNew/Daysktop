@@ -1,6 +1,7 @@
 import { Component, computed, inject, model } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Params, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ActivitiesService } from '../../activities/activities.service';
 import { resolveActivityIcon } from '../../activities/daylio-icon-map';
 import { ActivityPicker, ActivityPickerGroup } from '../../ui/organisms/activity-picker/activity-picker';
@@ -17,7 +18,7 @@ export function toSearchQueryParams(keyword: string, activityIds: number[]): Par
 
 @Component({
   selector: 'app-entry-search-panel',
-  imports: [ActivityPicker, SearchBar, Button, Icon],
+  imports: [ActivityPicker, SearchBar, Button, Icon, TranslatePipe],
   templateUrl: './entry-search-panel.html',
   styleUrl: './entry-search-panel.scss',
 })

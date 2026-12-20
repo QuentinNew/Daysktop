@@ -2,7 +2,7 @@
   <div class="entry-search-panel__search-bar">
     <app-search-bar
       [value]="keyword()"
-      placeholder="search"
+      [placeholder]="'entries.searchPlaceholder' | translate"
       (valueChange)="keyword.set($event)"
       (search)="search()"
     />

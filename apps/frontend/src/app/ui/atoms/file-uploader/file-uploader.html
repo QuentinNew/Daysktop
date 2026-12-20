@@ -5,9 +5,9 @@
     <app-icon name="file" [size]="34" class="file-uploader__file-icon" />
     <div class="file-uploader__details">
       <span class="file-uploader__name">{{ file.name }}</span>
-      <span class="file-uploader__size">{{ sizeLabel() }}</span>
+      <span class="file-uploader__size">{{ sizeLabel().unitKey | translate: { size: sizeLabel().size } }}</span>
     </div>
-    <button type="button" class="file-uploader__remove" aria-label="Delete file" matTooltip="Delete file" (click)="remove()">
+    <button type="button" class="file-uploader__remove" [attr.aria-label]="'fileUploader.deleteFile' | translate" [matTooltip]="'fileUploader.deleteFile' | translate" (click)="remove()">
       <app-icon name="trash" [size]="24" />
     </button>
   </div>
@@ -26,7 +26,7 @@
   >
     <app-icon name="upload" [size]="24" />
     <div class="file-uploader__details">
-      <span class="file-uploader__title">Upload a file</span>
+      <span class="file-uploader__title">{{ 'fileUploader.upload' | translate }}</span>
       <span class="file-uploader__size">{{ acceptLabel() }}</span>
     </div>
   </div>
