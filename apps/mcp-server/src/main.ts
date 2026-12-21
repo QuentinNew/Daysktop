@@ -1,10 +1,25 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { getEntries, getEntryByDate, searchEntries } from './backend-client.js';
+import { getEntries, getEntryByDate, searchEntries, type AiEntry } from './backend-client.js';
 
-const MAX_RESULTS_NOTE = 'Returns at most 30 entries; if more match, the oldest ones are silently omitted.';
+// Must match MAX_RESULTS in the backend (apps/backend/src/ai/ai.service.ts).
+const MAX_RESULTS = 30;
+const MAX_RESULTS_NOTE = `Returns at most ${MAX_RESULTS} entries, the most recent first; a warning tells when older ones may be missing.`;
 const DATE_DESCRIPTION = 'Date in YYYY-MM-DD format';
+
+// The limit is repeated next to the results: models forget the one in the description.
+function entriesResult(entries: AiEntry[]) {
+  const content = [{ type: 'text' as const, text: JSON.stringify(entries) }];
+  const oldest = entries.at(-1);
+  if (oldest && entries.length >= MAX_RESULTS) {
+    content.push({
+      type: 'text',
+      text: `WARNING: incomplete results. Only the ${MAX_RESULTS} most recent entries are listed, down to ${oldest.date}. Older ones may be missing: before counting or concluding, call this tool again with the same filters and "to" set to the day before ${oldest.date}, until this warning is gone.`,
+    });
+  }
+  return { content };
+}
 
 const server = new McpServer({
   name: 'daysktop-mcp-server',
@@ -38,7 +53,7 @@ server.registerTool(
   },
   async ({ from, to }) => {
     const entries = await getEntries(from, to);
-    return { content: [{ type: 'text', text: JSON.stringify(entries) }] };
+    return entriesResult(entries);
   },
 );
 
@@ -60,7 +75,7 @@ server.registerTool(
   },
   async (params) => {
     const entries = await searchEntries(params);
-    return { content: [{ type: 'text', text: JSON.stringify(entries) }] };
+    return entriesResult(entries);
   },
 );
 

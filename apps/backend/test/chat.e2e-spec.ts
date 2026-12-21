@@ -147,6 +147,25 @@ describe('Chat (e2e)', () => {
       expect(JSON.parse(calls[1].body.messages.at(-1)!.content)).toMatchObject({ id: entry.id, note: 'Went hiking' });
     });
 
+    it.each([
+      [29, false],
+      [30, true],
+    ])('with %i entries, warns the LLM that some may be missing: %s', async (count, warned) => {
+      await save();
+      await prisma.entry.createMany({
+        data: Array.from({ length: count }, (_, i) => ({ userId: 1, localDate: new Date(Date.UTC(2026, 0, i + 1)) })),
+      });
+      respond = ({ body }) =>
+        body.messages.at(-1)?.role === 'tool'
+          ? { body: answer('Done') }
+          : { body: toolCall('get_entries', '{"from":"2026-01-01","to":"2026-01-31"}') };
+
+      await chat('Hi').expect(200);
+
+      const result = calls[1].body.messages.at(-1)!.content;
+      expect(result.includes('down to 2026-01-01')).toBe(warned);
+    });
+
     it.each(['reasoning', 'reasoning_content'])('returns the thoughts (%s) and tool calls in order', async (field) => {
       await save();
       const args = '{"date":"2026-08-31"}';
