@@ -23,6 +23,11 @@
         <app-button [disabled]="!fileSelected()" (click)="onImport()">{{ 'settings.import' | translate }}</app-button>
       </div>
 
+      <div class="tile-row replace-entries-row">
+        <p>{{ 'settings.replaceEntriesDescription' | translate }}</p>
+        <app-switch [label]="'settings.replaceEntries' | translate" [(checked)]="replaceEntries" />
+      </div>
+
       <div class="tile-row">
         <p>{{ 'settings.exportDescription' | translate }}</p>
         <app-button variant="outlined" (click)="onExport()">{{ 'settings.export' | translate }}</app-button>

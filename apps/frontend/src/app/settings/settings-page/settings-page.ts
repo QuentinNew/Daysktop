@@ -8,6 +8,7 @@ import { TileWithTitle } from '../../ui/layout/tile-with-title/tile-with-title';
 import {Button} from '../../ui/atoms/button/button';
 import { FileUploader } from '../../ui/atoms/file-uploader/file-uploader';
 import { Select, SelectOption } from '../../ui/atoms/select/select';
+import { Switch } from '../../ui/atoms/switch/switch';
 import { ImportService } from '../import.service';
 import { ExportService } from '../export.service';
 import { EntriesService } from '../../entries/entries.service';
@@ -23,7 +24,7 @@ const LANGUAGES: SelectOption<Language>[] = [
 
 @Component({
   selector: 'app-settings-page',
-  imports: [TileWithTitle, Button, FileUploader, LlmSettings, Notification, Select, TranslatePipe],
+  imports: [TileWithTitle, Button, FileUploader, LlmSettings, Notification, Select, Switch, TranslatePipe],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })
@@ -41,6 +42,8 @@ export class SettingsPage {
   protected readonly importExtensions = ['.daylio', '.json'];
 
   protected readonly fileSelected = signal<File | null>(null);
+
+  protected readonly replaceEntries = signal(false);
 
   protected readonly notification = signal<SettingsNotification | null>(null);
 
@@ -64,9 +67,27 @@ export class SettingsPage {
     if (!file) {
       return;
     }
-    this.importService.importDaylio(file).subscribe({
+    if (!this.replaceEntries()) {
+      this.importFile(file, false);
+      return;
+    }
+    openConfirmDialog(this.dialog, {
+      title: this.translate.instant('settings.replaceEntries'),
+      message: this.translate.instant('settings.replaceEntriesWarning'),
+      confirmLabel: this.translate.instant('settings.import'),
+      confirmColor: 'error',
+    }).subscribe((confirmed) => {
+      if (confirmed) {
+        this.importFile(file, true);
+      }
+    });
+  }
+
+  private importFile(file: File, replaceEntries: boolean): void {
+    this.importService.importDaylio(file, replaceEntries).subscribe({
       next: () => {
         this.fileSelected.set(null);
+        this.replaceEntries.set(false);
         this.entriesService.refresh();
         this.languageService.load().subscribe();
         this.notification.set({ variant: 'success', titleKey: 'settings.importSuccessful' });

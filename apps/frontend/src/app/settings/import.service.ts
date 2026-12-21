@@ -6,9 +6,10 @@ import { Observable } from 'rxjs';
 export class ImportService {
   private readonly http = inject(HttpClient);
 
-  importDaylio(file: File): Observable<unknown> {
+  importDaylio(file: File, replaceEntries: boolean): Observable<unknown> {
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('replaceEntries', String(replaceEntries));
     return this.http.post('/api/import/daylio', formData);
   }
 }
