@@ -2,7 +2,7 @@ import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inje
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Subject, startWith, switchMap } from 'rxjs';
+import { Subject, Subscription, startWith, switchMap } from 'rxjs';
 import { EntriesService } from '../../entries/entries.service';
 import { EntryViewModel, toEntryViewModel } from '../../entries/entry-view-model';
 import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
@@ -28,6 +28,9 @@ import { aiErrorMessage } from '../../ai/ai-error';
 import { EntrySearchPanel } from '../../entries/entry-search-panel/entry-search-panel';
 
 type ChatMessageItem = { text: string; sender: 'user' | 'ai' | 'typing' | 'error'; steps?: ChatStep[] };
+
+/** Chat command that removes all messages; "/ clear" works too. */
+const CLEAR_COMMAND = /^\/\s*clear$/i;
 
 function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -70,8 +73,16 @@ export class CalendarPage {
 
   protected readonly awaitingReply = computed(() => this.chatMessages().some((m) => m.sender === 'typing'));
 
+  private pendingReply?: Subscription;
+
   protected sendChatMessage(): void {
     const text = this.chatInput().trim();
+    if (CLEAR_COMMAND.test(text)) {
+      this.pendingReply?.unsubscribe();
+      this.chatMessages.set([]);
+      this.chatInput.set('');
+      return;
+    }
     if (!text || this.awaitingReply()) {
       return;
     }
@@ -81,7 +92,7 @@ export class CalendarPage {
     this.chatInput.set('');
     setTimeout(() => this.scrollChatToBottom());
 
-    this.aiChatService
+    this.pendingReply = this.aiChatService
       .send(history)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

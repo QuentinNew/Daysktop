@@ -77,6 +77,20 @@ describe('CalendarPage chat', () => {
     expect(http.match('/api/ai/chat')).toHaveLength(1);
   });
 
+  it.each(['/clear', '/ clear'])('removes all messages with %s, even while a reply is pending', (command) => {
+    send('Hi');
+    http.expectOne('/api/ai/chat').flush({ text: 'Hello', steps: [] });
+    send('Again');
+    const pending = http.expectOne('/api/ai/chat');
+
+    send(command);
+    expect(pending.cancelled).toBe(true);
+    expect(page.querySelectorAll('app-chat-message, app-ai-chat-message')).toHaveLength(0);
+
+    send('New');
+    expect(http.expectOne('/api/ai/chat').request.body).toEqual({ messages: [{ role: 'user', content: 'New' }] });
+  });
+
   it('shows errors in the chat without sending them to the LLM', () => {
     send('Hi');
     http
