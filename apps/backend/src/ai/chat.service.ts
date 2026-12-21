@@ -6,7 +6,7 @@ import { withDiaryTools } from './diary-tools.js';
 import { completeChat, type LlmMessage } from './llm-client.js';
 
 export const MAX_HISTORY = 20;
-export const MAX_TOOL_ROUNDS = 5;
+export const MAX_TOOL_ROUNDS = 10;
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
@@ -31,9 +31,9 @@ function systemPrompt(): string {
   return [
     'You are the assistant of Daysktop, a personal diary app.',
     `Today is ${weekday} ${date}.`,
-    "Use the tools to read the user's diary entries whenever a question is about their life, days, moods or activities.",
+    "Use the tools to read the user's diary entries whenever a question or query is about their life, days, moods or activities.",
     'Never invent an entry: if the tools return nothing or fail, say so.',
-    'Each entry has an id. Always refer to a day by writing the tag <entry id=ID /> with the id of its entry, never its date: the app shows the tag as a clickable date.',
+    'Each entry has an id. Always refer to a day by writing the tag <entry id=ID /> with the id of its entry, NEVER its date or id except on <entry id=ID /> : the app shows the tag as a clickable date.',
     'Example: for an entry {"id":12,"date":"2026-03-04","mood":"Good"}, write "Your mood was Good on <entry id=12 />."',
     "Reply briefly, in the language of the user's last message.",
   ].join('\n');
