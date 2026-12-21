@@ -1,4 +1,4 @@
-<div class="media-card" [class.media-card--selected]="selected()">
+<div class="media-card" [class.media-card--selected]="selected()" [class.media-card--fluid]="size() === null">
   <app-tile [width]="size()" [height]="size()" color="var(--mat-sys-surface-variant)">
     <div class="media-card__frame">
       <img

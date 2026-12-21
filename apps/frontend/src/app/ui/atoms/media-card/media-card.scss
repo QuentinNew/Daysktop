@@ -6,6 +6,11 @@
   position: relative;
 }
 
+.media-card--fluid app-tile {
+  display: block;
+  aspect-ratio: 1;
+}
+
 .media-card__frame {
   position: relative;
   width: 100%;

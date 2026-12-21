@@ -8,6 +8,7 @@ import { Component, input } from '@angular/core';
 })
 export class Tile {
   readonly color = input('var(--mat-sys-secondary)');
-  readonly width = input(64);
-  readonly height = input(64);
+  /** In pixels, or null to fill the parent. */
+  readonly width = input<number | null>(64);
+  readonly height = input<number | null>(64);
 }

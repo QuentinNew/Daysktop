@@ -13,7 +13,8 @@ import { getCachedAspectRatio, setCachedAspectRatio } from '../../../media/image
 export class MediaCard {
   readonly image = input.required<string>();
   readonly name = input.required<string>();
-  readonly size = input(160);
+  /** In pixels, or null to fill the width of the parent. */
+  readonly size = input<number | null>(160);
   readonly selected = input(false);
   readonly noText = input(false);
   readonly deletable = input(false);

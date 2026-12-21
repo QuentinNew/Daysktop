@@ -86,7 +86,10 @@
 
 .calendar-page__side-panel-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 120px);
+  // Cards share the width: two columns in a narrow panel, up to four in a wide one.
+  grid-template-columns: repeat(auto-fill, minmax(max(112px, 22%), 1fr));
+  // Room for the delete buttons, which stick out of the cards.
+  padding: 8px 8px 0 0;
   grid-auto-rows: min-content;
   gap: 16px;
   flex: 1;
@@ -190,8 +193,7 @@ app-scroll-bar {
 }
 
 .calendar-page__side-panel-add {
-  width: 120px;
-  height: 120px;
+  aspect-ratio: 1;
   display: flex;
   align-items: center;
   justify-content: center;
