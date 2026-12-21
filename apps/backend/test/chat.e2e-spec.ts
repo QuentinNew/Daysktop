@@ -119,7 +119,7 @@ describe('Chat (e2e)', () => {
 
       const response = await chat('Hi').expect(200);
 
-      expect(response.body).toEqual({ text: 'Hello' });
+      expect(response.body).toEqual({ text: 'Hello', steps: [] });
       expect(calls).toHaveLength(1);
       expect(calls[0].authorization).toBe('Bearer secret');
       expect(calls[0].body.model).toBe('qwen');
@@ -145,6 +145,23 @@ describe('Chat (e2e)', () => {
 
       expect(response.body.text).toBe(`Hiking on <entry id=${entry.id} />`);
       expect(JSON.parse(calls[1].body.messages.at(-1)!.content)).toMatchObject({ id: entry.id, note: 'Went hiking' });
+    });
+
+    it.each(['reasoning', 'reasoning_content'])('returns the thoughts (%s) and tool calls in order', async (field) => {
+      await save();
+      const args = '{"date":"2026-08-31"}';
+      respond = ({ body }) => {
+        const isLast = body.messages.at(-1)?.role === 'tool';
+        const response = isLast ? answer('Nothing') : toolCall('get_entry_by_date', args);
+        Object.assign(response.choices[0].message, { [field]: isLast ? 'No entry' : 'Look it up' });
+        return { body: response };
+      };
+
+      expect((await chat('Hi').expect(200)).body.steps).toEqual([
+        { type: 'thought', text: 'Look it up' },
+        { type: 'tool', name: 'get_entry_by_date', arguments: args },
+        { type: 'thought', text: 'No entry' },
+      ]);
     });
 
     it.each(['not json', '{"date":"yesterday"}'])('lets the LLM recover from bad tool arguments: %s', async (args) => {

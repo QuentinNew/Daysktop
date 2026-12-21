@@ -36,7 +36,7 @@ describe('CalendarPage chat', () => {
 
   it('shows the reply and sends the conversation with the next message', () => {
     send('Hi');
-    http.expectOne('/api/ai/chat').flush({ text: 'Hello' });
+    http.expectOne('/api/ai/chat').flush({ text: 'Hello', steps: [] });
     fixture.detectChanges();
     expect(page.querySelector('app-ai-chat-message')!.textContent).toContain('Hello');
 
@@ -48,6 +48,26 @@ describe('CalendarPage chat', () => {
         { role: 'user', content: 'Shorter' },
       ],
     });
+  });
+
+  it('shows the thoughts and tool calls when asked', () => {
+    send('Hi');
+    http.expectOne('/api/ai/chat').flush({
+      text: 'Hello',
+      steps: [
+        { type: 'thought', text: 'Look it up' },
+        { type: 'tool', name: 'get_entries', arguments: '{"from":"2026-10-01"}' },
+      ],
+    });
+    fixture.detectChanges();
+    const steps = page.querySelector('app-ai-chat-steps')!;
+    expect(steps.textContent).not.toContain('Look it up');
+
+    steps.querySelector('button')!.click();
+    fixture.detectChanges();
+    expect(steps.textContent).toContain('Look it up');
+    expect(steps.textContent).toContain('get_entries');
+    expect(steps.textContent).toContain('{"from":"2026-10-01"}');
   });
 
   it('does not send while a reply is pending', () => {

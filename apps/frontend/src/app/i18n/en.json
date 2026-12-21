@@ -31,6 +31,11 @@
     "moods": "Moods"
   },
   "ai": {
+    "steps": {
+      "thought": "Thought",
+      "toggle": "Show or hide the thoughts and tools",
+      "tool": "Tool called"
+    },
     "errors": {
       "llmError": "The LLM returned an error: {{message}}",
       "notConfigured": "Set up the AI integration in Settings first.",

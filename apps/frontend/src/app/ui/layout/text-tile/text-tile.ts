@@ -8,5 +8,6 @@ import { Component, input } from '@angular/core';
 })
 export class TextTile {
   readonly color = input('var(--mat-sys-primary)');
-  readonly width = input(240);
+  /** In pixels, or null to let the parent size the tile. */
+  readonly width = input<number | null>(240);
 }

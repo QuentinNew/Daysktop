@@ -29,7 +29,7 @@ export class ChatController {
   @Post('chat')
   @HttpCode(200)
   async chat(@Body() body: ChatBody) {
-    return { text: await this.chatService.reply(parseMessages(body.messages)) };
+    return this.chatService.reply(parseMessages(body.messages));
   }
 
   @Post('test-connection')

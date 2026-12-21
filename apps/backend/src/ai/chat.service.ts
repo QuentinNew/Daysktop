@@ -13,6 +13,14 @@ export interface ChatMessage {
   content: string;
 }
 
+/** What the LLM did before answering, in order. */
+export type ChatStep = { type: 'thought'; text: string } | { type: 'tool'; name: string; arguments: string };
+
+export interface ChatReply {
+  text: string;
+  steps: ChatStep[];
+}
+
 function systemPrompt(): string {
   const today = new Date();
   const date = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
@@ -37,7 +45,7 @@ export class ChatService {
 
   constructor(private readonly settingsService: SettingsService) {}
 
-  async reply(history: ChatMessage[]): Promise<string> {
+  async reply(history: ChatMessage[]): Promise<ChatReply> {
     const connection = await this.settingsService.getLlmConnection();
     if (!connection) {
       throw new ChatError('notConfigured');
@@ -45,22 +53,31 @@ export class ChatService {
 
     const signal = AbortSignal.timeout(this.timeoutMs);
     const messages: LlmMessage[] = [{ role: 'system', content: systemPrompt() }, ...history.slice(-MAX_HISTORY)];
+    const steps: ChatStep[] = [];
 
     return withDiaryTools(signal, async (tools) => {
       for (let round = 0; ; round++) {
         // Without tools, the last round can only be an answer.
         const definitions = round < MAX_TOOL_ROUNDS ? tools.definitions : undefined;
-        const { content, toolCalls } = await completeChat(connection, { messages, tools: definitions }, signal);
+        const { content, thought, toolCalls } = await completeChat(
+          connection,
+          { messages, tools: definitions },
+          signal,
+        );
+        if (thought) {
+          steps.push({ type: 'thought', text: thought });
+        }
 
         if (toolCalls.length === 0 || !definitions) {
           if (content.trim() === '') {
             throw new ChatError('llmError', 'Empty answer');
           }
-          return content.trim();
+          return { text: content.trim(), steps };
         }
 
         messages.push({ role: 'assistant', content, tool_calls: toolCalls });
         for (const toolCall of toolCalls) {
+          steps.push({ type: 'tool', name: toolCall.function.name, arguments: toolCall.function.arguments });
           messages.push({ role: 'tool', tool_call_id: toolCall.id, content: await tools.call(toolCall) });
         }
       }

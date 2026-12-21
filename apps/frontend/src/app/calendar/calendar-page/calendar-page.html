@@ -27,7 +27,7 @@
         />
 
       <div class="calendar-page__side">
-      <app-text-tile class="calendar-page__side-panel" color="var(--mat-sys-secondary)" [width]="288">
+      <app-text-tile class="calendar-page__side-panel" color="var(--mat-sys-secondary)" [width]="null">
         <app-tabs
           [labels]="[
             'calendar.tabs.medias' | translate,
@@ -93,6 +93,9 @@
                       [entries]="entries()"
                       (entrySelect)="onEntrySelect($event)"
                     />
+                    @if (message.steps?.length) {
+                      <app-ai-chat-steps [steps]="message.steps!" />
+                    }
                   </div>
                 }
               }

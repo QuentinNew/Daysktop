@@ -40,8 +40,14 @@
   flex-direction: column;
   gap: 16px;
   align-self: stretch;
-  flex: 0 0 288px;
+  flex: 1 0 288px;
+  min-width: 0;
+  margin-right: 3rem;
   max-height: calc(100vh - 4rem - 92px);
+}
+
+.calendar-page__side app-music-player {
+  width: 100%;
 }
 
 .calendar-page__side-panel {
@@ -79,7 +85,7 @@
 
 .calendar-page__side-panel-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fill, 120px);
   grid-auto-rows: min-content;
   gap: 16px;
   flex: 1;

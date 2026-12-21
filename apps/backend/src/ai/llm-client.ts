@@ -23,8 +23,16 @@ export interface LlmRequest {
   max_tokens?: number;
 }
 
+interface CompletionMessage {
+  content?: string | null;
+  tool_calls?: ToolCall[];
+  /** The model's thoughts, under a name that depends on the provider. */
+  reasoning?: string;
+  reasoning_content?: string;
+}
+
 interface CompletionBody {
-  choices?: { message?: { content?: string | null; tool_calls?: ToolCall[] } }[];
+  choices?: { message?: CompletionMessage }[];
   error?: { message?: string } | string;
 }
 
@@ -65,5 +73,9 @@ export async function completeChat(connection: LlmConnection, request: LlmReques
   if (!response.ok || !message) {
     throw new ChatError('llmError', errorMessage(body, text) || `HTTP ${response.status}`);
   }
-  return { content: message.content ?? '', toolCalls: message.tool_calls ?? [] };
+  return {
+    content: message.content ?? '',
+    thought: (message.reasoning ?? message.reasoning_content ?? '').trim(),
+    toolCalls: message.tool_calls ?? [],
+  };
 }

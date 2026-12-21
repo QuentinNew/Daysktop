@@ -14,6 +14,7 @@ import { Button } from '../../ui/atoms/button/button';
 import { Icon } from '../../ui/atoms/icon/icon';
 import { ChatMessage } from '../../ui/atoms/chat-message/chat-message';
 import { AiChatMessage } from '../../ui/molecules/ai-chat-message/ai-chat-message';
+import { AiChatSteps } from '../../ui/molecules/ai-chat-steps/ai-chat-steps';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { MediaService } from '../../media/media.service';
 import { Media } from '../../media/media.model';
@@ -22,11 +23,11 @@ import { SongsService } from '../../songs/songs.service';
 import { SongPickerDialog } from '../../songs/song-picker-dialog/song-picker-dialog';
 import { SongPlayback } from '../../songs/song-playback';
 import { MusicPlayer } from '../../ui/organisms/music-player/music-player';
-import { AiChatService, ChatTurn } from '../../ai/ai-chat.service';
+import { AiChatService, ChatStep, ChatTurn } from '../../ai/ai-chat.service';
 import { aiErrorMessage } from '../../ai/ai-error';
 import { EntrySearchPanel } from '../../entries/entry-search-panel/entry-search-panel';
 
-type ChatMessageItem = { text: string; sender: 'user' | 'ai' | 'typing' | 'error' };
+type ChatMessageItem = { text: string; sender: 'user' | 'ai' | 'typing' | 'error'; steps?: ChatStep[] };
 
 function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -49,6 +50,7 @@ function isSameMonth(a: Date, b: Date): boolean {
     EntrySearchPanel,
     ChatMessage,
     AiChatMessage,
+    AiChatSteps,
     ScrollBar,
     MusicPlayer,
     TranslatePipe,
@@ -83,7 +85,7 @@ export class CalendarPage {
       .send(history)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (reply) => this.showReply({ text: reply, sender: 'ai' }),
+        next: ({ text, steps }) => this.showReply({ text, steps, sender: 'ai' }),
         error: (error) => this.showReply({ text: aiErrorMessage(this.translate, error), sender: 'error' }),
       });
   }
