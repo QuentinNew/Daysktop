@@ -91,6 +91,20 @@ describe('CalendarPage chat', () => {
     expect(http.expectOne('/api/ai/chat').request.body).toEqual({ messages: [{ role: 'user', content: 'New' }] });
   });
 
+  it.each([
+    ['/clear', true],
+    ['/ clear', true],
+    ['/clear please', true],
+    ['/clearly', false],
+    ['Use /clear', false],
+  ])('highlights "%s" as a command: %s', (text, highlighted) => {
+    const input = page.querySelector<HTMLTextAreaElement>('.calendar-page__side-panel-chat-input-field')!;
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(input.classList.contains('calendar-page__side-panel-chat-input-field--command')).toBe(highlighted);
+  });
+
   it('shows errors in the chat without sending them to the LLM', () => {
     send('Hi');
     http

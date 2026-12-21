@@ -177,6 +177,10 @@ app-scroll-bar {
   &::placeholder {
     color: var(--mat-sys-on-surface-variant);
   }
+
+  &--command {
+    color: var(--mat-sys-primary);
+  }
 }
 
 .calendar-page__side-panel-chat-send {

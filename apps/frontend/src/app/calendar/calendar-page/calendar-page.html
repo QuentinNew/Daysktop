@@ -103,6 +103,7 @@
             <div class="calendar-page__side-panel-chat-input">
               <textarea
                 class="calendar-page__side-panel-chat-input-field"
+                [class.calendar-page__side-panel-chat-input-field--command]="isClearCommand()"
                 rows="1"
                 [placeholder]="'calendar.chatPlaceholder' | translate"
                 [value]="chatInput()"

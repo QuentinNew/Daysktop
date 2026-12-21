@@ -30,7 +30,7 @@ import { EntrySearchPanel } from '../../entries/entry-search-panel/entry-search-
 type ChatMessageItem = { text: string; sender: 'user' | 'ai' | 'typing' | 'error'; steps?: ChatStep[] };
 
 /** Chat command that removes all messages; "/ clear" works too. */
-const CLEAR_COMMAND = /^\/\s*clear$/i;
+const CLEAR_COMMAND = /^\/\s*clear(?=\s|$)/i;
 
 function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -73,11 +73,13 @@ export class CalendarPage {
 
   protected readonly awaitingReply = computed(() => this.chatMessages().some((m) => m.sender === 'typing'));
 
+  protected readonly isClearCommand = computed(() => CLEAR_COMMAND.test(this.chatInput().trim()));
+
   private pendingReply?: Subscription;
 
   protected sendChatMessage(): void {
     const text = this.chatInput().trim();
-    if (CLEAR_COMMAND.test(text)) {
+    if (this.isClearCommand()) {
       this.pendingReply?.unsubscribe();
       this.chatMessages.set([]);
       this.chatInput.set('');
