@@ -101,15 +101,19 @@
             </div>
             <app-scroll-bar [progress]="chatScrollProgress()" (progressChange)="onChatScrollBarChange($event)" />
             <div class="calendar-page__side-panel-chat-input">
-              <textarea
-                class="calendar-page__side-panel-chat-input-field"
-                [class.calendar-page__side-panel-chat-input-field--command]="isClearCommand()"
-                rows="1"
-                [placeholder]="'calendar.chatPlaceholder' | translate"
-                [value]="chatInput()"
-                (input)="chatInput.set($any($event.target).value)"
-                (keydown)="onChatInputKeydown($event)"
-              ></textarea>
+              <div class="calendar-page__side-panel-chat-input-box">
+                <textarea
+                  class="calendar-page__side-panel-chat-input-field"
+                  rows="1"
+                  [placeholder]="'calendar.chatPlaceholder' | translate"
+                  [value]="chatInput()"
+                  (input)="chatInput.set($any($event.target).value)"
+                  (keydown)="onChatInputKeydown($event)"
+                ></textarea>
+                @if (clearCommand(); as command) {
+                  <span class="calendar-page__side-panel-chat-command" aria-hidden="true">{{ command }}</span>
+                }
+              </div>
               <button
                 type="button"
                 class="calendar-page__side-panel-chat-send"

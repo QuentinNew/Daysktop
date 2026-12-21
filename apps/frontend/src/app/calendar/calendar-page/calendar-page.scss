@@ -157,6 +157,13 @@ app-scroll-bar {
   padding-top: 12px;
 }
 
+.calendar-page__side-panel-chat-input-box {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
 .calendar-page__side-panel-chat-input-field {
   flex: 1;
   min-width: 0;
@@ -177,11 +184,20 @@ app-scroll-bar {
   &::placeholder {
     color: var(--mat-sys-on-surface-variant);
   }
+}
 
-  &--command {
-    color: var(--mat-sys-primary);
-    font-weight: 700;
-  }
+// Covers the command typed in the field, whose text can only have one style.
+.calendar-page__side-panel-chat-command {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-primary);
+  font: var(--mat-sys-body-medium);
+  letter-spacing: normal;
+  // Bold without widening the letters, to stay aligned with the field.
+  -webkit-text-stroke: 0.6px currentColor;
+  pointer-events: none;
 }
 
 .calendar-page__side-panel-chat-send {
