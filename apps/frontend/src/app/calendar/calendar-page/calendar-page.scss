@@ -42,7 +42,8 @@
   align-self: stretch;
   flex: 1 0 288px;
   min-width: 0;
-  margin-right: 3rem;
+  // Grows with the screen: there is no room to spare at 1280px.
+  margin-right: max(3rem, (100vw - 1280px) * 0.4);
   max-height: calc(100vh - 4rem - 92px);
 }
 
