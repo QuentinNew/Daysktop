@@ -137,6 +137,8 @@ app-scroll-bar {
 
 .calendar-page__side-panel-chat-message {
   align-self: flex-end;
+  // The app disables text selection by default: allow copying messages.
+  user-select: text;
 
   &--left {
     align-self: flex-start;
