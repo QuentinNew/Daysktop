@@ -84,6 +84,8 @@
                   <app-chat-message class="calendar-page__side-panel-chat-message" align="right">
                     {{ message.text }}
                   </app-chat-message>
+                } @else if (message.sender === 'error') {
+                  <p class="calendar-page__side-panel-chat-error" role="alert">{{ message.text }}</p>
                 } @else {
                   <div class="calendar-page__side-panel-chat-message calendar-page__side-panel-chat-message--left">
                     <app-ai-chat-message
@@ -108,7 +110,7 @@
               <button
                 type="button"
                 class="calendar-page__side-panel-chat-send"
-                [disabled]="!chatInput().trim()"
+                [disabled]="!chatInput().trim() || awaitingReply()"
                 (click)="sendChatMessage()"
                 [attr.aria-label]="'calendar.send' | translate"
               >

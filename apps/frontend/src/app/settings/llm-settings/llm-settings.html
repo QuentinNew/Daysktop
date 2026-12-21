@@ -1,0 +1,38 @@
+<div class="llm-settings">
+  <div>
+    <app-text-field
+      variant="filled"
+      [label]="'settings.ai.baseUrl' | translate"
+      placeholder="http://localhost:11434/v1"
+      [value]="baseUrl()"
+      (valueChange)="baseUrl.set($event)"
+    />
+    <p class="llm-settings__hint">{{ 'settings.ai.privacy' | translate }}</p>
+  </div>
+  <app-text-field
+    variant="filled"
+    [label]="'settings.ai.model' | translate"
+    placeholder="qwen3.5:4b"
+    [value]="model()"
+    (valueChange)="model.set($event)"
+  />
+  <div class="llm-settings__key">
+    <app-text-field
+      variant="filled"
+      type="password"
+      [label]="'settings.ai.apiKey' | translate"
+      [placeholder]="keepsSavedKey() ? ('settings.ai.apiKeySaved' | translate) : ''"
+      [value]="apiKey()"
+      (valueChange)="apiKey.set($event)"
+    />
+    @if (keepsSavedKey()) {
+      <app-button variant="text" (click)="removeApiKey()">{{ 'settings.ai.removeApiKey' | translate }}</app-button>
+    }
+  </div>
+  <div class="llm-settings__actions">
+    <app-button variant="outlined" [disabled]="!complete() || testing()" (click)="complete() && !testing() && test()">
+      {{ (testing() ? 'settings.ai.testing' : 'settings.ai.test') | translate }}
+    </app-button>
+    <app-button [disabled]="!complete()" (click)="complete() && save()">{{ 'common.save' | translate }}</app-button>
+  </div>
+</div>

@@ -1,5 +1,6 @@
-import { BadRequestException, Body, Controller, Get, Patch } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Patch, Put } from '@nestjs/common';
 import { isLanguage } from './language.js';
+import { parseLlmConnection, type LlmConnectionBody } from './llm-connection.js';
 import { SettingsService } from './settings.service.js';
 
 interface UpdateSettingsBody {
@@ -21,5 +22,15 @@ export class SettingsController {
       throw new BadRequestException('Invalid language');
     }
     return this.settingsService.updateLanguage(body.language);
+  }
+
+  @Get('llm')
+  async findLlm() {
+    return this.settingsService.findLlm();
+  }
+
+  @Put('llm')
+  async updateLlm(@Body() body: LlmConnectionBody) {
+    return this.settingsService.updateLlm(parseLlmConnection(body));
   }
 }

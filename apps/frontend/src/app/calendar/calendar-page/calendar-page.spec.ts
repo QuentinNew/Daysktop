@@ -1,0 +1,73 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { provideTranslations } from '../../i18n/translations';
+import { CalendarPage } from './calendar-page';
+
+describe('CalendarPage chat', () => {
+  let fixture: ComponentFixture<CalendarPage>;
+  let http: HttpTestingController;
+  let page: HTMLElement;
+
+  beforeEach(() => {
+    // Missing from jsdom.
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideTranslations()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(CalendarPage);
+    page = fixture.nativeElement;
+    fixture.detectChanges();
+    [...page.querySelectorAll<HTMLButtonElement>('.tabs__tab')].at(-1)!.click();
+    fixture.detectChanges();
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  function send(text: string): void {
+    const input = page.querySelector<HTMLInputElement>('.calendar-page__side-panel-chat-input-field')!;
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+  }
+
+  it('shows the reply and sends the conversation with the next message', () => {
+    send('Hi');
+    http.expectOne('/api/ai/chat').flush({ text: 'Hello' });
+    fixture.detectChanges();
+    expect(page.querySelector('app-ai-chat-message')!.textContent).toContain('Hello');
+
+    send('Shorter');
+    expect(http.expectOne('/api/ai/chat').request.body).toEqual({
+      messages: [
+        { role: 'user', content: 'Hi' },
+        { role: 'assistant', content: 'Hello' },
+        { role: 'user', content: 'Shorter' },
+      ],
+    });
+  });
+
+  it('does not send while a reply is pending', () => {
+    send('Hi');
+    send('Again');
+    expect(http.match('/api/ai/chat')).toHaveLength(1);
+  });
+
+  it('shows errors in the chat without sending them to the LLM', () => {
+    send('Hi');
+    http
+      .expectOne('/api/ai/chat')
+      .flush({ code: 'notConfigured', message: '' }, { status: 409, statusText: 'Conflict' });
+    fixture.detectChanges();
+    expect(page.querySelector('[role=alert]')!.textContent).toContain('Set up the AI integration in Settings first.');
+
+    send('Retry');
+    expect(http.expectOne('/api/ai/chat').request.body.messages).toEqual([
+      { role: 'user', content: 'Hi' },
+      { role: 'user', content: 'Retry' },
+    ]);
+  });
+});

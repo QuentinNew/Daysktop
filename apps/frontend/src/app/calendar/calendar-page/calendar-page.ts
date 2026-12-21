@@ -1,5 +1,5 @@
-import { Component, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subject, startWith, switchMap } from 'rxjs';
@@ -22,9 +22,11 @@ import { SongsService } from '../../songs/songs.service';
 import { SongPickerDialog } from '../../songs/song-picker-dialog/song-picker-dialog';
 import { SongPlayback } from '../../songs/song-playback';
 import { MusicPlayer } from '../../ui/organisms/music-player/music-player';
+import { AiChatService, ChatTurn } from '../../ai/ai-chat.service';
+import { aiErrorMessage } from '../../ai/ai-error';
 import { EntrySearchPanel } from '../../entries/entry-search-panel/entry-search-panel';
 
-type ChatMessageItem = { text: string; sender: 'user' | 'ai' | 'typing' };
+type ChatMessageItem = { text: string; sender: 'user' | 'ai' | 'typing' | 'error' };
 
 function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -56,37 +58,45 @@ function isSameMonth(a: Date, b: Date): boolean {
 })
 export class CalendarPage {
   private readonly translate = inject(TranslateService);
+  private readonly aiChatService = inject(AiChatService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly selectedMediaTab = signal(0);
 
   protected readonly chatMessages = signal<ChatMessageItem[]>([]);
   protected readonly chatInput = signal('');
 
+  protected readonly awaitingReply = computed(() => this.chatMessages().some((m) => m.sender === 'typing'));
+
   protected sendChatMessage(): void {
     const text = this.chatInput().trim();
-    if (!text) {
+    if (!text || this.awaitingReply()) {
       return;
     }
-    this.chatMessages.update((messages) => [
-      ...messages,
-      { text, sender: 'user' },
-      { text: '...', sender: 'typing' },
-    ]);
+    this.chatMessages.update((messages) => [...messages, { text, sender: 'user' }]);
+    const history = this.chatHistory();
+    this.chatMessages.update((messages) => [...messages, { text: '...', sender: 'typing' }]);
     this.chatInput.set('');
     setTimeout(() => this.scrollChatToBottom());
-    setTimeout(() => {
-      this.chatMessages.update((messages) =>
-        messages.map((m) =>
-          m.sender === 'typing'
-            ? {
-                text: this.translate.instant('calendar.chatAnswer'),
-                sender: 'ai' as const,
-              }
-            : m,
-        ),
-      );
-      setTimeout(() => this.scrollChatToBottom());
-    }, 1000);
+
+    this.aiChatService
+      .send(history)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (reply) => this.showReply({ text: reply, sender: 'ai' }),
+        error: (error) => this.showReply({ text: aiErrorMessage(this.translate, error), sender: 'error' }),
+      });
+  }
+
+  private chatHistory(): ChatTurn[] {
+    return this.chatMessages()
+      .filter((m) => m.sender === 'user' || m.sender === 'ai')
+      .map((m) => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.text }));
+  }
+
+  private showReply(reply: ChatMessageItem): void {
+    this.chatMessages.update((messages) => messages.map((m) => (m.sender === 'typing' ? reply : m)));
+    setTimeout(() => this.scrollChatToBottom());
   }
 
   protected onChatInputKeydown(event: KeyboardEvent): void {

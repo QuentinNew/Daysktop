@@ -22,7 +22,7 @@ server.registerTool(
   },
   async ({ date }) => {
     const entry = await getEntryByDate(date);
-    return { content: [{ type: 'text', text: JSON.stringify(entry, null, 2) }] };
+    return { content: [{ type: 'text', text: JSON.stringify(entry) }] };
   },
 );
 
@@ -38,7 +38,7 @@ server.registerTool(
   },
   async ({ from, to }) => {
     const entries = await getEntries(from, to);
-    return { content: [{ type: 'text', text: JSON.stringify(entries, null, 2) }] };
+    return { content: [{ type: 'text', text: JSON.stringify(entries) }] };
   },
 );
 
@@ -60,7 +60,7 @@ server.registerTool(
   },
   async (params) => {
     const entries = await searchEntries(params);
-    return { content: [{ type: 'text', text: JSON.stringify(entries, null, 2) }] };
+    return { content: [{ type: 'text', text: JSON.stringify(entries) }] };
   },
 );
 

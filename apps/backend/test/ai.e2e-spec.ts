@@ -66,11 +66,12 @@ describe('Ai (e2e)', () => {
 
   describe('findByDate', () => {
     it('returns a cleaned entry for an existing date', async () => {
-      await createEntry('2026-08-31', { note: 'Great day', moodId, activityIds: [activitySportId] });
+      const entry = await createEntry('2026-08-31', { note: 'Great day', moodId, activityIds: [activitySportId] });
 
       const result = await aiService.findByDate(userId, new Date('2026-08-31'));
 
       expect(result).toEqual({
+        id: entry.id,
         date: '2026-08-31',
         note: 'Great day',
         mood: 'Happy',

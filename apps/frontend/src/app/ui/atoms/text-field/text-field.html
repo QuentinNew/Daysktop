@@ -9,6 +9,7 @@
       class="text-field__input"
       [type]="type()"
       [value]="value()"
+      [placeholder]="placeholder()"
       [disabled]="disabled()"
       (input)="onInput($event)"
       (focus)="isFocused.set(true)"

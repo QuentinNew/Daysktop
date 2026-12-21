@@ -133,6 +133,13 @@ app-scroll-bar {
   }
 }
 
+.calendar-page__side-panel-chat-error {
+  margin: 0;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-error);
+  overflow-wrap: anywhere;
+}
+
 .calendar-page__side-panel-chat-input {
   display: flex;
   align-items: center;

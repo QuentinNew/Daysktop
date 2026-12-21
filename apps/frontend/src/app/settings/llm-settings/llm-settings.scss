@@ -1,0 +1,27 @@
+.llm-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.llm-settings__hint {
+  margin: 4px 0 0;
+  font: var(--mat-sys-body-small);
+}
+
+.llm-settings__key {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+
+  app-text-field {
+    flex: 1;
+  }
+}
+
+.llm-settings__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}

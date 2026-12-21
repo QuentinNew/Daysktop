@@ -1,6 +1,7 @@
 const BASE_URL = process.env.DAYSKTOP_API_URL ?? 'http://localhost:3000/api';
 
 export interface AiEntry {
+  id: number;
   date: string;
   note: string | null;
   mood: string | null;
