@@ -8,7 +8,8 @@
         (select)="entrySelect.emit(entry)"
       />
     } @else {
-      {{ segment.text }}
+      <!-- Whitespace is displayed as is: keep the text stuck to its tags. -->
+      <span>{{ segment.text }}</span>
     }
   }
 </div>

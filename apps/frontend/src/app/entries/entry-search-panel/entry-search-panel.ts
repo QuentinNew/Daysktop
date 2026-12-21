@@ -1,4 +1,4 @@
-import { Component, computed, inject, model } from '@angular/core';
+import { Component, computed, inject, model, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Params, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -26,6 +26,8 @@ export class EntrySearchPanel {
   private readonly router = inject(Router);
   private readonly activitiesService = inject(ActivitiesService);
 
+  /** Height limit of the activity list. */
+  readonly maxHeight = input('480px');
   readonly keyword = model('');
   readonly activityIds = model<number[]>([]);
 

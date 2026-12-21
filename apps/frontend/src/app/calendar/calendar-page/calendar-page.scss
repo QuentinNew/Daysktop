@@ -42,8 +42,8 @@
   align-self: stretch;
   flex: 1 0 288px;
   min-width: 0;
-  // Grows with the screen: there is no room to spare at 1280px.
-  margin-right: max(3rem, (100vw - 1280px) * 0.4);
+  // Grows from 1280px, where there is no room to spare, up to 1920px.
+  margin-right: clamp(3rem, (100vw - 1280px) * 0.4, 16rem);
   max-height: calc(100vh - 4rem - 92px);
 }
 
@@ -152,7 +152,7 @@ app-scroll-bar {
 
 .calendar-page__side-panel-chat-input {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 8px;
   padding-top: 12px;
 }
@@ -160,6 +160,12 @@ app-scroll-bar {
 .calendar-page__side-panel-chat-input-field {
   flex: 1;
   min-width: 0;
+  box-sizing: border-box;
+  // Grows with the text, then scrolls.
+  field-sizing: content;
+  max-height: 160px;
+  resize: none;
+  scrollbar-width: none;
   padding: 10px 16px;
   border: none;
   border-radius: 20px;

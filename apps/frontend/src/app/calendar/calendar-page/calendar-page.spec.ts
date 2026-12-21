@@ -27,7 +27,7 @@ describe('CalendarPage chat', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   function send(text: string): void {
-    const input = page.querySelector<HTMLInputElement>('.calendar-page__side-panel-chat-input-field')!;
+    const input = page.querySelector<HTMLTextAreaElement>('.calendar-page__side-panel-chat-input-field')!;
     input.value = text;
     input.dispatchEvent(new Event('input'));
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
@@ -38,7 +38,8 @@ describe('CalendarPage chat', () => {
     send('Hi');
     http.expectOne('/api/ai/chat').flush({ text: 'Hello', steps: [] });
     fixture.detectChanges();
-    expect(page.querySelector('app-ai-chat-message')!.textContent).toContain('Hello');
+    expect(page.querySelector('.ai-chat-message')!.textContent).toBe('Hello');
+    expect(page.querySelector('.chat-message')!.textContent).toBe('Hi');
 
     send('Shorter');
     expect(http.expectOne('/api/ai/chat').request.body).toEqual({
