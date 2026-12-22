@@ -4,6 +4,8 @@ import { getDefaultEnvironment, StdioClientTransport } from '@modelcontextprotoc
 import { ChatError } from './chat.errors.js';
 import type { LlmTool, ToolCall } from './llm-client.js';
 
+const ARGUMENT_ERROR = /^MCP error -32602|^Backend request to \S+ failed: 400 /;
+
 export interface DiaryTools {
   definitions: LlmTool[];
   call(toolCall: ToolCall): Promise<string>;
@@ -47,8 +49,12 @@ export async function withDiaryTools<T>(signal: AbortSignal, use: (tools: DiaryT
           return 'Error: the tool arguments are not valid JSON.';
         }
         try {
-          const { content } = await client.callTool({ name, arguments: args }, undefined, { signal });
-          return (content as { text?: string }[]).map(({ text }) => text ?? '').join('\n');
+          const { content, isError } = await client.callTool({ name, arguments: args }, undefined, { signal });
+          const result = (content as { text?: string }[]).map(({ text }) => text ?? '').join('\n');
+          if (isError && !ARGUMENT_ERROR.test(result)) {
+            throw new Error(result);
+          }
+          return result;
         } catch {
           throw failure();
         }

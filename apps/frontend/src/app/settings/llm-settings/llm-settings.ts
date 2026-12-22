@@ -22,8 +22,13 @@ export class LlmSettings {
   protected readonly baseUrl = signal('');
   protected readonly model = signal('');
   protected readonly apiKey = signal('');
-  /** Whether a saved API key exists and is not marked for removal. */
-  protected readonly keepsSavedKey = signal(false);
+  /** The URL of the saved API key, or null when there is no key or it is marked for removal. */
+  private readonly savedKeyUrl = signal<string | null>(null);
+  /** A saved key is only for the server it was saved with. */
+  protected readonly keepsSavedKey = computed(() => {
+    const savedUrl = this.savedKeyUrl();
+    return savedUrl !== null && URL.parse(this.baseUrl().trim())?.origin === new URL(savedUrl).origin;
+  });
   protected readonly testing = signal(false);
 
   protected readonly complete = computed(() => this.baseUrl().trim() !== '' && this.model().trim() !== '');
@@ -37,7 +42,7 @@ export class LlmSettings {
 
   protected removeApiKey(): void {
     this.apiKey.set('');
-    this.keepsSavedKey.set(false);
+    this.savedKeyUrl.set(null);
   }
 
   protected save(): void {
@@ -79,6 +84,6 @@ export class LlmSettings {
     this.baseUrl.set(saved.baseUrl ?? '');
     this.model.set(saved.model ?? '');
     this.apiKey.set('');
-    this.keepsSavedKey.set(saved.hasApiKey);
+    this.savedKeyUrl.set(saved.hasApiKey ? saved.baseUrl : null);
   }
 }

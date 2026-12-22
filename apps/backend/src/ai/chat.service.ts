@@ -6,7 +6,7 @@ import { withDiaryTools } from './diary-tools.js';
 import { completeChat, type LlmMessage } from './llm-client.js';
 
 export const MAX_HISTORY = 20;
-export const MAX_TOOL_ROUNDS = 10;
+export const MAX_TOOL_CALLS = 10;
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
@@ -56,9 +56,8 @@ export class ChatService {
     const steps: ChatStep[] = [];
 
     return withDiaryTools(signal, async (tools) => {
-      for (let round = 0; ; round++) {
-        // Without tools, the last round can only be an answer.
-        const definitions = round < MAX_TOOL_ROUNDS ? tools.definitions : undefined;
+      for (let callCount = 0; ;) {
+        const definitions = callCount < MAX_TOOL_CALLS ? tools.definitions : undefined;
         const { content, thought, toolCalls } = await completeChat(
           connection,
           { messages, tools: definitions },
@@ -77,6 +76,10 @@ export class ChatService {
 
         messages.push({ role: 'assistant', content, tool_calls: toolCalls });
         for (const toolCall of toolCalls) {
+          if (callCount++ >= MAX_TOOL_CALLS) {
+            messages.push({ role: 'tool', tool_call_id: toolCall.id, content: 'Error: too many tool calls.' });
+            continue;
+          }
           steps.push({ type: 'tool', name: toolCall.function.name, arguments: toolCall.function.arguments });
           messages.push({ role: 'tool', tool_call_id: toolCall.id, content: await tools.call(toolCall) });
         }
@@ -87,12 +90,19 @@ export class ChatService {
   /** Checks everything a chat message needs: the diary tools, the LLM, its model and its tool support. */
   async testConnection(connection: LlmConnection): Promise<void> {
     const signal = AbortSignal.timeout(this.timeoutMs);
-    await withDiaryTools(signal, (tools) =>
-      completeChat(
+    await withDiaryTools(signal, async (tools) => {
+      const lookup = { name: 'get_entry_by_date', arguments: '{"date":"2026-01-01"}' };
+      await tools.call({ id: 'test', type: 'function', function: lookup });
+
+      const content = `Call the tool ${lookup.name} with ${lookup.arguments}.`;
+      const { toolCalls } = await completeChat(
         connection,
-        { messages: [{ role: 'user', content: 'Hi' }], tools: tools.definitions, max_tokens: 1 },
+        { messages: [{ role: 'user', content }], tools: tools.definitions },
         signal,
-      ),
-    );
+      );
+      if (toolCalls.length === 0) {
+        throw new ChatError('llmError', 'The model did not call the tool it was asked to call');
+      }
+    });
   }
 }

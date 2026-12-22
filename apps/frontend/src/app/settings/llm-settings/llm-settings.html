@@ -1,14 +1,11 @@
 <div class="llm-settings">
-  <div>
-    <app-text-field
-      variant="filled"
-      [label]="'settings.ai.baseUrl' | translate"
-      placeholder="http://localhost:11434/v1"
-      [value]="baseUrl()"
-      (valueChange)="baseUrl.set($event)"
-    />
-    <p class="llm-settings__hint">{{ 'settings.ai.privacy' | translate }}</p>
-  </div>
+  <app-text-field
+    variant="filled"
+    [label]="'settings.ai.baseUrl' | translate"
+    placeholder="http://localhost:11434/v1"
+    [value]="baseUrl()"
+    (valueChange)="baseUrl.set($event)"
+  />
   <app-text-field
     variant="filled"
     [label]="'settings.ai.model' | translate"

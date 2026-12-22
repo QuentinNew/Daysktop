@@ -50,6 +50,14 @@ describe('LlmSettings', () => {
     expect(request.body).toEqual({ baseUrl: SAVED.baseUrl, model: 'other' });
   });
 
+  it('does not keep the saved API key for another server', async () => {
+    await load(SAVED);
+    await type(0, 'https://example.com/v1');
+    click('Test connection');
+    const { request } = http.expectOne('/api/ai/test-connection');
+    expect(request.body.apiKey).toBeNull();
+  });
+
   it('sends null to remove the saved API key', async () => {
     await load(SAVED);
     click('Remove key');

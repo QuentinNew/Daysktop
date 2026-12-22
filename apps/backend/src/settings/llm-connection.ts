@@ -9,7 +9,6 @@ export interface LlmConnection {
 export interface LlmConnectionUpdate {
   baseUrl: string;
   model: string;
-  /** Undefined keeps the saved key, null removes it. */
   apiKey?: string | null;
 }
 

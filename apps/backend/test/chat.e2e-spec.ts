@@ -4,7 +4,8 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AiModule } from '../src/ai/ai.module.js';
-import { ChatService, MAX_HISTORY, MAX_TOOL_ROUNDS } from '../src/ai/chat.service.js';
+import { AiService } from '../src/ai/ai.service.js';
+import { ChatService, MAX_HISTORY, MAX_TOOL_CALLS } from '../src/ai/chat.service.js';
 import { ExportModule } from '../src/export/export.module.js';
 import { ExportService } from '../src/export/export.service.js';
 import { PrismaModule } from '../src/prisma/prisma.module.js';
@@ -30,7 +31,7 @@ describe('Chat (e2e)', () => {
   let llm: Server;
   let baseUrl: string;
   let calls: LlmCall[];
-  let respond: (call: LlmCall) => { status?: number; body: unknown } | null;
+  let respond: (call: LlmCall) => { status?: number; headers?: Record<string, string>; body: unknown } | null;
   const initialPort = process.env.PORT;
 
   beforeAll(async () => {
@@ -50,7 +51,7 @@ describe('Chat (e2e)', () => {
         calls.push(call);
         const response = respond(call);
         if (response) {
-          res.writeHead(response.status ?? 200).end(JSON.stringify(response.body));
+          res.writeHead(response.status ?? 200, response.headers).end(JSON.stringify(response.body));
         }
       });
     });
@@ -98,6 +99,14 @@ describe('Chat (e2e)', () => {
       await save({ apiKey: 'secret' });
       expect((await save()).body.hasApiKey).toBe(true);
       expect((await save({ apiKey: null })).body.hasApiKey).toBe(false);
+    });
+
+    it('keeps the API key for another path of the same server only', async () => {
+      await save({ apiKey: 'secret' });
+      expect((await save({ baseUrl: `${baseUrl}/other` }).expect(200)).body.hasApiKey).toBe(true);
+      await save({ baseUrl: 'http://127.0.0.1:1/v1' }).expect(400);
+      expect((await api().get('/api/settings/llm')).body).toMatchObject({ baseUrl: `${baseUrl}/other`, hasApiKey: true });
+      expect((await save({ baseUrl: 'http://127.0.0.1:1/v1', apiKey: null }).expect(200)).body.hasApiKey).toBe(false);
     });
 
     it.each([{ baseUrl: 'localhost:11434' }, { baseUrl: 'file:///etc' }, { model: ' ' }, { apiKey: '' }])(
@@ -183,7 +192,7 @@ describe('Chat (e2e)', () => {
       ]);
     });
 
-    it.each(['not json', '{"date":"yesterday"}'])('lets the LLM recover from bad tool arguments: %s', async (args) => {
+    it.each(['not json', '{"date":"yesterday"}', '{"date":"2026-13-01"}'])('lets the LLM recover from bad tool arguments: %s', async (args) => {
       await save();
       respond = ({ body }) =>
         body.messages.at(-1)?.role === 'tool'
@@ -200,7 +209,29 @@ describe('Chat (e2e)', () => {
       });
 
       expect((await chat('Hi').expect(200)).body.text).toBe('Done');
-      expect(calls).toHaveLength(MAX_TOOL_ROUNDS + 1);
+      expect(calls).toHaveLength(MAX_TOOL_CALLS + 1);
+    });
+
+    it('limits the tool calls asked at once', async () => {
+      await save();
+      const extra = 2;
+      const batch = toolCall('get_entry_by_date', '{"date":"2026-08-31"}');
+      const [call] = batch.choices[0].message.tool_calls;
+      batch.choices[0].message.tool_calls = Array.from({ length: MAX_TOOL_CALLS + extra }, (_, i) => ({
+        ...call,
+        id: `call_${i}`,
+      }));
+      respond = ({ body }) => ({ body: body.tools ? batch : answer('Done') });
+      const findByDate = vi.spyOn(app.get(AiService), 'findByDate');
+      try {
+        expect((await chat('Hi').expect(200)).body.steps).toHaveLength(MAX_TOOL_CALLS);
+        expect(findByDate).toHaveBeenCalledTimes(MAX_TOOL_CALLS);
+      } finally {
+        findByDate.mockRestore();
+      }
+      const results = calls[1].body.messages.filter(({ role }) => role === 'tool');
+      expect(results.filter(({ content }) => content.startsWith('Error'))).toHaveLength(extra);
+      expect(results).toHaveLength(MAX_TOOL_CALLS + extra);
     });
 
     it('only sends the last messages', async () => {
@@ -235,6 +266,28 @@ describe('Chat (e2e)', () => {
       expect((await chat('Hi').expect(502)).body).toEqual({ code: 'llmError', message: 'model "qwen" not found' });
     });
 
+    it('does not follow redirects', async () => {
+      await save();
+      respond = () => ({ status: 307, headers: { location: `${baseUrl}/elsewhere` }, body: {} });
+      expect((await chat('Hi').expect(502)).body).toEqual({
+        code: 'llmError',
+        message: `HTTP 307, redirects to ${baseUrl}/elsewhere`,
+      });
+      expect(calls).toHaveLength(1);
+    });
+
+    it('reports a failure of the diary API without sending it to the LLM', async () => {
+      await save();
+      respond = () => ({ body: toolCall('get_entry_by_date', '{"date":"2026-08-31"}') });
+      const findByDate = vi.spyOn(app.get(AiService), 'findByDate').mockRejectedValue(new Error('Database down'));
+      try {
+        expect((await chat('Hi').expect(503)).body.code).toBe('toolsUnavailable');
+      } finally {
+        findByDate.mockRestore();
+      }
+      expect(calls).toHaveLength(1);
+    });
+
     it('reports an LLM that is too slow', async () => {
       await save();
       respond = () => null;
@@ -262,15 +315,38 @@ describe('Chat (e2e)', () => {
   describe('connection test', () => {
     const testConnection = (settings: object = {}) =>
       api().post('/api/ai/test-connection').send({ baseUrl, model: 'typed', ...settings });
+    const lookup = () => ({ body: toolCall('get_entry_by_date', '{"date":"2026-01-01"}') });
 
     it('tests the typed settings with the saved API key, without saving them', async () => {
       await save({ apiKey: 'secret' });
+      respond = lookup;
 
       await testConnection().expect(204);
 
       expect(calls[0].body.model).toBe('typed');
       expect(calls[0].authorization).toBe('Bearer secret');
       expect((await api().get('/api/settings/llm')).body.model).toBe('qwen');
+    });
+
+    it('never sends the saved API key to another server', async () => {
+      await save({ baseUrl: 'http://127.0.0.1:1/v1', apiKey: 'secret' });
+      await testConnection().expect(400);
+      expect(calls).toHaveLength(0);
+    });
+
+    it('fails when the model does not call tools', async () => {
+      expect((await testConnection().expect(502)).body.code).toBe('llmError');
+    });
+
+    it('fails when the diary cannot be read', async () => {
+      respond = lookup;
+      const findByDate = vi.spyOn(app.get(AiService), 'findByDate').mockRejectedValue(new Error('Database down'));
+      try {
+        expect((await testConnection().expect(503)).body.code).toBe('toolsUnavailable');
+      } finally {
+        findByDate.mockRestore();
+      }
+      expect(calls).toHaveLength(0);
     });
 
     it('reports the failure', async () => {

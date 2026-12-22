@@ -1,9 +1,20 @@
-import { Injectable } from '@nestjs/common';
-import type { Language } from '@prisma/client';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import type { Language, User } from '@prisma/client';
 import type { LlmConnection, LlmConnectionUpdate } from './llm-connection.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 const SETTINGS_SELECT = { language: true } as const;
+
+/** The key to use for `baseUrl`. The saved one is only for the server it was saved with. */
+function resolveApiKey(user: User, { baseUrl, apiKey }: LlmConnectionUpdate): string | null {
+  if (apiKey !== undefined || user.llmApiKey === null) {
+    return apiKey ?? null;
+  }
+  if (!user.llmBaseUrl || new URL(user.llmBaseUrl).origin !== new URL(baseUrl).origin) {
+    throw new BadRequestException('The saved API key belongs to another server: send apiKey, or null for none');
+  }
+  return user.llmApiKey;
+}
 
 @Injectable()
 export class SettingsService {
@@ -24,11 +35,11 @@ export class SettingsService {
     return { baseUrl: user.llmBaseUrl, model: user.llmModel, hasApiKey: user.llmApiKey !== null };
   }
 
-  async updateLlm({ baseUrl, model, apiKey }: LlmConnectionUpdate) {
+  async updateLlm(update: LlmConnectionUpdate) {
     const user = await this.prisma.user.findFirstOrThrow();
     await this.prisma.user.update({
       where: { id: user.id },
-      data: { llmBaseUrl: baseUrl, llmModel: model, llmApiKey: apiKey },
+      data: { llmBaseUrl: update.baseUrl, llmModel: update.model, llmApiKey: resolveApiKey(user, update) },
     });
     return this.findLlm();
   }
@@ -42,8 +53,8 @@ export class SettingsService {
   }
 
   /** Completes unsaved settings with the saved API key when they do not change it. */
-  async resolveLlmConnection({ baseUrl, model, apiKey }: LlmConnectionUpdate): Promise<LlmConnection> {
+  async resolveLlmConnection(update: LlmConnectionUpdate): Promise<LlmConnection> {
     const user = await this.prisma.user.findFirstOrThrow();
-    return { baseUrl, model, apiKey: apiKey === undefined ? user.llmApiKey : apiKey };
+    return { ...update, apiKey: resolveApiKey(user, update) };
   }
 }

@@ -40,7 +40,7 @@
       "llmError": "The LLM returned an error: {{message}}",
       "notConfigured": "Set up the AI integration in Settings first.",
       "timeout": "The LLM took too long to answer.",
-      "toolsUnavailable": "The diary tools could not be started.",
+      "toolsUnavailable": "The diary tools are not working.",
       "unknown": "Something went wrong. Check that the backend is running.",
       "unreachable": "Can't reach the LLM. Check that it is running and that the URL is correct."
     }
@@ -125,7 +125,6 @@
       "connectionSuccessful": "Connection successful",
       "loadFailed": "Failed to load the AI settings",
       "model": "Model",
-      "privacy": "The chat sends your diary entries to this address.",
       "removeApiKey": "Remove key",
       "saved": "AI settings saved",
       "saveFailed": "Failed to save the AI settings",

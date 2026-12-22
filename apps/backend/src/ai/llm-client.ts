@@ -49,7 +49,6 @@ function parseJson(text: string): CompletionBody | null {
   }
 }
 
-/** Calls the chat completions endpoint shared by Ollama, LM Studio, llama.cpp and hosted providers. */
 export async function completeChat(connection: LlmConnection, request: LlmRequest, signal: AbortSignal) {
   let response: Response;
   let text: string;
@@ -61,11 +60,17 @@ export async function completeChat(connection: LlmConnection, request: LlmReques
         ...(connection.apiKey && { Authorization: `Bearer ${connection.apiKey}` }),
       },
       body: JSON.stringify({ model: connection.model, ...request }),
+      redirect: 'manual',
       signal,
     });
     text = await response.text();
   } catch {
     throw new ChatError(signal.aborted ? 'timeout' : 'unreachable');
+  }
+
+  const location = response.headers.get('location');
+  if (location) {
+    throw new ChatError('llmError', `HTTP ${response.status}, redirects to ${location}`);
   }
 
   const body = parseJson(text);
