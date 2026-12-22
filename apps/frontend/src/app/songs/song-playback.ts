@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { SettingsService } from '../settings/settings.service';
 import { Song } from './song.model';
 import { songAudioUrl } from './songs.service';
 
@@ -12,9 +13,9 @@ export class SongPlayback {
   readonly currentTime = signal(0);
   readonly duration = signal(0);
 
+  private readonly settings = inject(SettingsService);
   private readonly audio = new Audio();
   private currentKey: string | null = null;
-  private userPaused = false;
   private suspended = false;
   private resumeOnRelease = false;
   private loadedKey: string | null = null;
@@ -59,7 +60,7 @@ export class SongPlayback {
     this.loadedKey = key;
     this.audio.currentTime = song.startTime;
     this.currentTime.set(song.startTime);
-    if (!this.userPaused) {
+    if (this.settings.musicAutoplay) {
       if (this.suspended) {
         this.resumeOnRelease = true;
       } else {
@@ -73,14 +74,14 @@ export class SongPlayback {
       return;
     }
     if (this.loadedKey !== this.currentKey) {
-      this.userPaused = false;
+      this.settings.saveMusicAutoplay(true);
       return;
     }
     if (this.audio.paused) {
-      this.userPaused = false;
+      this.settings.saveMusicAutoplay(true);
       await this.play(this.generation);
     } else {
-      this.userPaused = true;
+      this.settings.saveMusicAutoplay(false);
       this.audio.pause();
     }
   }

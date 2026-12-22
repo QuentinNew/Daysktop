@@ -256,14 +256,15 @@ export class ImportService {
     settings: ExportedSettings | undefined,
     userId: number,
   ): Promise<void> {
-    const language = settings?.language ?? null;
-    if (language === null) {
-      return;
-    }
-    if (!isLanguage(language)) {
+    const language = settings?.language ?? undefined;
+    const musicAutoplay = settings?.musicAutoplay;
+    if (language !== undefined && !isLanguage(language)) {
       throw new DaylioImportError(`Unsupported language "${String(language)}"`);
     }
-    await tx.user.update({ where: { id: userId }, data: { language } });
+    if (musicAutoplay !== undefined && typeof musicAutoplay !== 'boolean') {
+      throw new DaylioImportError(`Invalid musicAutoplay "${String(musicAutoplay)}"`);
+    }
+    await tx.user.update({ where: { id: userId }, data: { language, musicAutoplay } });
   }
 
   private async importGroups(
