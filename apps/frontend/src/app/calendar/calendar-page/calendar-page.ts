@@ -200,7 +200,7 @@ export class CalendarPage {
   protected openMediaPicker(media?: Media): void {
     const date = this.calendarDate();
     const dialogRef = this.dialog.open(MediaPickerDialog, {
-      data: { year: date.getFullYear(), month: date.getMonth() + 1, mediaId: media?.id },
+      data: { year: date.getFullYear(), month: date.getMonth() + 1, media },
       panelClass: 'media-picker-dialog-panel',
       width: '1000px',
       maxWidth: '95vw',
@@ -234,7 +234,7 @@ export class CalendarPage {
     const song = this.monthSong();
     this.playback.suspend();
     const dialogRef = this.dialog.open(SongPickerDialog, {
-      data: { year: date.getFullYear(), month: date.getMonth() + 1, songId: song?.id, assigned: !!song },
+      data: { year: date.getFullYear(), month: date.getMonth() + 1, song: song ?? undefined },
       panelClass: 'media-picker-dialog-panel',
       width: '1000px',
       maxWidth: '95vw',
@@ -243,6 +243,13 @@ export class CalendarPage {
       void this.playback.resume();
       this.songsRefresh$.next();
     });
+  }
+
+  protected removeSongFromMonth(): void {
+    const date = this.calendarDate();
+    this.songsService
+      .unassignMonth(this.monthSong()!.id, date.getFullYear(), date.getMonth() + 1)
+      .subscribe(() => this.songsRefresh$.next());
   }
 
   private readonly entriesService = inject(EntriesService);

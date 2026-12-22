@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnDestroy, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SongsService, songAudioUrl } from '../songs.service';
 import { Song } from '../song.model';
@@ -18,8 +19,7 @@ import { openConfirmDialog } from '../../ui/organisms/confirm-dialog/confirm-dia
 export interface SongPickerDialogData {
   year: number;
   month: number;
-  songId?: number;
-  assigned?: boolean;
+  song?: Song;
 }
 
 interface EditingSong {
@@ -40,7 +40,7 @@ const MAX_START_SECONDS = 24 * 60 * 60;
 
 @Component({
   selector: 'app-song-picker-dialog',
-  imports: [SearchBar, MediaCard, Button, TextField, Tile, ImageFramer, ScrollBar, FileUploader, Icon, TranslatePipe],
+  imports: [SearchBar, MediaCard, Button, TextField, Tile, ImageFramer, ScrollBar, FileUploader, Icon, MatTooltipModule, TranslatePipe],
   templateUrl: './song-picker-dialog.html',
   styleUrl: './song-picker-dialog.scss',
 })
@@ -68,10 +68,6 @@ export class SongPickerDialog implements OnDestroy {
       (editing.hasAudio || editing.audio !== null)
     );
   });
-
-  protected readonly canRemoveFromMonth = computed(
-    () => !!this.data.assigned && this.editing()?.id === this.data.songId,
-  );
 
   protected readonly filteredSongs = computed(() => {
     const search = this.search().trim().toLowerCase();
@@ -122,7 +118,7 @@ export class SongPickerDialog implements OnDestroy {
           objectUrl = URL.createObjectURL(source);
           this.preview.src = objectUrl;
         } else {
-          const song = this.songsById().get(source);
+          const song = this.songsById().get(source) ?? this.data.song;
           this.preview.src = song ? songAudioUrl(song) : '';
         }
         this.preview.currentTime = this.editing()?.startTime ?? 0;
@@ -134,13 +130,10 @@ export class SongPickerDialog implements OnDestroy {
       this.dialogRef.disableClose = this.busy();
     });
 
-    this.songsService.list().subscribe((songs) => {
-      this.songs.set(songs);
-      const preselected = songs.find((item) => item.id === this.data.songId);
-      if (preselected && !this.editing()) {
-        this.select(preselected);
-      }
-    });
+    if (this.data.song) {
+      this.select(this.data.song);
+    }
+    this.songsService.list().subscribe((songs) => this.songs.set(songs));
 
     effect((onCleanup) => {
       this.filteredSongs();
@@ -359,21 +352,6 @@ export class SongPickerDialog implements OnDestroy {
         this.busy.set(false);
         this.songs.update((songs) => songs.filter((item) => item.id !== id));
         this.editing.set(null);
-      },
-      error: () => this.busy.set(false),
-    });
-  }
-
-  protected removeFromMonth(): void {
-    const editing = this.editing();
-    if (!editing || editing.id === null || this.busy()) {
-      return;
-    }
-    this.busy.set(true);
-    this.songsService.unassignMonth(editing.id, this.data.year, this.data.month).subscribe({
-      next: () => {
-        this.busy.set(false);
-        this.dialogRef.close(true);
       },
       error: () => this.busy.set(false),
     });

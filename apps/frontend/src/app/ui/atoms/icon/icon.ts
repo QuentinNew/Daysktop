@@ -19,7 +19,16 @@ export type IconName =
   | 'file'
   | 'trash'
   | 'player-play'
-  | 'player-pause';
+  | 'player-pause'
+  | 'sort-a-z'
+  | 'calendar-plus'
+  | 'calendar-check'
+  | 'arrow-up'
+  | 'arrow-down'
+  | 'device-gamepad-2'
+  | 'device-tv'
+  | 'dots-circle-horizontal'
+  | 'device-floppy';
 
 export type ActivityIconName =
   | 'balloon'

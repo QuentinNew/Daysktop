@@ -47,6 +47,7 @@ export interface ExportedMedia {
   zoom: number;
   focalX: number;
   focalY: number;
+  createdAt?: string;
   months: ExportedMediaMonth[];
 }
 

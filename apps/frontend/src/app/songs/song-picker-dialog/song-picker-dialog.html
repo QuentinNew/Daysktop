@@ -29,22 +29,27 @@
     <div class="song-picker-dialog__edit-panel">
       @if (editing(); as editing) {
         <div class="song-picker-dialog__form">
-          @if (editing.picture) {
-            <app-image-framer
-              [image]="editing.picture"
-              [size]="80"
-              [zoom]="editing.zoom"
-              [focalX]="editing.focalX"
-              [focalY]="editing.focalY"
-              [round]="true"
-              (framingChange)="updateFraming($event)"
-            />
-          } @else {
-            <app-tile [width]="80" [height]="80" color="var(--mat-sys-surface-variant)" />
-          }
+          <div class="song-picker-dialog__form-top">
+            @if (editing.picture) {
+              <app-image-framer
+                [image]="editing.picture"
+                [size]="128"
+                [zoom]="editing.zoom"
+                [focalX]="editing.focalX"
+                [focalY]="editing.focalY"
+                [round]="true"
+                (framingChange)="updateFraming($event)"
+              />
+            } @else {
+              <app-tile [width]="128" [height]="128" color="var(--mat-sys-surface-variant)" />
+            }
 
-          <app-text-field [label]="'common.name' | translate" [value]="editing.name" (valueChange)="updateField('name', $event)" />
-          <app-text-field [label]="'music.source' | translate" [value]="editing.source" (valueChange)="updateField('source', $event)" />
+            <div class="song-picker-dialog__form-fields">
+              <app-text-field [label]="'common.name' | translate" [value]="editing.name" (valueChange)="updateField('name', $event)" />
+              <app-text-field [label]="'music.source' | translate" [value]="editing.source" (valueChange)="updateField('source', $event)" />
+            </div>
+          </div>
+
           <app-text-field [label]="'common.imageUrl' | translate" [value]="editing.picture" (valueChange)="updatePicture($event)" />
 
           <app-file-uploader
@@ -101,12 +106,13 @@
 
         <div class="song-picker-dialog__form-actions">
           @if (editing.id !== null) {
-            <app-button variant="filled" color="error" [disabled]="busy()" (click)="delete()">{{ 'common.delete' | translate }}</app-button>
+            <app-button variant="text" color="error" [iconOnly]="true" [matTooltip]="'common.delete' | translate" [disabled]="busy()" (click)="delete()">
+              <app-icon name="trash" />
+            </app-button>
           }
-          @if (canRemoveFromMonth()) {
-            <app-button variant="outlined" [disabled]="busy()" (click)="removeFromMonth()">{{ 'common.remove' | translate }}</app-button>
-          }
-          <app-button variant="filled" [disabled]="!editingValid() || busy()" (click)="save()">{{ 'common.save' | translate }}</app-button>
+          <app-button variant="text" [iconOnly]="true" [matTooltip]="'common.save' | translate" [disabled]="!editingValid() || busy()" (click)="save()">
+            <app-icon name="device-floppy" />
+          </app-button>
         </div>
       } @else {
         <div class="song-picker-dialog__new-buttons">

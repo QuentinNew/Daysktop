@@ -3,6 +3,7 @@
     "cancel": "Cancel",
     "confirm": "Confirm",
     "delete": "Delete",
+    "edit": "Edit",
     "imageUrl": "Image URL",
     "name": "Name",
     "remove": "Remove",
@@ -81,6 +82,11 @@
     "newGame": "New Game",
     "newOther": "New Other",
     "newSeries": "New Series",
+    "sort": {
+      "dateAdded": "Sort by date added",
+      "lastMonth": "Sort by last month assigned",
+      "name": "Sort by name"
+    },
     "title": "Media",
     "type": "Type",
     "types": {
@@ -101,10 +107,10 @@
     "audioMissing": "Audio missing",
     "audioMissingHint": "Audio missing: upload the mp3 again.",
     "deleteTitle": "Delete song",
-    "edit": "Edit music",
     "fileTooLarge": "The file is larger than 20 MB",
     "new": "New song",
     "onlyMp3": "Only .mp3 files are accepted",
+    "options": "Music options",
     "pause": "Pause",
     "pausePreview": "Pause preview",
     "play": "Play",

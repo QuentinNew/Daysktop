@@ -75,6 +75,7 @@ describe('Export (e2e)', () => {
         zoom: 1.5,
         focalX: 40,
         focalY: 60,
+        createdAt: '2024-01-01T00:00:00.000Z',
         months: [{ year: 2024, month: 1 }],
       },
       {
@@ -85,6 +86,7 @@ describe('Export (e2e)', () => {
         zoom: 1,
         focalX: 50,
         focalY: 50,
+        createdAt: expect.any(String),
         months: [],
       },
     ]);
@@ -112,5 +114,6 @@ describe('Export (e2e)', () => {
     expect(await prisma.mood.count()).toBe(1);
     expect(await prisma.entry.count()).toBe(1);
     expect(await prisma.media.count()).toBe(2);
+    expect((await exportService.exportBackup(userId)).media).toEqual(backup.media);
   });
 });

@@ -2,21 +2,43 @@
   <h2 class="media-picker-dialog__title">{{ 'media.title' | translate }}</h2>
 
   <div class="media-picker-dialog__toolbar">
-    <app-tabs
-      [labels]="[
-        'media.filters.all' | translate,
-        'media.filters.games' | translate,
-        'media.filters.series' | translate,
-        'media.filters.other' | translate,
-      ]"
-      [selected]="selectedFilter()"
-      (selectedChange)="selectedFilter.set($event)"
-    />
+    <div class="media-picker-dialog__search">
+      <app-tabs
+        [labels]="[
+          'media.filters.all' | translate,
+          'media.filters.games' | translate,
+          'media.filters.series' | translate,
+          'media.filters.other' | translate,
+        ]"
+        [icons]="[null, 'device-gamepad-2', 'device-tv', 'dots-circle-horizontal']"
+        [selected]="selectedFilter()"
+        (selectedChange)="selectedFilter.set($event)"
+      />
 
-    <app-search-bar
-      [value]="search()"
-      (valueChange)="search.set($event)"
-    />
+      <app-search-bar
+        [value]="search()"
+        (valueChange)="search.set($event)"
+      />
+    </div>
+
+    <div class="media-picker-dialog__sort">
+      @for (button of sortButtons; track button.criterion) {
+        @let active = sort()?.criterion === button.criterion;
+        <button
+          type="button"
+          class="media-picker-dialog__sort-button"
+          [attr.aria-label]="'media.sort.' + button.criterion | translate"
+          [attr.aria-pressed]="active"
+          [matTooltip]="'media.sort.' + button.criterion | translate"
+          (click)="toggleSort(button.criterion)"
+        >
+          <app-icon [name]="button.icon" />
+          @if (active) {
+            <app-icon class="media-picker-dialog__sort-arrow" [name]="sort()?.direction === 'asc' ? 'arrow-up' : 'arrow-down'" [size]="14" />
+          }
+        </button>
+      }
+    </div>
   </div>
 
   <div class="media-picker-dialog__main">
@@ -43,33 +65,37 @@
     <div class="media-picker-dialog__edit-panel">
       @if (editing(); as editing) {
         <div class="media-picker-dialog__form">
-          @if (editing.picture) {
-            <app-image-framer
-              [image]="editing.picture"
-              [size]="120"
-              [zoom]="editing.zoom"
-              [focalX]="editing.focalX"
-              [focalY]="editing.focalY"
-              (framingChange)="updateFraming($event)"
-            />
-          } @else {
-            <app-tile [width]="120" [height]="120" color="var(--mat-sys-surface-variant)" />
-          }
+          <div class="media-picker-dialog__form-top">
+            @if (editing.picture) {
+              <app-image-framer
+                [image]="editing.picture"
+                [size]="142"
+                [zoom]="editing.zoom"
+                [focalX]="editing.focalX"
+                [focalY]="editing.focalY"
+                (framingChange)="updateFraming($event)"
+              />
+            } @else {
+              <app-tile [width]="142" [height]="142" color="var(--mat-sys-surface-variant)" />
+            }
 
-          <app-text-field [label]="'common.name' | translate" [value]="editing.name" (valueChange)="updateName($event)" />
+            <div class="media-picker-dialog__form-fields">
+              <app-text-field [label]="'common.name' | translate" [value]="editing.name" (valueChange)="updateName($event)" />
 
-          <div class="media-picker-dialog__type-field">
-            <span class="media-picker-dialog__type-label">{{ 'media.type' | translate }}</span>
-            <app-select
-              [label]="'media.type' | translate"
-              [options]="[
-                { value: 'GAME', label: 'media.types.GAME' | translate },
-                { value: 'SERIE', label: 'media.types.SERIE' | translate },
-                { value: 'OTHER', label: 'media.types.OTHER' | translate },
-              ]"
-              [value]="editing.type"
-              (valueChange)="updateType($event)"
-            />
+              <div class="media-picker-dialog__type-field">
+                <span class="media-picker-dialog__type-label">{{ 'media.type' | translate }}</span>
+                <app-select
+                  [label]="'media.type' | translate"
+                  [options]="[
+                    { value: 'GAME', label: 'media.types.GAME' | translate, icon: 'device-gamepad-2' },
+                    { value: 'SERIE', label: 'media.types.SERIE' | translate, icon: 'device-tv' },
+                    { value: 'OTHER', label: 'media.types.OTHER' | translate, icon: 'dots-circle-horizontal' },
+                  ]"
+                  [value]="editing.type"
+                  (valueChange)="updateType($event)"
+                />
+              </div>
+            </div>
           </div>
 
           <app-text-field [label]="'common.imageUrl' | translate" [value]="editing.picture" (valueChange)="updatePicture($event)" />
@@ -77,9 +103,13 @@
 
         <div class="media-picker-dialog__form-actions">
           @if (editing.id !== null) {
-            <app-button variant="filled" color="error" [disabled]="busy()" (click)="delete()">{{ 'common.delete' | translate }}</app-button>
+            <app-button variant="text" color="error" [iconOnly]="true" [matTooltip]="'common.delete' | translate" [disabled]="busy()" (click)="delete()">
+              <app-icon name="trash" />
+            </app-button>
           }
-          <app-button variant="filled" [disabled]="!editingValid() || busy()" (click)="save()">{{ 'common.save' | translate }}</app-button>
+          <app-button variant="text" [iconOnly]="true" [matTooltip]="'common.save' | translate" [disabled]="!editingValid() || busy()" (click)="save()">
+            <app-icon name="device-floppy" />
+          </app-button>
         </div>
       } @else {
         <div class="media-picker-dialog__new-buttons">

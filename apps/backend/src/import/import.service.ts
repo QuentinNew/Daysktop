@@ -172,6 +172,7 @@ export class ImportService {
           zoom: item.zoom,
           focalX: item.focalX,
           focalY: item.focalY,
+          createdAt: item.createdAt,
           months: {
             create: item.months.map((m) => ({ year: m.year, month: m.month })),
           },

@@ -7,13 +7,14 @@ const meta: Meta<Tabs> = {
   tags: ['autodocs'],
   args: {
     labels: ['Medias', 'Search', 'ChatAI'],
+    icons: [],
     selected: 0,
     fullWidth: false,
   },
   render: (args) => ({
     props: args,
     template:
-      '<app-tabs [labels]="labels" [selected]="selected" [fullWidth]="fullWidth" (selectedChange)="selected = $event; selectedChange($event)" />',
+      '<app-tabs [labels]="labels" [icons]="icons" [selected]="selected" [fullWidth]="fullWidth" (selectedChange)="selected = $event; selectedChange($event)" />',
   }),
 };
 
@@ -24,6 +25,13 @@ export const Default: Story = {};
 
 export const FullWidth: Story = {
   args: { fullWidth: true },
+};
+
+export const WithIcons: Story = {
+  args: {
+    labels: ['All', 'Games', 'Series', 'Other'],
+    icons: [null, 'device-gamepad-2', 'device-tv', 'dots-circle-horizontal'],
+  },
 };
 
 export const SecondSelected: Story = {

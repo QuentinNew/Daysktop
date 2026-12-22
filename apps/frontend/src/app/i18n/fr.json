@@ -3,6 +3,7 @@
     "cancel": "Annuler",
     "confirm": "Confirmer",
     "delete": "Supprimer",
+    "edit": "Modifier",
     "imageUrl": "URL de l'image",
     "name": "Nom",
     "remove": "Retirer",
@@ -81,6 +82,11 @@
     "newGame": "Nouveau jeu",
     "newOther": "Nouvel autre média",
     "newSeries": "Nouvelle série",
+    "sort": {
+      "dateAdded": "Trier par date d'ajout",
+      "lastMonth": "Trier par dernier mois assigné",
+      "name": "Trier par nom"
+    },
     "title": "Médias",
     "type": "Type",
     "types": {
@@ -101,10 +107,10 @@
     "audioMissing": "Audio manquant",
     "audioMissingHint": "Audio manquant : importer à nouveau le mp3.",
     "deleteTitle": "Supprimer la musique",
-    "edit": "Modifier la musique",
     "fileTooLarge": "Le fichier dépasse 20 Mo",
     "new": "Nouvelle musique",
     "onlyMp3": "Seuls les fichiers .mp3 sont acceptés",
+    "options": "Options de la musique",
     "pause": "Pause",
     "pausePreview": "Mettre l'extrait en pause",
     "play": "Lecture",

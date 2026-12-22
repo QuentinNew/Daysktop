@@ -26,6 +26,17 @@ type Story = StoryObj<Select>;
 
 export const Default: Story = {};
 
+export const WithIcons: Story = {
+  args: {
+    label: 'Type',
+    options: [
+      { value: 'GAME', label: 'Game', icon: 'device-gamepad-2' },
+      { value: 'SERIE', label: 'Series', icon: 'device-tv' },
+    ],
+    value: 'GAME',
+  },
+};
+
 export const Disabled: Story = {
   args: { disabled: true },
 };
