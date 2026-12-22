@@ -135,6 +135,7 @@
         [duration]="playback.duration()"
         (addClick)="openSongPicker()"
         (editClick)="openSongPicker()"
+        (removeClick)="removeSongFromMonth()"
         (playToggle)="playback.toggle()"
         (seek)="seekSong($event)"
       />

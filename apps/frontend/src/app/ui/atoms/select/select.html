@@ -7,7 +7,22 @@
   [hideSingleSelectionIndicator]="true"
   (valueChange)="valueChange.emit($event)"
 >
+  <mat-select-trigger>
+    <span class="select__option">
+      @if (selected()?.icon; as icon) {
+        <app-icon [name]="icon" [size]="18" />
+      }
+      {{ selected()?.label }}
+    </span>
+  </mat-select-trigger>
   @for (option of options(); track option.value) {
-    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+    <mat-option [value]="option.value">
+      <span class="select__option">
+        @if (option.icon) {
+          <app-icon [name]="option.icon" [size]="18" />
+        }
+        {{ option.label }}
+      </span>
+    </mat-option>
   }
 </mat-select>

@@ -25,6 +25,10 @@ const ICON_NAMES: IconName[] = [
   'calendar-check',
   'arrow-up',
   'arrow-down',
+  'device-gamepad-2',
+  'device-tv',
+  'dots-circle-horizontal',
+  'device-floppy',
 ];
 
 const meta: Meta<Icon> = {

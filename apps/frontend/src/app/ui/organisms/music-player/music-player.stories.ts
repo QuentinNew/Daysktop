@@ -17,6 +17,7 @@ const meta: Meta<MusicPlayer> = {
           [audioMissing]="audioMissing"
           (addClick)="addClick($event)"
           (editClick)="editClick($event)"
+          (removeClick)="removeClick($event)"
           (playToggle)="playing = !playing; playToggle($event)"
           (seek)="currentTime = $event; seek($event)"
         />

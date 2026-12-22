@@ -6,6 +6,9 @@
       [class.selected]="selected() === i"
       (click)="selectedChange.emit(i)"
     >
+      @if (icons()[i]; as icon) {
+        <app-icon [name]="icon" [size]="18" />
+      }
       {{ label }}
     </button>
   }

@@ -64,7 +64,6 @@
   padding-left: 24px;
   overflow-y: auto;
   scrollbar-width: none;
-  border-left: 1px solid var(--mat-sys-on-secondary);
 }
 
 .song-picker-dialog__new-buttons {
@@ -90,6 +89,19 @@
   }
 }
 
+.song-picker-dialog__form-top {
+  display: flex;
+  gap: 16px;
+}
+
+.song-picker-dialog__form-fields {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
 .song-picker-dialog__form-actions {
   display: flex;
   flex-wrap: nowrap;
@@ -97,6 +109,10 @@
   gap: 12px;
   margin-top: auto;
   padding-top: 16px;
+
+  app-button {
+    --mat-button-text-disabled-label-text-color: var(--mat-sys-outline);
+  }
 }
 
 .song-picker-dialog__actions {

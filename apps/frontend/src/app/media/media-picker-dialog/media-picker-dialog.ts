@@ -20,7 +20,7 @@ import { openConfirmDialog } from '../../ui/organisms/confirm-dialog/confirm-dia
 export interface MediaPickerDialogData {
   year: number;
   month: number;
-  mediaId?: number;
+  media?: Media;
 }
 
 interface EditingMedia {
@@ -83,13 +83,10 @@ export class MediaPickerDialog {
   private readonly gridContainer = viewChild<ElementRef<HTMLElement>>('gridContainer');
 
   constructor() {
-    this.mediaService.list().subscribe((media) => {
-      this.media.set(media);
-      const preselected = media.find((item) => item.id === this.data.mediaId);
-      if (preselected) {
-        this.select(preselected);
-      }
-    });
+    if (this.data.media) {
+      this.select(this.data.media);
+    }
+    this.mediaService.list().subscribe((media) => this.media.set(media));
 
     effect((onCleanup) => {
       this.filteredMedia();

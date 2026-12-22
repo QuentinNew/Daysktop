@@ -24,6 +24,12 @@
   }
 }
 
+.select__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 ::ng-deep .select__panel.mat-mdc-select-panel {
   --mat-select-panel-background-color: var(--mat-sys-secondary);
   --mat-option-label-text-size: 14px;

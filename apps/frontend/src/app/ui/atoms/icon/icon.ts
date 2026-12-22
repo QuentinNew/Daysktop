@@ -24,7 +24,11 @@ export type IconName =
   | 'calendar-plus'
   | 'calendar-check'
   | 'arrow-up'
-  | 'arrow-down';
+  | 'arrow-down'
+  | 'device-gamepad-2'
+  | 'device-tv'
+  | 'dots-circle-horizontal'
+  | 'device-floppy';
 
 export type ActivityIconName =
   | 'balloon'

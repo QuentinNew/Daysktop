@@ -6,9 +6,13 @@
           <span class="music-player__name">{{ song.name }}</span>
           <span class="music-player__source">{{ audioMissing() ? ('music.audioMissing' | translate) : song.source }}</span>
         </div>
-        <button type="button" class="music-player__edit" [attr.aria-label]="'music.edit' | translate" (click)="editClick.emit()">
-          <app-icon name="pencil" [size]="20" />
+        <button type="button" class="music-player__options" [matMenuTriggerFor]="options" [attr.aria-label]="'music.options' | translate">
+          <app-icon name="dots" [size]="20" />
         </button>
+        <mat-menu #options="matMenu" xPosition="before">
+          <button mat-menu-item (click)="editClick.emit()">{{ 'common.edit' | translate }}</button>
+          <button mat-menu-item (click)="removeClick.emit()">{{ 'common.remove' | translate }}</button>
+        </mat-menu>
       </div>
 
       <div class="music-player__time">

@@ -30,6 +30,12 @@ html {
   --mat-sys-on-primary: #ffffff;
   --mat-sys-secondary: #2d2c3e;
   --mat-sys-on-secondary: #ffffff;
+
+  --mat-menu-container-color: var(--mat-sys-secondary);
+  --mat-menu-item-label-text-color: var(--mat-sys-on-secondary);
+  --mat-menu-item-label-text-size: 14px;
+  --mat-menu-item-hover-state-layer-color: rgba(255, 255, 255, 0.12);
+  --mat-menu-item-focus-state-layer-color: rgba(255, 255, 255, 0.12);
 }
 
 body {
@@ -60,6 +66,11 @@ body {
 h1 {
   color: #ffffff;
   margin-top: 0;
+}
+
+.mat-mdc-menu-panel .mat-mdc-menu-item,
+.mat-mdc-select-panel .mat-mdc-option {
+  min-height: 32px;
 }
 
 .media-picker-dialog-panel .mdc-dialog__surface {

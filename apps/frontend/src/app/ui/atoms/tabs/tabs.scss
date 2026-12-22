@@ -40,6 +40,10 @@
 }
 
 .tabs__tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 0 0 6px;
   border: none;
   background: none;

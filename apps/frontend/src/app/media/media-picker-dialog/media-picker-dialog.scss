@@ -1,3 +1,6 @@
+// Four media cards and their gaps.
+$grid-width: 4 * 120px + 3 * 16px;
+
 .media-picker-dialog {
   display: flex;
   flex-direction: column;
@@ -16,8 +19,19 @@
 .media-picker-dialog__toolbar {
   display: flex;
   align-items: center;
-  justify-content: left;
   gap: 16px;
+}
+
+.media-picker-dialog__search {
+  display: flex;
+  width: $grid-width;
+  align-items: center;
+  gap: 16px;
+
+  app-search-bar {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 .media-picker-dialog__sort {
@@ -26,9 +40,9 @@
 }
 
 .media-picker-dialog__sort-button {
+  position: relative;
   display: inline-flex;
-  align-items: center;
-  padding: 8px;
+  padding: 8px 20px 8px 8px;
   border: none;
   border-radius: 8px;
   background: none;
@@ -39,6 +53,16 @@
   &:focus-visible {
     background: rgba(255, 255, 255, 0.12);
   }
+
+  &[aria-pressed='true'] {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.media-picker-dialog__sort-arrow {
+  position: absolute;
+  top: 11px;
+  right: 4px;
 }
 
 .media-picker-dialog__main {
@@ -50,8 +74,8 @@
 .media-picker-dialog__grid-wrapper {
   position: relative;
   display: flex;
-  flex: 1;
-  padding-right: 16px;
+  width: $grid-width;
+  padding-right: 32px;
 }
 
 .media-picker-dialog__grid-wrapper app-scroll-bar {
@@ -78,12 +102,10 @@
 }
 
 .media-picker-dialog__edit-panel {
-  width: 260px;
-  flex-shrink: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
   padding-left: 24px;
-  border-left: 1px solid var(--mat-sys-on-secondary);
 }
 
 .media-picker-dialog__new-buttons {
@@ -98,6 +120,19 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.media-picker-dialog__form-top {
+  display: flex;
+  gap: 16px;
+}
+
+.media-picker-dialog__form-fields {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .media-picker-dialog__type-field {
@@ -120,6 +155,10 @@
   justify-content: flex-end;
   gap: 12px;
   margin-top: 24px;
+
+  app-button {
+    --mat-button-text-disabled-label-text-color: var(--mat-sys-outline);
+  }
 }
 
 .media-picker-dialog__actions {
