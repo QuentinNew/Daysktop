@@ -13,7 +13,6 @@ const FIRST_DIRECTION: Record<MediaSortCriterion, MediaSort['direction']> = {
   lastMonth: 'desc',
 };
 
-/** Cycles a criterion: first direction, reversed, then no sort. */
 export function nextMediaSort(current: MediaSort | null, criterion: MediaSortCriterion): MediaSort | null {
   const first = FIRST_DIRECTION[criterion];
   if (current?.criterion !== criterion) {
@@ -26,7 +25,6 @@ function lastMonth(media: Media): number {
   return Math.max(...media.months.map(({ year, month }) => year * 12 + month));
 }
 
-/** Media without any month stay last in both directions of the last month sort. */
 export function sortMedia(media: Media[], sort: MediaSort | null): Media[] {
   if (!sort) {
     return media;
