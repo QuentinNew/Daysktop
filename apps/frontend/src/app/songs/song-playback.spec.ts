@@ -43,6 +43,7 @@ describe('SongPlayback', () => {
     vi.stubGlobal('Audio', function () {
       return audio;
     });
+    vi.stubGlobal('requestAnimationFrame', (step: FrameRequestCallback) => step(Infinity));
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
   });
@@ -70,13 +71,46 @@ describe('SongPlayback', () => {
     expectSaved(true);
   });
 
-  it('saves nothing when the song picker pauses the music or the browser blocks it', async () => {
-    audio.play.mockRejectedValueOnce(new Error('NotAllowedError'));
+  it('saves nothing when the song picker pauses the music', async () => {
     await open(true);
-    expect(audio.paused).toBe(true);
 
     playback.suspend();
+    expect(audio.paused).toBe(true);
     await playback.resume();
-    expect(TestBed.inject(SettingsService).musicAutoplay).toBe(true);
+    expect(audio.paused).toBe(false);
+  });
+
+  describe('when the browser blocks the music', () => {
+    beforeEach(async () => {
+      audio.play.mockRejectedValueOnce(new DOMException('', 'NotAllowedError'));
+      await open(true);
+      expect(audio.paused).toBe(true);
+    });
+
+    it.each([new MouseEvent('click', { bubbles: true }), new KeyboardEvent('keydown', { bubbles: true })])(
+      'plays on the first interaction only, without saving',
+      async (event) => {
+        document.body.dispatchEvent(event);
+        expect(audio.paused).toBe(false);
+
+        await vi.waitFor(() => expect(audio.volume).toBe(1));
+        audio.paused = true;
+        document.body.click();
+        expect(audio.paused).toBe(true);
+      },
+    );
+
+    it('leaves a key press on a button to the click it triggers', () => {
+      const button = document.body.appendChild(document.createElement('button'));
+      button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      button.remove();
+      expect(audio.paused).toBe(true);
+    });
+
+    it('waits for the song picker to close', () => {
+      playback.suspend();
+      document.body.click();
+      expect(audio.paused).toBe(true);
+    });
   });
 });

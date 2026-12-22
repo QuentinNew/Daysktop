@@ -109,11 +109,34 @@ export class SongPlayback {
     this.audio.volume = 0;
     try {
       await this.audio.play();
-    } catch {
+    } catch (error) {
+      if ((error as DOMException).name === 'NotAllowedError') {
+        document.addEventListener('click', this.playOnInteraction);
+        document.addEventListener('keydown', this.playOnInteraction);
+      }
       return;
     }
+    document.removeEventListener('click', this.playOnInteraction);
+    document.removeEventListener('keydown', this.playOnInteraction);
     await this.fadeTo(1, FADE_IN_MS, generation);
   }
+
+  /** Browsers may block sound until the user interacts with the page. */
+  private readonly playOnInteraction = (event: Event): void => {
+    // A key press on a button also clicks it: playing now would make the play button pause.
+    if (event.type === 'keydown' && (event.target as Element).closest('button')) {
+      return;
+    }
+    if (
+      this.audio.paused &&
+      this.settings.musicAutoplay &&
+      !this.suspended &&
+      this.currentKey &&
+      this.loadedKey === this.currentKey
+    ) {
+      void this.play(this.generation);
+    }
+  };
 
   private fadeTo(target: number, durationMs: number, generation: number): Promise<void> {
     const from = this.audio.volume;
