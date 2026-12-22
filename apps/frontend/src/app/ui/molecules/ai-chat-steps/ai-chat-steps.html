@@ -1,0 +1,24 @@
+<button
+  type="button"
+  class="ai-chat-steps__toggle"
+  [attr.aria-expanded]="expanded()"
+  [attr.aria-label]="'ai.steps.toggle' | translate"
+  [title]="'ai.steps.toggle' | translate"
+  (click)="expanded.set(!expanded())"
+>
+  <app-icon name="dots" />
+</button>
+@if (expanded()) {
+  <ol class="ai-chat-steps__list">
+    @for (step of steps(); track $index) {
+      <li>
+        <span class="ai-chat-steps__title">{{ 'ai.steps.' + step.type | translate }}</span>
+        @if (step.type === 'thought') {
+          <p class="ai-chat-steps__text">{{ step.text }}</p>
+        } @else {
+          <code class="ai-chat-steps__text">{{ step.name }} {{ step.arguments }}</code>
+        }
+      </li>
+    }
+  </ol>
+}

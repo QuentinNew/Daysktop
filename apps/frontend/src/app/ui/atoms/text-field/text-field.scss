@@ -27,6 +27,11 @@
   font: var(--mat-sys-body-medium);
   color: inherit;
 
+  &::placeholder {
+    color: inherit;
+    opacity: 0.5;
+  }
+
   &:disabled {
     opacity: 0.5;
   }

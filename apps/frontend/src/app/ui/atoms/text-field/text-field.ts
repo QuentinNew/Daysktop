@@ -11,6 +11,7 @@ export type TextFieldVariant = 'line' | 'filled';
 export class TextField {
   readonly label = input.required<string>();
   readonly value = input('');
+  readonly placeholder = input('');
   readonly type = input<'text' | 'email' | 'password'>('text');
   readonly disabled = input(false);
   readonly variant = input<TextFieldVariant>('line');

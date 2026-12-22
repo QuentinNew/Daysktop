@@ -2,15 +2,44 @@
   display: inline-block;
 }
 
+:host:has(> .tabs--full-width) {
+  display: block;
+}
+
 .tabs {
   display: flex;
   gap: 32px;
   padding: 12px 24px;
   background: var(--mat-sys-secondary);
+  position: relative;
+  anchor-scope: --selected-tab;
+
+  // The line under the selected tab: slides to the next one.
+  &::after {
+    content: '';
+    position: absolute;
+    position-anchor: --selected-tab;
+    top: calc(anchor(bottom) - 2px);
+    left: anchor(left);
+    width: anchor-size(width);
+    height: 2px;
+    background: var(--mat-sys-primary);
+    transition:
+      left 0.25s ease,
+      width 0.25s ease;
+  }
+}
+
+.tabs--full-width {
+  gap: 0;
+  padding: 12px 0;
+
+  .tabs__tab {
+    flex: 1;
+  }
 }
 
 .tabs__tab {
-  position: relative;
   padding: 0 0 6px;
   border: none;
   background: none;
@@ -20,27 +49,12 @@
   cursor: pointer;
   transition: opacity 0.15s ease;
 
-  &::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: var(--mat-sys-on-secondary);
-    transform: scaleX(0);
-    transition: transform 0.2s ease;
-  }
-
   &:hover {
     opacity: 0.85;
   }
 
   &.selected {
     opacity: 1;
-
-    &::after {
-      transform: scaleX(1);
-    }
+    anchor-name: --selected-tab;
   }
 }

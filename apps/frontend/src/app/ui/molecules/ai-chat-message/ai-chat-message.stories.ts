@@ -29,3 +29,9 @@ export const WithEntryPill: Story = {};
 export const PlainText: Story = {
   args: { text: 'AI response not yet implemented', entries: [] },
 };
+
+export const Markdown: Story = {
+  args: {
+    text: '### Your week\n\nA **great** week:\n\n- <entry id=1 />: hiking\n- *Good* sleep\n\n| Mood | Days |\n|---|---|\n| Happy | 5 |',
+  },
+};

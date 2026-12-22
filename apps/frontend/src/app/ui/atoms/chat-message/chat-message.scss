@@ -8,9 +8,12 @@
   word-break: break-word;
 }
 
+:host(.chat-message--right) {
+  max-width: 100%;
+}
+
 :host(.chat-message--right) .chat-message {
   display: inline-block;
-  max-width: 85%;
   padding: 10px 16px;
   border-radius: 20px;
   background: #ffffff;

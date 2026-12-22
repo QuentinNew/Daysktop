@@ -1,14 +1,107 @@
 <div class="ai-chat-message">
-  @for (segment of segments(); track $index) {
-    @if (segment.entry; as entry) {
-      <app-entry-pill
-        [date]="entry.date"
-        [face]="entry.moodFace"
-        [color]="entry.moodColor"
-        (select)="entrySelect.emit(entry)"
-      />
-    } @else {
-      {{ segment.text }}
+  <ng-container [ngTemplateOutlet]="nodesTemplate" [ngTemplateOutletContext]="{ $implicit: nodes() }" />
+</div>
+
+<!-- Whitespace in texts is displayed as is: keep them stuck to their tags. -->
+<ng-template #nodesTemplate let-nodes>
+  @for (node of asNodes(nodes); track $index) {
+    @switch (node.type) {
+      @case ('text') {
+        <span class="ai-chat-message__text">{{ node.text }}</span>
+      }
+      @case ('entry') {
+        <app-entry-pill
+          [date]="node.entry.date"
+          [face]="node.entry.moodFace"
+          [color]="node.entry.moodColor"
+          (select)="entrySelect.emit(node.entry)"
+        />
+      }
+      @case ('paragraph') {
+        <p><ng-container [ngTemplateOutlet]="nodesTemplate" [ngTemplateOutletContext]="{ $implicit: node.children }" /></p>
+      }
+      @case ('heading') {
+        <p class="ai-chat-message__heading" role="heading" [attr.aria-level]="node.depth">
+          <ng-container [ngTemplateOutlet]="nodesTemplate" [ngTemplateOutletContext]="{ $implicit: node.children }" />
+        </p>
+      }
+      @case ('strong') {
+        <strong><ng-container [ngTemplateOutlet]="nodesTemplate" [ngTemplateOutletContext]="{ $implicit: node.children }" /></strong>
+      }
+      @case ('em') {
+        <em><ng-container [ngTemplateOutlet]="nodesTemplate" [ngTemplateOutletContext]="{ $implicit: node.children }" /></em>
+      }
+      @case ('del') {
+        <del><ng-container [ngTemplateOutlet]="nodesTemplate" [ngTemplateOutletContext]="{ $implicit: node.children }" /></del>
+      }
+      @case ('blockquote') {
+        <blockquote>
+          <ng-container [ngTemplateOutlet]="nodesTemplate" [ngTemplateOutletContext]="{ $implicit: node.children }" />
+        </blockquote>
+      }
+      @case ('group') {
+        <ng-container [ngTemplateOutlet]="nodesTemplate" [ngTemplateOutletContext]="{ $implicit: node.children }" />
+      }
+      @case ('link') {
+        <a [href]="node.href" target="_blank" rel="noopener noreferrer">
+          <ng-container [ngTemplateOutlet]="nodesTemplate" [ngTemplateOutletContext]="{ $implicit: node.children }" />
+        </a>
+      }
+      @case ('codespan') {
+        <code class="ai-chat-message__text">{{ node.text }}</code>
+      }
+      @case ('code') {
+        <pre>{{ node.text }}</pre>
+      }
+      @case ('hr') {
+        <hr />
+      }
+      @case ('br') {
+        <br />
+      }
+      @case ('list') {
+        @if (node.ordered) {
+          <ol [attr.start]="node.start">
+            <ng-container [ngTemplateOutlet]="itemsTemplate" [ngTemplateOutletContext]="{ $implicit: node.items }" />
+          </ol>
+        } @else {
+          <ul>
+            <ng-container [ngTemplateOutlet]="itemsTemplate" [ngTemplateOutletContext]="{ $implicit: node.items }" />
+          </ul>
+        }
+      }
+      @case ('table') {
+        <div class="ai-chat-message__table">
+          <table>
+            <thead>
+              <tr>
+                @for (cell of node.header; track $index) {
+                  <th [style.text-align]="cell.align">
+                    <ng-container [ngTemplateOutlet]="nodesTemplate" [ngTemplateOutletContext]="{ $implicit: cell.children }" />
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of node.rows; track $index) {
+                <tr>
+                  @for (cell of row; track $index) {
+                    <td [style.text-align]="cell.align">
+                      <ng-container [ngTemplateOutlet]="nodesTemplate" [ngTemplateOutletContext]="{ $implicit: cell.children }" />
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     }
   }
-</div>
+</ng-template>
+
+<ng-template #itemsTemplate let-items>
+  @for (item of items; track $index) {
+    <li><ng-container [ngTemplateOutlet]="nodesTemplate" [ngTemplateOutletContext]="{ $implicit: item }" /></li>
+  }
+</ng-template>

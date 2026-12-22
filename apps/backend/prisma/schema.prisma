@@ -18,6 +18,11 @@ model User {
   /// Null until the user picks one: the frontend then follows the browser.
   language Language?
 
+  /// Connection to an OpenAI-compatible LLM. Null until set up in the settings.
+  llmBaseUrl String? @map("llm_base_url")
+  llmModel   String? @map("llm_model")
+  llmApiKey  String? @map("llm_api_key")
+
   entries    Entry[]
   activities Activity[]
   groups     Group[]

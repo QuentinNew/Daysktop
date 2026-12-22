@@ -12,16 +12,9 @@ import { ImportService } from '../import.service';
 import { ExportService } from '../export.service';
 import { EntriesService } from '../../entries/entries.service';
 import { openConfirmDialog } from '../../ui/organisms/confirm-dialog/confirm-dialog';
-import { Notification, NotificationVariant } from '../../ui/organisms/notification/notification';
-
-interface SettingsNotification {
-  variant: NotificationVariant;
-  titleKey: string;
-  subtextKey?: string;
-  params?: Record<string, unknown>;
-  /** Backend message, shown as is. */
-  subtext?: string;
-}
+import { Notification } from '../../ui/organisms/notification/notification';
+import { LlmSettings } from '../llm-settings/llm-settings';
+import { SettingsNotification } from '../settings-notification';
 
 const LANGUAGES: SelectOption<Language>[] = [
   { value: 'en', label: 'English' },
@@ -30,7 +23,7 @@ const LANGUAGES: SelectOption<Language>[] = [
 
 @Component({
   selector: 'app-settings-page',
-  imports: [TileWithTitle, Button, FileUploader, Notification, Select, TranslatePipe],
+  imports: [TileWithTitle, Button, FileUploader, LlmSettings, Notification, Select, TranslatePipe],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })

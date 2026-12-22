@@ -1,6 +1,7 @@
 import type { Activity, Entry, Mood } from '@prisma/client';
 
 export interface AiEntry {
+  id: number;
   date: string;
   note: string | null;
   mood: string | null;
@@ -16,6 +17,7 @@ function toIsoDate(date: Date): string {
 
 export function toAiEntry(entry: EntryWithRelations): AiEntry {
   return {
+    id: entry.id,
     date: toIsoDate(entry.localDate),
     note: entry.note,
     mood: entry.mood?.name ?? null,

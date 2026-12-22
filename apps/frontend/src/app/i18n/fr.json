@@ -30,9 +30,23 @@
     "moodUpdateFailed": "Échec de la mise à jour de l'humeur",
     "moods": "Humeurs"
   },
+  "ai": {
+    "steps": {
+      "thought": "Réflexion",
+      "toggle": "Afficher ou masquer les réflexions et les outils",
+      "tool": "Outil appelé"
+    },
+    "errors": {
+      "llmError": "Le LLM a renvoyé une erreur : {{message}}",
+      "notConfigured": "Configurer d'abord l'intégration IA dans les paramètres.",
+      "timeout": "Le LLM a mis trop de temps à répondre.",
+      "toolsUnavailable": "Les outils d'accès au journal ne fonctionnent pas.",
+      "unknown": "Une erreur est survenue. Vérifier que le backend est démarré.",
+      "unreachable": "LLM injoignable. Vérifier qu'il est démarré et que l'URL est correcte."
+    }
+  },
   "calendar": {
     "addMedia": "Ajouter un média",
-    "chatAnswer": "Bien sûr ! Le temps fort du mois en cours : <entry id=1 />. Au programme, une randonnée et une bonne nuit de sommeil.",
     "chatPlaceholder": "Poser une question",
     "send": "Envoyer",
     "tabs": {
@@ -103,6 +117,21 @@
   },
   "settings": {
     "acceptedTypes": "Types acceptés : {{types}}",
+    "ai": {
+      "apiKey": "Clé API (facultative)",
+      "apiKeySaved": "Enregistrée. Saisir pour la remplacer",
+      "baseUrl": "URL de base",
+      "connectionFailed": "Échec de la connexion",
+      "connectionSuccessful": "Connexion réussie",
+      "loadFailed": "Échec du chargement des paramètres",
+      "model": "Modèle",
+      "removeApiKey": "Supprimer la clé",
+      "saved": "Paramètres IA enregistrés",
+      "saveFailed": "Échec de l'enregistrement des paramètres",
+      "test": "Tester la connexion",
+      "testing": "Test en cours...",
+      "title": "Intégration IA"
+    },
     "contentRemoved": {
       "one": "Contenu supprimé ({{count}} entrée)",
       "other": "Contenu supprimé ({{count}} entrées)"

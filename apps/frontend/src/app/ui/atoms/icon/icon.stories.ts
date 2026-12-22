@@ -6,6 +6,7 @@ const ICON_NAMES: IconName[] = [
   'arrow-left',
   'calendar-week',
   'chart-dots',
+  'dots',
   'list',
   'run',
   'search',

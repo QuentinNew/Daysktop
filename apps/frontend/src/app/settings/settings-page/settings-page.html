@@ -13,6 +13,10 @@
       </div>
     </app-tile-with-title>
 
+    <app-tile-with-title [title]="'settings.ai.title' | translate" [width]="560">
+      <app-llm-settings (notify)="notification.set($event)" />
+    </app-tile-with-title>
+
     <app-tile-with-title [title]="'settings.importExport' | translate" [width]="560">
       <div class="import-row">
         <app-file-uploader [accept]="importExtensions" [(file)]="fileSelected" (fileRejected)="onImportFileRejected()" />

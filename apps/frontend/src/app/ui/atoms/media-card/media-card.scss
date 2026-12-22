@@ -2,8 +2,17 @@
   display: inline-block;
 }
 
+:host:has(> .media-card--fluid) {
+  display: block;
+}
+
 .media-card {
   position: relative;
+}
+
+.media-card--fluid app-tile {
+  display: block;
+  aspect-ratio: 1;
 }
 
 .media-card__frame {

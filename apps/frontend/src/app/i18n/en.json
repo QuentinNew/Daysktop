@@ -30,9 +30,23 @@
     "moodUpdateFailed": "Failed to update mood",
     "moods": "Moods"
   },
+  "ai": {
+    "steps": {
+      "thought": "Thought",
+      "toggle": "Show or hide the thoughts and tools",
+      "tool": "Tool called"
+    },
+    "errors": {
+      "llmError": "The LLM returned an error: {{message}}",
+      "notConfigured": "Set up the AI integration in Settings first.",
+      "timeout": "The LLM took too long to answer.",
+      "toolsUnavailable": "The diary tools are not working.",
+      "unknown": "Something went wrong. Check that the backend is running.",
+      "unreachable": "Can't reach the LLM. Check that it is running and that the URL is correct."
+    }
+  },
   "calendar": {
     "addMedia": "Add media",
-    "chatAnswer": "Sure! Your highlight of the current month was <entry id=1 />. You went hiking and slept well.",
     "chatPlaceholder": "Ask",
     "send": "Send",
     "tabs": {
@@ -103,6 +117,21 @@
   },
   "settings": {
     "acceptedTypes": "Accepted types: {{types}}",
+    "ai": {
+      "apiKey": "API key (optional)",
+      "apiKeySaved": "Saved. Type to replace it",
+      "baseUrl": "Base URL",
+      "connectionFailed": "Connection failed",
+      "connectionSuccessful": "Connection successful",
+      "loadFailed": "Failed to load the AI settings",
+      "model": "Model",
+      "removeApiKey": "Remove key",
+      "saved": "AI settings saved",
+      "saveFailed": "Failed to save the AI settings",
+      "test": "Test connection",
+      "testing": "Testing...",
+      "title": "AI integration"
+    },
     "contentRemoved": {
       "one": "Entry content removed ({{count}} entry)",
       "other": "Entry content removed ({{count}} entries)"

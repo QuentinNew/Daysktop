@@ -1,8 +1,8 @@
-import { Component, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Subject, startWith, switchMap } from 'rxjs';
+import { Subject, Subscription, startWith, switchMap } from 'rxjs';
 import { EntriesService } from '../../entries/entries.service';
 import { EntryViewModel, toEntryViewModel } from '../../entries/entry-view-model';
 import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
@@ -14,6 +14,7 @@ import { Button } from '../../ui/atoms/button/button';
 import { Icon } from '../../ui/atoms/icon/icon';
 import { ChatMessage } from '../../ui/atoms/chat-message/chat-message';
 import { AiChatMessage } from '../../ui/molecules/ai-chat-message/ai-chat-message';
+import { AiChatSteps } from '../../ui/molecules/ai-chat-steps/ai-chat-steps';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { MediaService } from '../../media/media.service';
 import { Media } from '../../media/media.model';
@@ -22,9 +23,14 @@ import { SongsService } from '../../songs/songs.service';
 import { SongPickerDialog } from '../../songs/song-picker-dialog/song-picker-dialog';
 import { SongPlayback } from '../../songs/song-playback';
 import { MusicPlayer } from '../../ui/organisms/music-player/music-player';
+import { AiChatService, ChatStep, ChatTurn } from '../../ai/ai-chat.service';
+import { aiErrorMessage } from '../../ai/ai-error';
 import { EntrySearchPanel } from '../../entries/entry-search-panel/entry-search-panel';
 
-type ChatMessageItem = { text: string; sender: 'user' | 'ai' | 'typing' };
+type ChatMessageItem = { text: string; sender: 'user' | 'ai' | 'typing' | 'error'; steps?: ChatStep[] };
+
+/** Chat command that removes all messages. */
+const CLEAR_COMMAND = /^\/clear(?=\s|$)/i;
 
 function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -47,6 +53,7 @@ function isSameMonth(a: Date, b: Date): boolean {
     EntrySearchPanel,
     ChatMessage,
     AiChatMessage,
+    AiChatSteps,
     ScrollBar,
     MusicPlayer,
     TranslatePipe,
@@ -56,37 +63,56 @@ function isSameMonth(a: Date, b: Date): boolean {
 })
 export class CalendarPage {
   private readonly translate = inject(TranslateService);
+  private readonly aiChatService = inject(AiChatService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly selectedMediaTab = signal(0);
 
   protected readonly chatMessages = signal<ChatMessageItem[]>([]);
   protected readonly chatInput = signal('');
 
+  protected readonly awaitingReply = computed(() => this.chatMessages().some((m) => m.sender === 'typing'));
+
+  /** The command as typed, or an empty text when the message is not a command. */
+  protected readonly clearCommand = computed(() => CLEAR_COMMAND.exec(this.chatInput())?.[0] ?? '');
+
+  private pendingReply?: Subscription;
+
   protected sendChatMessage(): void {
     const text = this.chatInput().trim();
-    if (!text) {
+    if (this.clearCommand()) {
+      this.pendingReply?.unsubscribe();
+      this.chatMessages.set([]);
+      this.chatInput.set('');
       return;
     }
-    this.chatMessages.update((messages) => [
-      ...messages,
-      { text, sender: 'user' },
-      { text: '...', sender: 'typing' },
-    ]);
+    if (!text || this.awaitingReply()) {
+      return;
+    }
+    this.chatMessages.update((messages) => [...messages, { text, sender: 'user' }]);
+    const history = this.chatHistory();
+    this.chatMessages.update((messages) => [...messages, { text: '...', sender: 'typing' }]);
     this.chatInput.set('');
     setTimeout(() => this.scrollChatToBottom());
-    setTimeout(() => {
-      this.chatMessages.update((messages) =>
-        messages.map((m) =>
-          m.sender === 'typing'
-            ? {
-                text: this.translate.instant('calendar.chatAnswer'),
-                sender: 'ai' as const,
-              }
-            : m,
-        ),
-      );
-      setTimeout(() => this.scrollChatToBottom());
-    }, 1000);
+
+    this.pendingReply = this.aiChatService
+      .send(history)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ text, steps }) => this.showReply({ text, steps, sender: 'ai' }),
+        error: (error) => this.showReply({ text: aiErrorMessage(this.translate, error), sender: 'error' }),
+      });
+  }
+
+  private chatHistory(): ChatTurn[] {
+    return this.chatMessages()
+      .filter((m) => m.sender === 'user' || m.sender === 'ai')
+      .map((m) => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.text }));
+  }
+
+  private showReply(reply: ChatMessageItem): void {
+    this.chatMessages.update((messages) => messages.map((m) => (m.sender === 'typing' ? reply : m)));
+    setTimeout(() => this.scrollChatToBottom());
   }
 
   protected onChatInputKeydown(event: KeyboardEvent): void {

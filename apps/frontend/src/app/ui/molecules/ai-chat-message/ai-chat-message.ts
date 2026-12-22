@@ -1,18 +1,13 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { Entry } from '../../../entries/entry.model';
-import { EntryViewModel, toEntryViewModel } from '../../../entries/entry-view-model';
+import { EntryViewModel } from '../../../entries/entry-view-model';
 import { EntryPill } from '../entry-pill/entry-pill';
-
-interface ChatSegment {
-  text: string;
-  entry: EntryViewModel | null;
-}
-
-const ENTRY_TAG = /<entry\s+id=(\d+)\s*\/>/g;
+import { ChatNode, parseChatMarkdown } from './chat-markdown';
 
 @Component({
   selector: 'app-ai-chat-message',
-  imports: [EntryPill],
+  imports: [EntryPill, NgTemplateOutlet],
   templateUrl: './ai-chat-message.html',
   styleUrl: './ai-chat-message.scss',
 })
@@ -22,26 +17,9 @@ export class AiChatMessage {
 
   readonly entrySelect = output<EntryViewModel>();
 
-  protected readonly segments = computed<ChatSegment[]>(() => {
-    const entries = this.entries();
-    const text = this.text();
-    const segments: ChatSegment[] = [];
-    let lastIndex = 0;
+  protected readonly nodes = computed(() => parseChatMarkdown(this.text(), this.entries()));
 
-    for (const match of text.matchAll(ENTRY_TAG)) {
-      if (match.index > lastIndex) {
-        segments.push({ text: text.slice(lastIndex, match.index), entry: null });
-      }
-      const entry = entries.find((candidate) => candidate.id === Number(match[1]));
-      if (entry) {
-        segments.push({ text: '', entry: toEntryViewModel(entry) });
-      }
-      lastIndex = match.index + match[0].length;
-    }
-    if (lastIndex < text.length) {
-      segments.push({ text: text.slice(lastIndex), entry: null });
-    }
-
-    return segments;
-  });
+  protected asNodes(nodes: unknown): ChatNode[] {
+    return nodes as ChatNode[];
+  }
 }

@@ -27,7 +27,7 @@
         />
 
       <div class="calendar-page__side">
-      <app-text-tile class="calendar-page__side-panel" color="var(--mat-sys-secondary)" [width]="288">
+      <app-text-tile class="calendar-page__side-panel" color="var(--mat-sys-secondary)" [width]="null">
         <app-tabs
           [labels]="[
             'calendar.tabs.medias' | translate,
@@ -35,6 +35,7 @@
             'calendar.tabs.chat' | translate,
           ]"
           [selected]="selectedMediaTab()"
+          [fullWidth]="true"
           (selectedChange)="selectedMediaTab.set($event)"
         />
 
@@ -50,7 +51,7 @@
               <app-media-card
                 [image]="item.picture"
                 [name]="item.name"
-                [size]="120"
+                [size]="null"
                 [zoom]="item.zoom"
                 [focalX]="item.focalX"
                 [focalY]="item.focalY"
@@ -73,7 +74,7 @@
         }
 
         @if (selectedMediaTab() === 1) {
-          <app-entry-search-panel [(keyword)]="searchKeyword" [(activityIds)]="selectedActivityIds" />
+          <app-entry-search-panel [(keyword)]="searchKeyword" [(activityIds)]="selectedActivityIds" maxHeight="none" />
         }
 
         @if (selectedMediaTab() === 2) {
@@ -81,9 +82,9 @@
             <div class="calendar-page__side-panel-chat-list" #chatContainer (scroll)="onChatScroll($event)">
               @for (message of chatMessages(); track $index) {
                 @if (message.sender === 'user') {
-                  <app-chat-message class="calendar-page__side-panel-chat-message" align="right">
-                    {{ message.text }}
-                  </app-chat-message>
+                  <app-chat-message class="calendar-page__side-panel-chat-message" align="right">{{ message.text }}</app-chat-message>
+                } @else if (message.sender === 'error') {
+                  <p class="calendar-page__side-panel-chat-error" role="alert">{{ message.text }}</p>
                 } @else {
                   <div class="calendar-page__side-panel-chat-message calendar-page__side-panel-chat-message--left">
                     <app-ai-chat-message
@@ -91,24 +92,32 @@
                       [entries]="entries()"
                       (entrySelect)="onEntrySelect($event)"
                     />
+                    @if (message.steps?.length) {
+                      <app-ai-chat-steps [steps]="message.steps!" />
+                    }
                   </div>
                 }
               }
             </div>
             <app-scroll-bar [progress]="chatScrollProgress()" (progressChange)="onChatScrollBarChange($event)" />
             <div class="calendar-page__side-panel-chat-input">
-              <input
-                class="calendar-page__side-panel-chat-input-field"
-                type="text"
-                [placeholder]="'calendar.chatPlaceholder' | translate"
-                [value]="chatInput()"
-                (input)="chatInput.set($any($event.target).value)"
-                (keydown)="onChatInputKeydown($event)"
-              />
+              <div class="calendar-page__side-panel-chat-input-box">
+                <textarea
+                  class="calendar-page__side-panel-chat-input-field"
+                  rows="1"
+                  [placeholder]="'calendar.chatPlaceholder' | translate"
+                  [value]="chatInput()"
+                  (input)="chatInput.set($any($event.target).value)"
+                  (keydown)="onChatInputKeydown($event)"
+                ></textarea>
+                @if (clearCommand(); as command) {
+                  <span class="calendar-page__side-panel-chat-command" aria-hidden="true">{{ command }}</span>
+                }
+              </div>
               <button
                 type="button"
                 class="calendar-page__side-panel-chat-send"
-                [disabled]="!chatInput().trim()"
+                [disabled]="!chatInput().trim() || awaitingReply()"
                 (click)="sendChatMessage()"
                 [attr.aria-label]="'calendar.send' | translate"
               >

@@ -1,9 +1,90 @@
 :host {
   display: block;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ai-chat-message {
   font: var(--mat-sys-body-medium);
+  overflow-wrap: anywhere;
+
+  p,
+  ul,
+  ol,
+  pre,
+  blockquote,
+  hr,
+  .ai-chat-message__table {
+    margin: 0 0 8px;
+  }
+
+  > :last-child,
+  li > :last-child,
+  blockquote > :last-child {
+    margin-bottom: 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 20px;
+  }
+
+  li + li {
+    margin-top: 4px;
+  }
+
+  a {
+    color: var(--mat-sys-primary);
+  }
+
+  code,
+  pre {
+    border-radius: 4px;
+    background: rgb(255 255 255 / 10%);
+    font-family: monospace;
+  }
+
+  code {
+    padding: 1px 4px;
+  }
+
+  pre {
+    padding: 8px;
+    overflow-x: auto;
+  }
+
+  blockquote {
+    padding-left: 12px;
+    border-left: 2px solid var(--mat-sys-primary);
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--mat-sys-outline);
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 4px 8px;
+    border: 1px solid var(--mat-sys-outline);
+    text-align: left;
+    overflow-wrap: normal;
+  }
+}
+
+.ai-chat-message__text {
   white-space: pre-wrap;
-  word-break: break-word;
+}
+
+.ai-chat-message__heading {
+  font: var(--mat-sys-title-medium);
+  font-weight: 700;
+}
+
+.ai-chat-message__table {
+  overflow-x: auto;
 }

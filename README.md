@@ -34,6 +34,26 @@ npm install    # first time only / after a dependency change
 npm run start  # equivalent to `ng serve`
 ```
 
+## AI chat (optional)
+
+The ChatAI tab talks to any LLM with an OpenAI-compatible API and tool calling,
+and gives it read access to your entries through `apps/mcp-server`. To run one
+locally with [Ollama](https://ollama.com):
+
+1. Build the MCP server (once, and again after any change to it). The backend
+   starts it by itself:
+
+   ```bash
+   cd apps/mcp-server
+   npm install
+   npm run build
+   ```
+
+2. Download a model: `ollama pull qwen3.5:4b`
+3. In the app, open Settings > AI integration, set the base URL
+   (`http://localhost:11434/v1`) and the model (`qwen3.5:4b`), then test the
+   connection.
+
 ## Multiple worktrees (several agents on the same PC)
 
 One Postgres container is shared; each worktree gets its own database

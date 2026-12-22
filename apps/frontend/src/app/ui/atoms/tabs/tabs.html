@@ -1,4 +1,4 @@
-<div class="tabs">
+<div class="tabs" [class.tabs--full-width]="fullWidth()">
   @for (label of labels(); track label; let i = $index) {
     <button
       type="button"
