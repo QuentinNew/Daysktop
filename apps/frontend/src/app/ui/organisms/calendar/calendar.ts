@@ -16,6 +16,7 @@ interface DayCell {
   day: number;
   entry: CalendarEntry | null;
   dimmed: boolean;
+  selected: boolean;
 }
 
 function dateKey(date: Date): string {
@@ -42,6 +43,7 @@ export class Calendar {
   readonly latest = input.required<Date>();
   readonly entries = input<CalendarEntry[]>([]);
   readonly highlightedDates = input<ReadonlySet<string> | null>(null);
+  readonly selectedDate = input<Date | null>(null);
   readonly width = input(420);
 
   readonly dateChange = output<Date>();
@@ -66,13 +68,15 @@ export class Calendar {
     const leadingBlanks = (new Date(year, month, 1).getDay() + 6) % 7;
 
     const highlightedDates = this.highlightedDates();
+    const selectedDate = this.selectedDate();
     const cells: (DayCell | null)[] = Array(leadingBlanks).fill(null);
 
     for (let day = 1; day <= daysInMonth; day++) {
       const cellDate = new Date(year, month, day);
       const entry = this.entries().find((e) => this.isSameDay(e.date, cellDate)) ?? null;
       const dimmed = highlightedDates !== null && !highlightedDates.has(dateKey(cellDate));
-      cells.push({ date: cellDate, day, entry, dimmed });
+      const selected = selectedDate !== null && this.isSameDay(selectedDate, cellDate);
+      cells.push({ date: cellDate, day, entry, dimmed, selected });
     }
 
     while (cells.length < DAYS_PER_WEEK * WEEKS_PER_GRID) {

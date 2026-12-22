@@ -22,6 +22,7 @@
               <app-mood-button
                 [face]="cell.entry.moodFace"
                 [color]="cell.entry.moodColor"
+                [selected]="cell.selected"
                 (click)="selectDay(cell.date)"
               />
             } @else {
