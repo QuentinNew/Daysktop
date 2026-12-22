@@ -54,10 +54,6 @@ locally with [Ollama](https://ollama.com):
    (`http://localhost:11434/v1`) and the model (`qwen3.5:4b`), then test the
    connection.
 
-Ollama may default to a 4096-token context, too small for a month of long notes.
-Set the `OLLAMA_CONTEXT_LENGTH=16384` environment variable and restart Ollama to
-raise it.
-
 ## Multiple worktrees (several agents on the same PC)
 
 One Postgres container is shared; each worktree gets its own database

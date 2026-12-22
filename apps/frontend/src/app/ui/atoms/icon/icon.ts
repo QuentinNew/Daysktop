@@ -6,6 +6,7 @@ export type IconName =
   | 'arrow-left'
   | 'calendar-week'
   | 'chart-dots'
+  | 'dots'
   | 'list'
   | 'run'
   | 'search'

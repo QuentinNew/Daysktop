@@ -4,14 +4,12 @@
 
 .ai-chat-steps__toggle {
   user-select: none;
-  padding: 0 8px 6px;
+  display: flex;
+  padding: 0 4px;
   border: none;
   border-radius: 8px;
   background: none;
   color: var(--mat-sys-primary);
-  font: var(--mat-sys-title-large);
-  font-weight: 700;
-  line-height: 1;
   cursor: pointer;
 
   &:hover {

@@ -1,15 +1,17 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 import { aiErrorMessage } from '../../ai/ai-error';
 import { Button } from '../../ui/atoms/button/button';
+import { Icon } from '../../ui/atoms/icon/icon';
 import { TextField } from '../../ui/atoms/text-field/text-field';
 import { LlmSettingsService, LlmSettingsUpdate, SavedLlmSettings } from '../llm-settings.service';
 import { SettingsNotification } from '../settings-notification';
 
 @Component({
   selector: 'app-llm-settings',
-  imports: [Button, TextField, TranslatePipe],
+  imports: [Button, Icon, MatTooltipModule, TextField, TranslatePipe],
   templateUrl: './llm-settings.html',
   styleUrl: './llm-settings.scss',
 })

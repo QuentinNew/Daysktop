@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { provideTranslations } from '../../i18n/translations';
+import { IconCacheService } from '../../ui/atoms/icon/icon-cache.service';
 import { SettingsNotification } from '../settings-notification';
 import { LlmSettings } from './llm-settings';
 
@@ -15,7 +16,12 @@ describe('LlmSettings', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideTranslations()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslations(),
+        { provide: IconCacheService, useValue: { getIcon: () => Promise.resolve('') } },
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(LlmSettings);
@@ -60,7 +66,7 @@ describe('LlmSettings', () => {
 
   it('sends null to remove the saved API key', async () => {
     await load(SAVED);
-    click('Remove key');
+    fixture.nativeElement.querySelector('[aria-label="Remove key"]').click();
     click('Save');
     const { request } = http.expectOne({ method: 'PUT', url: '/api/settings/llm' });
     expect(request.body.apiKey).toBeNull();

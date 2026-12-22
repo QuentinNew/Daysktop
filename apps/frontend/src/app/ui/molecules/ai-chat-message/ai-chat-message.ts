@@ -19,7 +19,6 @@ export class AiChatMessage {
 
   protected readonly nodes = computed(() => parseChatMarkdown(this.text(), this.entries()));
 
-  /** Gives the recursive template its type. */
   protected asNodes(nodes: unknown): ChatNode[] {
     return nodes as ChatNode[];
   }

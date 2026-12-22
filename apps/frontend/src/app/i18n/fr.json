@@ -123,11 +123,11 @@
       "baseUrl": "URL de base",
       "connectionFailed": "Échec de la connexion",
       "connectionSuccessful": "Connexion réussie",
-      "loadFailed": "Échec du chargement des paramètres IA",
+      "loadFailed": "Échec du chargement des paramètres",
       "model": "Modèle",
       "removeApiKey": "Supprimer la clé",
       "saved": "Paramètres IA enregistrés",
-      "saveFailed": "Échec de l'enregistrement des paramètres IA",
+      "saveFailed": "Échec de l'enregistrement des paramètres",
       "test": "Tester la connexion",
       "testing": "Test en cours...",
       "title": "Intégration IA"

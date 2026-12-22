@@ -6,7 +6,7 @@
   [title]="'ai.steps.toggle' | translate"
   (click)="expanded.set(!expanded())"
 >
-  ...
+  <app-icon name="dots" />
 </button>
 @if (expanded()) {
   <ol class="ai-chat-steps__list">

@@ -31,6 +31,8 @@ Minimum code that solves the problem. Nothing speculative.
 
 No features beyond what was asked.
 
+No comments except for very non clear decisions that can't be deduces by reading the code.
+
 No abstractions for single-use code.
 
 No "flexibility" or "configurability" that wasn't requested.

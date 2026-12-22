@@ -8,7 +8,6 @@ const MAX_RESULTS = 30;
 const MAX_RESULTS_NOTE = `Returns at most ${MAX_RESULTS} entries, the most recent first; a warning tells when older ones may be missing.`;
 const DATE_DESCRIPTION = 'Date in YYYY-MM-DD format';
 
-// The limit is repeated next to the results: models forget the one in the description.
 function entriesResult(entries: AiEntry[]) {
   const content = [{ type: 'text' as const, text: JSON.stringify(entries) }];
   const oldest = entries.at(-1);

@@ -23,7 +23,9 @@
       (valueChange)="apiKey.set($event)"
     />
     @if (keepsSavedKey()) {
-      <app-button variant="text" (click)="removeApiKey()">{{ 'settings.ai.removeApiKey' | translate }}</app-button>
+      <app-button variant="text" color="error" [iconOnly]="true" [matTooltip]="'settings.ai.removeApiKey' | translate" (click)="removeApiKey()">
+        <app-icon name="trash" [size]="24" role="img" [attr.aria-label]="'settings.ai.removeApiKey' | translate" />
+      </app-button>
     }
   </div>
   <div class="llm-settings__actions">

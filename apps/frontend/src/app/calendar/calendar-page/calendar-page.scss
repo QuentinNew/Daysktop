@@ -14,16 +14,16 @@
 .calendar-page__main {
   padding-top: 1rem;
   min-height: calc(100vh - 10rem);
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  // Equal sides keep the calendar in the center of the screen.
+  grid-template-columns: 1fr auto 1fr;
   flex: 1;
-  justify-content: center;
   gap: 3rem;
 }
 
 .calendar-page__entry {
   position: relative;
-  flex: 0 0 auto;
+  justify-self: end;
   width: 320px;
 
   app-entry {
@@ -35,15 +35,18 @@
   }
 }
 
+@media (min-width: 1400px) {
+  app-calendar {
+    zoom: 1.1;
+  }
+}
+
 .calendar-page__side {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  align-self: stretch;
-  flex: 1 0 288px;
-  min-width: 0;
-  // Grows from 1280px, where there is no room to spare, up to 1920px.
-  margin-right: clamp(3rem, (100vw - 1280px) * 0.4, 16rem);
+  min-width: 288px;
+  max-width: 360px;
   max-height: calc(100vh - 4rem - 92px);
 }
 
@@ -86,8 +89,7 @@
 
 .calendar-page__side-panel-grid {
   display: grid;
-  // Cards share the width: two columns in a narrow panel, up to four in a wide one.
-  grid-template-columns: repeat(auto-fill, minmax(max(112px, 22%), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   // Room for the delete buttons, which stick out of the cards.
   padding: 8px 8px 0 0;
   grid-auto-rows: min-content;

@@ -2,6 +2,10 @@
   display: inline-block;
 }
 
+:host:has(> .media-card--fluid) {
+  display: block;
+}
+
 .media-card {
   position: relative;
 }

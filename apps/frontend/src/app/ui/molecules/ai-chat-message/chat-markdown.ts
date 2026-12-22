@@ -20,7 +20,6 @@ export type ChatNode =
   | { type: 'paragraph' | 'blockquote' | 'strong' | 'em' | 'del' | 'group'; children: ChatNode[] };
 
 const ENTRY_TAG = /<entry\s+id=(\d+)\s*\/>/g;
-// Markdown reads the tag as HTML and swallows what follows it: hide it behind private characters.
 const HIDDEN_ENTRY_TAG = /\uE000(\d+)\uE001/;
 
 export function parseChatMarkdown(text: string, entries: Entry[]): ChatNode[] {
@@ -63,18 +62,15 @@ function toNode(token: Tokens.Generic, entries: Entry[]): ChatNode | ChatNode[] 
     }
     case 'code':
     case 'codespan':
-      // Models sometimes write an entry tag as code: still show the entry.
       return HIDDEN_ENTRY_TAG.test(token['text'])
         ? textNodes(token['text'], entries)
         : { type: token.type, text: token['text'] };
     default:
-      // HTML and images are shown as text: a reply must not load anything.
       return token.tokens ? { type: 'group', children: children() } : textNodes(token['text'] ?? token.raw, entries);
   }
 }
 
 function textNodes(text: string, entries: Entry[]): ChatNode[] {
-  // Splitting on a group alternates between texts and entry ids.
   return text.split(HIDDEN_ENTRY_TAG).flatMap((part, index): ChatNode[] => {
     if (index % 2 === 0) {
       return part === '' ? [] : [{ type: 'text', text: part }];
