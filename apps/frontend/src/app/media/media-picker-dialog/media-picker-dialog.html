@@ -17,6 +17,25 @@
       [value]="search()"
       (valueChange)="search.set($event)"
     />
+
+    <div class="media-picker-dialog__sort">
+      @for (button of sortButtons; track button.criterion) {
+        @let active = sort()?.criterion === button.criterion;
+        <button
+          type="button"
+          class="media-picker-dialog__sort-button"
+          [attr.aria-label]="'media.sort.' + button.criterion | translate"
+          [attr.aria-pressed]="active"
+          [matTooltip]="'media.sort.' + button.criterion | translate"
+          (click)="toggleSort(button.criterion)"
+        >
+          <app-icon [name]="button.icon" />
+          @if (active) {
+            <app-icon [name]="sort()?.direction === 'asc' ? 'arrow-up' : 'arrow-down'" [size]="14" />
+          }
+        </button>
+      }
+    </div>
   </div>
 
   <div class="media-picker-dialog__main">

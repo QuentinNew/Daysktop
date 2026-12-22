@@ -19,7 +19,12 @@ export type IconName =
   | 'file'
   | 'trash'
   | 'player-play'
-  | 'player-pause';
+  | 'player-pause'
+  | 'sort-a-z'
+  | 'calendar-plus'
+  | 'calendar-check'
+  | 'arrow-up'
+  | 'arrow-down';
 
 export type ActivityIconName =
   | 'balloon'

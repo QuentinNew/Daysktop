@@ -20,6 +20,27 @@
   gap: 16px;
 }
 
+.media-picker-dialog__sort {
+  display: flex;
+  gap: 4px;
+}
+
+.media-picker-dialog__sort-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
 .media-picker-dialog__main {
   display: flex;
   gap: 24px;

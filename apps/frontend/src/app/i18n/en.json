@@ -81,6 +81,11 @@
     "newGame": "New Game",
     "newOther": "New Other",
     "newSeries": "New Series",
+    "sort": {
+      "dateAdded": "Sort by date added",
+      "lastMonth": "Sort by last month assigned",
+      "name": "Sort by name"
+    },
     "title": "Media",
     "type": "Type",
     "types": {

@@ -74,6 +74,7 @@ export class ExportService {
         zoom: m.zoom,
         focalX: m.focalX,
         focalY: m.focalY,
+        createdAt: m.createdAt.toISOString(),
         months: m.months.map((mm) => ({ year: mm.year, month: mm.month })),
       })),
       songs: songs.map((s) => ({

@@ -1,12 +1,15 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MediaService } from '../media.service';
 import { Media, MediaType } from '../media.model';
+import { MediaSort, MediaSortCriterion, nextMediaSort, sortMedia } from '../media-sort';
 import { Tabs } from '../../ui/atoms/tabs/tabs';
 import { SearchBar } from '../../ui/atoms/search-bar/search-bar';
 import { MediaCard } from '../../ui/atoms/media-card/media-card';
 import { Button } from '../../ui/atoms/button/button';
+import { Icon, IconName } from '../../ui/atoms/icon/icon';
 import { TextField } from '../../ui/atoms/text-field/text-field';
 import { Select } from '../../ui/atoms/select/select';
 import { Tile } from '../../ui/layout/tile/tile';
@@ -34,9 +37,15 @@ interface EditingMedia {
 
 const FILTER_TYPES: (MediaType | null)[] = [null, 'GAME', 'SERIE', 'OTHER'];
 
+const SORT_BUTTONS: { criterion: MediaSortCriterion; icon: IconName }[] = [
+  { criterion: 'name', icon: 'sort-a-z' },
+  { criterion: 'dateAdded', icon: 'calendar-plus' },
+  { criterion: 'lastMonth', icon: 'calendar-check' },
+];
+
 @Component({
   selector: 'app-media-picker-dialog',
-  imports: [Tabs, SearchBar, MediaCard, Button, TextField, Tile, ImageFramer, ScrollBar, Select, TranslatePipe],
+  imports: [Tabs, SearchBar, MediaCard, Button, TextField, Tile, ImageFramer, ScrollBar, Select, Icon, MatTooltipModule, TranslatePipe],
   templateUrl: './media-picker-dialog.html',
   styleUrl: './media-picker-dialog.scss',
 })
@@ -49,6 +58,8 @@ export class MediaPickerDialog {
 
   protected readonly selectedFilter = signal(0);
   protected readonly search = signal('');
+  protected readonly sortButtons = SORT_BUTTONS;
+  protected readonly sort = signal<MediaSort | null>(null);
   protected readonly media = signal<Media[]>([]);
   protected readonly editing = signal<EditingMedia | null>(null);
   protected readonly busy = signal(false);
@@ -61,9 +72,10 @@ export class MediaPickerDialog {
   protected readonly filteredMedia = computed(() => {
     const type = FILTER_TYPES[this.selectedFilter()];
     const search = this.search().trim().toLowerCase();
-    return this.media().filter(
+    const filtered = this.media().filter(
       (item) => (type === null || item.type === type) && item.name.toLowerCase().includes(search),
     );
+    return sortMedia(filtered, this.sort());
   });
 
   protected readonly gridScrollProgress = signal(0);
@@ -109,6 +121,10 @@ export class MediaPickerDialog {
     }
     el.scrollTop = progress * (el.scrollHeight - el.clientHeight);
     this.gridScrollProgress.set(progress);
+  }
+
+  protected toggleSort(criterion: MediaSortCriterion): void {
+    this.sort.update((sort) => nextMediaSort(sort, criterion));
   }
 
   protected select(media: Media): void {

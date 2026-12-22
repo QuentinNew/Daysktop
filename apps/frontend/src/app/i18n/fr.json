@@ -81,6 +81,11 @@
     "newGame": "Nouveau jeu",
     "newOther": "Nouvel autre média",
     "newSeries": "Nouvelle série",
+    "sort": {
+      "dateAdded": "Trier par date d'ajout",
+      "lastMonth": "Trier par dernier mois assigné",
+      "name": "Trier par nom"
+    },
     "title": "Médias",
     "type": "Type",
     "types": {

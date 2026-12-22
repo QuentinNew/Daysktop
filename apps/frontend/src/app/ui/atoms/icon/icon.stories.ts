@@ -20,6 +20,11 @@ const ICON_NAMES: IconName[] = [
   'trash',
   'player-play',
   'player-pause',
+  'sort-a-z',
+  'calendar-plus',
+  'calendar-check',
+  'arrow-up',
+  'arrow-down',
 ];
 
 const meta: Meta<Icon> = {
