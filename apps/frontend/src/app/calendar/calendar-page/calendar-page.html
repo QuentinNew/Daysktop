@@ -22,6 +22,7 @@
           [latest]="latest()"
           [entries]="calendarEntries()"
           [highlightedDates]="highlightedDates()"
+          [selectedDate]="selectedEntry()?.date ?? null"
           (dateChange)="changeMonth($event)"
           (daySelect)="selectDay($event)"
         />
