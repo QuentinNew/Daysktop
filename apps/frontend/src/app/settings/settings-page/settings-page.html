@@ -17,22 +17,11 @@
       <app-llm-settings (notify)="notification.set($event)" />
     </app-tile-with-title>
 
-    <app-tile-with-title [title]="'settings.importExport' | translate" [width]="560">
-      <div class="import-row">
-        <app-file-uploader [accept]="importExtensions" [(file)]="fileSelected" (fileRejected)="onImportFileRejected()" />
-        <app-button [disabled]="!fileSelected()" (click)="onImport()">{{ 'settings.import' | translate }}</app-button>
-      </div>
-
-      <div class="tile-row">
-        <p>{{ 'settings.exportDescription' | translate }}</p>
+    <app-tile-with-title [title]="'settings.entriesManagement' | translate" [width]="560">
+      <div class="entries-row">
+        <app-button variant="outlined" (click)="onImport()">{{ 'settings.import' | translate }}</app-button>
         <app-button variant="outlined" (click)="onExport()">{{ 'settings.export' | translate }}</app-button>
-      </div>
-    </app-tile-with-title>
-
-    <app-tile-with-title [title]="'settings.dangerZone' | translate" [width]="560">
-      <div class="tile-row">
-        <p>{{ 'settings.removeContentDescription' | translate }}</p>
-        <app-button color="error" (click)="onRemoveEntriesContent()">{{ 'settings.removeContent' | translate }}</app-button>
+        <app-button class="entries-row__remove" color="error" (click)="onRemoveEntriesContent()">{{ 'settings.removeContent' | translate }}</app-button>
       </div>
     </app-tile-with-title>
   </div>
@@ -42,7 +31,7 @@
       class="settings-page__notification"
       [variant]="notification.variant"
       [title]="notification.titleKey | translate: notification.params"
-      [subtext]="notification.subtextKey ? (notification.subtextKey | translate: notification.params) : (notification.subtext ?? '')"
+      [subtext]="notification.subtext ?? ''"
     />
   }
 </div>

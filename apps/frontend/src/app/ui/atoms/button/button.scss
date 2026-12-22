@@ -24,7 +24,7 @@
 }
 
 .button--error {
-  --mat-button-filled-container-color: var(--mat-sys-error);
+  --mat-button-filled-container-color: transparent;
   --mat-button-filled-label-text-color: var(--mat-sys-on-error);
   --mat-button-filled-state-layer-color: var(--mat-sys-on-error);
   --mat-button-outlined-outline-color: var(--mat-sys-error);
@@ -32,4 +32,13 @@
   --mat-button-outlined-state-layer-color: var(--mat-sys-error);
   --mat-button-text-label-text-color: var(--mat-sys-error);
   --mat-button-text-state-layer-color: var(--mat-sys-error);
+
+  &.mat-mdc-unelevated-button:not(:disabled) {
+    border: 1px solid var(--mat-sys-outline);
+  }
+
+  &.mat-mdc-unelevated-button:hover {
+    --mat-button-filled-container-color: var(--mat-sys-error);
+    border-color: var(--mat-sys-error);
+  }
 }

@@ -147,6 +147,101 @@ describe('Daylio import (e2e)', () => {
     expect(await prisma.entry.count()).toBe(2);
   });
 
+  describe('when some imported days already have an entry', () => {
+    // daylio-basic.json holds 2024-01-01 and 2024-01-02; 2024-01-05 is not in it.
+    beforeEach(async () => {
+      const mood = await prisma.mood.create({ data: { name: 'Local mood', moodGroupId: 3 } });
+      const group = await prisma.group.create({ data: { name: 'Local group', userId } });
+      const activity = await prisma.activity.create({
+        data: { name: 'Local activity', userId, groupId: group.id },
+      });
+      for (const day of ['2024-01-01', '2024-01-05']) {
+        await prisma.entry.create({
+          data: {
+            userId,
+            localDate: new Date(day),
+            note: `Local ${day}`,
+            isFavorite: true,
+            moodId: mood.id,
+            activities: { connect: { id: activity.id } },
+          },
+        });
+      }
+    });
+
+    const readEntries = async () => {
+      const entries = await prisma.entry.findMany({
+        include: { activities: true, mood: true },
+        orderBy: { localDate: 'asc' },
+      });
+      return entries.map((entry) => ({
+        day: entry.localDate.toISOString().slice(0, 10),
+        note: entry.note,
+        isFavorite: entry.isFavorite,
+        mood: entry.mood?.name,
+        activities: entry.activities.map((a) => a.name).sort(),
+      }));
+    };
+
+    const localEntry = (day: string) => ({
+      day,
+      note: `Local ${day}`,
+      isFavorite: true,
+      mood: 'Local mood',
+      activities: ['Local activity'],
+    });
+
+    const upload = (name: string) =>
+      request(app.getHttpServer()).post('/import/daylio').attach('file', fixture(name), name);
+
+    it.each([undefined, 'false'])('keeps them when replaceEntries is %s', async (value) => {
+      const req = upload('daylio-basic.json');
+      if (value !== undefined) {
+        req.field('replaceEntries', value);
+      }
+      const res = await req.expect(201);
+
+      expect(res.body).toMatchObject({ entriesImported: 1, entriesSkippedExisting: 1 });
+      const entries = await readEntries();
+      expect(entries).toHaveLength(3);
+      expect(entries[0]).toEqual(localEntry('2024-01-01'));
+      expect(entries[1]?.note).toBe('Second entry');
+      expect(entries[2]).toEqual(localEntry('2024-01-05'));
+    });
+
+    it('overwrites only the days of the file when replaceEntries is true', async () => {
+      const res = await upload('daylio-basic.json').field('replaceEntries', 'true').expect(201);
+
+      expect(res.body).toMatchObject({ entriesImported: 2, entriesSkippedExisting: 0 });
+      const entries = await readEntries();
+      expect(entries).toHaveLength(3);
+      expect(entries[0]).toEqual({
+        day: '2024-01-01',
+        note: 'First entry<br><br>Feeling good.',
+        isFavorite: false,
+        mood: 'Super',
+        activities: ['happy', 'tired'],
+      });
+      expect(entries[1]?.note).toBe('Second entry');
+      expect(entries[2]).toEqual(localEntry('2024-01-05'));
+    });
+
+    it('restores every entry when an import with replaceEntries fails midway', async () => {
+      const backup = JSON.parse(await readFile(fixture('daylio-basic.json'), 'utf8'));
+      // The first day is valid and gets overwritten before the second one fails.
+      backup.dayEntries.sort((a: { day: number }, b: { day: number }) => a.day - b.day);
+      backup.dayEntries[1].mood = 999999;
+
+      await request(app.getHttpServer())
+        .post('/import/daylio')
+        .attach('file', Buffer.from(JSON.stringify(backup)), 'export.json')
+        .field('replaceEntries', 'true')
+        .expect(400);
+
+      expect(await readEntries()).toEqual([localEntry('2024-01-01'), localEntry('2024-01-05')]);
+    });
+  });
+
   it('keeps the earliest entry when two dayEntries fall on the same day', async () => {
     const result = await importService.importDaylioBackupFile(fixture('daylio-collision.json'), userId);
 

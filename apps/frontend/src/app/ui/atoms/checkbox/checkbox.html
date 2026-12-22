@@ -1,0 +1,4 @@
+<label class="checkbox">
+  <input #box type="checkbox" [checked]="checked()" [disabled]="disabled()" (change)="checked.set(box.checked)" />
+  {{ label() }}
+</label>

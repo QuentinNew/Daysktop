@@ -122,7 +122,6 @@
     "title": "Music"
   },
   "settings": {
-    "acceptedTypes": "Accepted types: {{types}}",
     "ai": {
       "apiKey": "API key (optional)",
       "apiKeySaved": "Saved. Type to replace it",
@@ -143,21 +142,20 @@
       "other": "Entry content removed ({{count}} entries)"
     },
     "contentRemoveFailed": "Remove entries content failed",
-    "dangerZone": "Danger zone",
+    "entriesManagement": "Entries Management",
     "export": "Export",
-    "exportDescription": "You can export all your data (entries and medias) as a backup file.",
     "exportFailed": "Export failed",
     "exportSuccessful": "Export successful",
     "import": "Import",
-    "importExport": "Import / Export",
     "importFailed": "Import failed",
     "importSuccessful": "Import successful",
     "invalidFileType": "Invalid file type",
     "language": "Language",
     "languageSaveFailed": "Failed to save the language",
     "removeContent": "Remove entries content",
-    "removeContentDescription": "Remove the content (notes) of all your entries. Activities and moods are kept.",
     "removeContentWarning": "All of your entries' notes will be replaced with \"Lorem ipsum\". Activities and moods are not affected. This cannot be undone.",
+    "replaceEntries": "Replace entries",
+    "replaceEntriesWarning": "Existing entries on the days found in the file will be overwritten (note, mood, activities and favorite). Other days are not affected. This cannot be undone.",
     "userSettings": "User settings"
   }
 }

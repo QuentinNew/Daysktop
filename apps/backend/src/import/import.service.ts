@@ -59,14 +59,16 @@ export class ImportService {
     buffer: Buffer,
     fileName: string,
     userId: number,
+    replaceEntries = false,
   ): Promise<ImportResult> {
     const backup = await parseBackupBuffer(buffer, fileName);
-    return this.importDaylioBackup(backup, userId);
+    return this.importDaylioBackup(backup, userId, replaceEntries);
   }
 
   async importDaylioBackup(
     backup: DaylioBackup,
     userId: number,
+    replaceEntries = false,
   ): Promise<ImportResult> {
     return this.prisma.$transaction(
       async (tx) => {
@@ -96,7 +98,7 @@ export class ImportService {
           const existing = await tx.entry.findUnique({
             where: { userId_localDate: { userId, localDate } },
           });
-          if (existing) {
+          if (existing && !replaceEntries) {
             entriesSkippedExisting++;
             continue;
           }
@@ -118,14 +120,20 @@ export class ImportService {
             return activityId;
           });
 
-          await tx.entry.create({
-            data: {
+          const data = {
+            note: dayEntry.note,
+            isFavorite: dayEntry.isFavorite,
+            moodId,
+          };
+          const activities = activityIds.map((id) => ({ id }));
+          await tx.entry.upsert({
+            where: { userId_localDate: { userId, localDate } },
+            update: { ...data, activities: { set: activities } },
+            create: {
+              ...data,
               userId,
               localDate,
-              note: dayEntry.note,
-              isFavorite: dayEntry.isFavorite,
-              moodId,
-              activities: { connect: activityIds.map((id) => ({ id })) },
+              activities: { connect: activities },
             },
           });
           entriesImported++;

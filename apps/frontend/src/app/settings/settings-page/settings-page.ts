@@ -6,8 +6,8 @@ import { LanguageService } from '../../i18n/language.service';
 import { Language } from '../../i18n/translations';
 import { TileWithTitle } from '../../ui/layout/tile-with-title/tile-with-title';
 import {Button} from '../../ui/atoms/button/button';
-import { FileUploader } from '../../ui/atoms/file-uploader/file-uploader';
 import { Select, SelectOption } from '../../ui/atoms/select/select';
+import { ImportDialog, ImportDialogResult } from '../import-dialog/import-dialog';
 import { ImportService } from '../import.service';
 import { ExportService } from '../export.service';
 import { EntriesService } from '../../entries/entries.service';
@@ -23,7 +23,7 @@ const LANGUAGES: SelectOption<Language>[] = [
 
 @Component({
   selector: 'app-settings-page',
-  imports: [TileWithTitle, Button, FileUploader, LlmSettings, Notification, Select, TranslatePipe],
+  imports: [TileWithTitle, Button, LlmSettings, Notification, Select, TranslatePipe],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })
@@ -38,10 +38,6 @@ export class SettingsPage {
   protected readonly languages = LANGUAGES;
   protected readonly language = this.languageService.current;
 
-  protected readonly importExtensions = ['.daylio', '.json'];
-
-  protected readonly fileSelected = signal<File | null>(null);
-
   protected readonly notification = signal<SettingsNotification | null>(null);
 
   protected onLanguageChange(language: Language): void {
@@ -50,23 +46,24 @@ export class SettingsPage {
     });
   }
 
-  protected onImportFileRejected(): void {
-    this.notification.set({
-      variant: 'error',
-      titleKey: 'settings.invalidFileType',
-      subtextKey: 'settings.acceptedTypes',
-      params: { types: this.importExtensions.join(', ') },
-    });
+  protected onImport(): void {
+    this.dialog
+      .open<ImportDialog, void, ImportDialogResult>(ImportDialog, {
+        width: '420px',
+        maxWidth: '95vw',
+        panelClass: 'confirm-dialog-panel',
+      })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result) {
+          this.importFile(result.file, result.replaceEntries);
+        }
+      });
   }
 
-  protected onImport(): void {
-    const file = this.fileSelected();
-    if (!file) {
-      return;
-    }
-    this.importService.importDaylio(file).subscribe({
+  private importFile(file: File, replaceEntries: boolean): void {
+    this.importService.importDaylio(file, replaceEntries).subscribe({
       next: () => {
-        this.fileSelected.set(null);
         this.entriesService.refresh();
         this.languageService.load().subscribe();
         this.notification.set({ variant: 'success', titleKey: 'settings.importSuccessful' });

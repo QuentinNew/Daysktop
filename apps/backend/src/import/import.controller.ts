@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  Body,
   Controller,
   Post,
   UploadedFile,
@@ -19,7 +20,10 @@ export class ImportController {
 
   @Post('daylio')
   @UseInterceptors(FileInterceptor('file'))
-  async importDaylio(@UploadedFile() file?: Express.Multer.File) {
+  async importDaylio(
+    @UploadedFile() file?: Express.Multer.File,
+    @Body('replaceEntries') replaceEntries?: string,
+  ) {
     if (!file) {
       throw new BadRequestException('Missing file upload (field "file")');
     }
@@ -31,6 +35,7 @@ export class ImportController {
         file.buffer,
         file.originalname,
         user.id,
+        replaceEntries === 'true',
       );
     } catch (error) {
       if (error instanceof DaylioImportError) {
