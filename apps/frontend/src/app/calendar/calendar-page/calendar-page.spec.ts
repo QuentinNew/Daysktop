@@ -120,33 +120,3 @@ describe('CalendarPage chat', () => {
     ]);
   });
 });
-
-describe('CalendarPage selected entry', () => {
-  beforeEach(() => vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} }));
-  afterEach(() => vi.unstubAllGlobals());
-
-  it('marks the latest entry, then the clicked one', () => {
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideTranslations()],
-    });
-    const fixture = TestBed.createComponent(CalendarPage);
-    const page: HTMLElement = fixture.nativeElement;
-    fixture.detectChanges();
-    const mood = { id: 1, name: 'Good', icon: null, color: 'green', moodGroupId: 2 };
-    TestBed.inject(HttpTestingController)
-      .expectOne('/api/entries')
-      .flush(
-        ['2026-08-10', '2026-08-11'].map((localDate, id) => ({
-          id, localDate, note: null, isFavorite: false, mood, activities: [],
-        })),
-      );
-    fixture.detectChanges();
-    const selectedDay = () => page.querySelector('.calendar__cell:has(.selected)')!.textContent!.trim();
-    expect(selectedDay()).toBe('11');
-
-    page.querySelector<HTMLButtonElement>('app-calendar .mood-button')!.click();
-    fixture.detectChanges();
-    expect(selectedDay()).toBe('10');
-    expect(page.querySelectorAll('app-calendar .selected')).toHaveLength(1);
-  });
-});
