@@ -1,0 +1,12 @@
+<h2 mat-dialog-title>{{ 'settings.import' | translate }}</h2>
+<mat-dialog-content>
+  <app-file-uploader [accept]="extensions" [file]="file()" (fileChange)="onFileChange($event)" (fileRejected)="fileRejected.set(true)" />
+  @if (fileRejected()) {
+    <p class="import-dialog__error" role="alert">{{ 'settings.invalidFileType' | translate }}</p>
+  }
+  <app-checkbox [label]="'settings.replaceEntries' | translate" [(checked)]="replaceEntries" />
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <app-button variant="text" (click)="cancel()">{{ 'common.cancel' | translate }}</app-button>
+  <app-button [disabled]="!file()" (click)="submit()">{{ 'settings.import' | translate }}</app-button>
+</mat-dialog-actions>

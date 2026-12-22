@@ -65,10 +65,6 @@ export class ImportService {
     return this.importDaylioBackup(backup, userId, replaceEntries);
   }
 
-  /**
-   * Days that already have an entry are skipped, or overwritten when
-   * `replaceEntries` is true. Days missing from the backup are never touched.
-   */
   async importDaylioBackup(
     backup: DaylioBackup,
     userId: number,

@@ -1,0 +1,16 @@
+:host {
+  display: inline-block;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--mat-sys-primary);
+  }
+}

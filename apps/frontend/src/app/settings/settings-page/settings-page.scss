@@ -21,10 +21,6 @@
     margin: 0;
     text-align: left;
   }
-
-  app-button {
-    margin: 0 auto;
-  }
 }
 
 .settings-page__notification {
@@ -38,19 +34,11 @@
   margin-top: 16px;
 }
 
-.replace-entries-row {
+.entries-row {
+  display: flex;
   gap: 16px;
-  margin-bottom: 12px;
 }
 
-.import-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 12px;
-
-  app-file-uploader {
-    flex: 1;
-    min-width: 0;
-  }
+.entries-row__remove {
+  margin-left: auto;
 }

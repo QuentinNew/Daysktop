@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { Switch } from './switch';
+import { Checkbox } from './checkbox';
 
-const meta: Meta<Switch> = {
-  title: 'Atoms/Switch',
-  component: Switch,
+const meta: Meta<Checkbox> = {
+  title: 'Atoms/Checkbox',
+  component: Checkbox,
   tags: ['autodocs'],
   args: {
     label: 'Replace entries',
@@ -12,16 +12,16 @@ const meta: Meta<Switch> = {
   },
   render: (args) => ({
     props: args,
-    template: '<app-switch [label]="label" [(checked)]="checked" [disabled]="disabled" />',
+    template: '<app-checkbox [label]="label" [(checked)]="checked" [disabled]="disabled" />',
   }),
 };
 
 export default meta;
-type Story = StoryObj<Switch>;
+type Story = StoryObj<Checkbox>;
 
-export const Off: Story = {};
+export const Unchecked: Story = {};
 
-export const On: Story = {
+export const Checked: Story = {
   args: { checked: true },
 };
 
