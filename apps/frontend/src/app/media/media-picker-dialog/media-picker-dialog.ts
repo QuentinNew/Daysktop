@@ -2,6 +2,7 @@ import { Component, ElementRef, computed, effect, inject, signal, viewChild } fr
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { finalize, switchMap } from 'rxjs';
 import { MediaService } from '../media.service';
 import { Media, MediaType } from '../media.model';
 import { MediaSort, MediaSortCriterion, nextMediaSort, sortMedia } from '../media-sort';
@@ -204,8 +205,7 @@ export class MediaPickerDialog {
       return;
     }
     this.busy.set(true);
-    this.persist(editing).subscribe((saved) => {
-      this.busy.set(false);
+    this.persist(editing).pipe(finalize(() => this.busy.set(false))).subscribe((saved) => {
       this.editing.set({
         id: saved.id,
         name: saved.name,
@@ -244,8 +244,7 @@ export class MediaPickerDialog {
 
   private remove(id: number): void {
     this.busy.set(true);
-    this.mediaService.remove(id).subscribe(() => {
-      this.busy.set(false);
+    this.mediaService.remove(id).pipe(finalize(() => this.busy.set(false))).subscribe(() => {
       this.media.update((media) => media.filter((item) => item.id !== id));
       this.editing.set(null);
     });
@@ -257,12 +256,12 @@ export class MediaPickerDialog {
       return;
     }
     this.busy.set(true);
-    this.persist(editing).subscribe((saved) => {
-      this.mediaService.assignMonth(saved.id, this.data.year, this.data.month).subscribe((updated) => {
-        this.busy.set(false);
-        this.dialogRef.close(updated);
-      });
-    });
+    this.persist(editing)
+      .pipe(
+        switchMap((saved) => this.mediaService.assignMonth(saved.id, this.data.year, this.data.month)),
+        finalize(() => this.busy.set(false)),
+      )
+      .subscribe((updated) => this.dialogRef.close(updated));
   }
 
   private persist(editing: EditingMedia) {

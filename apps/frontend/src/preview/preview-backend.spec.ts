@@ -11,6 +11,9 @@ describe('PreviewBackend', () => {
 
   beforeEach(() => {
     fetchSpy.mockClear();
+    // Not implemented by jsdom.
+    HTMLElement.prototype.showPopover = vi.fn();
+    HTMLElement.prototype.hidePopover = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),

@@ -1,6 +1,7 @@
 import {
   ApplicationRef,
   Component,
+  ComponentRef,
   EnvironmentInjector,
   Injectable,
   ViewEncapsulation,
@@ -29,6 +30,8 @@ const MESSAGES = {
   selector: 'app-preview-notification',
   imports: [Notification],
   encapsulation: ViewEncapsulation.None,
+  // A popover, to be shown above the dialogs.
+  host: { popover: 'manual' },
   template: `
     @if (message(); as message) {
       <app-notification variant="error" [title]="message" />
@@ -37,10 +40,11 @@ const MESSAGES = {
   // Pages also notify that the refused request failed: only the preview message is useful.
   styles: `
     app-preview-notification {
-      position: fixed;
-      bottom: 92px;
-      right: 16px;
-      z-index: 1100;
+      inset: auto 16px 92px auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
     }
     app-notification:not(app-preview-notification app-notification) {
       display: none !important;
@@ -57,20 +61,23 @@ export class PreviewNotifier {
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly translate = inject(TranslateService);
 
-  private notification: PreviewNotification | null = null;
+  private notification: ComponentRef<PreviewNotification> | null = null;
   private hideTimer?: ReturnType<typeof setTimeout>;
 
   notify(message: keyof typeof MESSAGES): void {
     this.notification ??= this.mount();
-    this.notification.message.set(MESSAGES[message][this.translate.currentLang() as Language]);
+    this.notification.instance.message.set(MESSAGES[message][this.translate.currentLang() as Language]);
+    const element: HTMLElement = this.notification.location.nativeElement;
+    element.hidePopover();
+    element.showPopover();
     clearTimeout(this.hideTimer);
-    this.hideTimer = setTimeout(() => this.notification?.message.set(''), VISIBLE_MS);
+    this.hideTimer = setTimeout(() => element.hidePopover(), VISIBLE_MS);
   }
 
-  private mount(): PreviewNotification {
+  private mount(): ComponentRef<PreviewNotification> {
     const component = createComponent(PreviewNotification, { environmentInjector: this.environmentInjector });
     this.appRef.attachView(component.hostView);
     document.body.append(component.location.nativeElement);
-    return component.instance;
+    return component;
   }
 }
