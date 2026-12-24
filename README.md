@@ -34,6 +34,16 @@ npm install    # first time only / after a dependency change
 npm run start  # equivalent to `ng serve`
 ```
 
+## Preview mode
+
+Set `PREVIEW_MODE=true` in `apps/frontend/.env` (see `.env.example`) or in the
+environment, then use `npm run start` or `npm run build`: the app runs without a
+backend, on read-only sample data. Calling `ng` directly ignores the variable.
+GitHub Pages is deployed in this mode.
+
+The preview lives in `apps/frontend/src/preview`. A new endpoint read by the app
+needs its sample data in `preview-backend.ts`; modifications are refused by default.
+
 ## AI chat (optional)
 
 The ChatAI tab talks to any LLM with an OpenAI-compatible API and tool calling,

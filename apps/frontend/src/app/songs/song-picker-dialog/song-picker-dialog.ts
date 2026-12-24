@@ -2,7 +2,8 @@ import { Component, ElementRef, OnDestroy, computed, effect, inject, signal, unt
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { SongsService, songAudioUrl } from '../songs.service';
+import { SongsService } from '../songs.service';
+import { songAudioUrl } from '../song-audio-url';
 import { Song } from '../song.model';
 import { readMp3Title } from '../mp3-title';
 import { SearchBar } from '../../ui/atoms/search-bar/search-bar';
