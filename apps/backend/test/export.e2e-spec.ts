@@ -104,6 +104,17 @@ describe('Export (e2e)', () => {
     expect(restored.map(({ media }) => media.name)).toEqual(['First', 'Second']);
   });
 
+  it('restores the order of the entries of a day', async () => {
+    await importService.importDaylioBackupFile(fixture('daylio-collision.json'), userId);
+    const backup = await exportService.exportBackup(userId);
+    backup.dayEntries.reverse();
+
+    await importService.importDaylioBackup(backup, userId, true);
+
+    const restored = await prisma.entry.findMany({ orderBy: { position: 'asc' } });
+    expect(restored.map(({ note }) => note)).toEqual(['Morning', 'Noon', 'Evening']);
+  });
+
   it('round-trips: re-importing its own export is idempotent for entries/tags and replaces media', async () => {
     await importService.importDaylioBackupFile(fixture('daylio-with-media.json'), userId);
     const backup = await exportService.exportBackup(userId);

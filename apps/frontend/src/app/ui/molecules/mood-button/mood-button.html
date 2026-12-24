@@ -1,3 +1,5 @@
 <button type="button" class="mood-button" [class.selected]="selected()">
-  <app-mood [face]="face()" [color]="color()" [size]="size()" />
+  @for (mood of moods(); track $index) {
+    <app-mood [face]="mood.face" [color]="mood.color" [size]="size()" [style.clip-path]="clipPath($index)" />
+  }
 </button>

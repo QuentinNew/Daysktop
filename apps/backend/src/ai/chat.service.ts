@@ -91,7 +91,7 @@ export class ChatService {
   async testConnection(connection: LlmConnection): Promise<void> {
     const signal = AbortSignal.timeout(this.timeoutMs);
     await withDiaryTools(signal, async (tools) => {
-      const lookup = { name: 'get_entry_by_date', arguments: '{"date":"2026-01-01"}' };
+      const lookup = { name: 'get_entries_by_date', arguments: '{"date":"2026-01-01"}' };
       await tools.call({ id: 'test', type: 'function', function: lookup });
 
       const content = `Call the tool ${lookup.name} with ${lookup.arguments}.`;

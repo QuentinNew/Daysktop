@@ -4,6 +4,7 @@
 }
 
 .mood-button {
+  display: inline-grid;
   padding: 0;
   border: none;
   background: none;
@@ -17,5 +18,9 @@
 
   &.selected {
     transform: scale(1.2);
+  }
+
+  app-mood {
+    grid-area: 1 / 1;
   }
 }

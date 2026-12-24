@@ -10,6 +10,7 @@ const sampleEntries: CalendarEntry[] = [
   { date: new Date(2026, 7, 10), moodFace: 'sad', moodColor: '#ffad62' },
   { date: new Date(2026, 7, 15), moodFace: 'very-sad', moodColor: '#e66442' },
   { date: new Date(2026, 7, 22), moodFace: 'happy', moodColor: '#59d068' },
+  { date: new Date(2026, 7, 22), moodFace: 'sad', moodColor: '#ffad62' },
 ];
 
 const meta: Meta<Calendar> = {

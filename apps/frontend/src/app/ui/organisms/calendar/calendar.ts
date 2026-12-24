@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { MonthPicker } from '../../molecules/month-picker/month-picker';
-import { MoodButton } from '../../molecules/mood-button/mood-button';
+import { MoodButton, MoodSlice } from '../../molecules/mood-button/mood-button';
 import { TextTile } from '../../layout/text-tile/text-tile';
 import { MoodFace } from '../../atoms/mood/mood';
 
@@ -14,7 +14,7 @@ export interface CalendarEntry {
 interface DayCell {
   date: Date;
   day: number;
-  entry: CalendarEntry | null;
+  moods: MoodSlice[];
   dimmed: boolean;
   selected: boolean;
 }
@@ -73,10 +73,12 @@ export class Calendar {
 
     for (let day = 1; day <= daysInMonth; day++) {
       const cellDate = new Date(year, month, day);
-      const entry = this.entries().find((e) => this.isSameDay(e.date, cellDate)) ?? null;
+      const moods = this.entries()
+        .filter((e) => this.isSameDay(e.date, cellDate))
+        .map((e) => ({ face: e.moodFace, color: e.moodColor }));
       const dimmed = highlightedDates !== null && !highlightedDates.has(dateKey(cellDate));
       const selected = selectedDate !== null && this.isSameDay(selectedDate, cellDate);
-      cells.push({ date: cellDate, day, entry, dimmed, selected });
+      cells.push({ date: cellDate, day, moods, dimmed, selected });
     }
 
     while (cells.length < DAYS_PER_WEEK * WEEKS_PER_GRID) {

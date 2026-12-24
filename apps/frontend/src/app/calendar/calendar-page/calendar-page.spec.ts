@@ -219,3 +219,61 @@ describe('CalendarPage media order', () => {
     expect(names()).toEqual(['B', 'C', 'A']);
   });
 });
+
+describe('CalendarPage day with several entries', () => {
+  let fixture: ComponentFixture<CalendarPage>;
+  let page: HTMLElement;
+
+  const entry = (id: number, day: string, note: string, moodGroupId: number) => ({
+    id,
+    localDate: `2026-05-${day}T00:00:00.000Z`,
+    note,
+    isFavorite: false,
+    mood: { id: moodGroupId, name: `Mood ${moodGroupId}`, icon: null, color: '#59d068', moodGroupId },
+    activities: [],
+  });
+
+  beforeEach(() => {
+    // Missing from jsdom.
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideTranslations()],
+    });
+    fixture = TestBed.createComponent(CalendarPage);
+    page = fixture.nativeElement;
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/entries')
+      .flush([entry(3, '20', 'Single', 1), entry(1, '10', 'Morning', 2), entry(2, '10', 'Evening', 4)]);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  const notes = () => [...page.querySelectorAll('.entry__note')].map((note) => note.textContent);
+  const dayButtons = () => [...page.querySelectorAll<HTMLButtonElement>('.mood-button')];
+
+  it('splits the emoji of the day by mood, earliest first', () => {
+    const faces = dayButtons().map((button) => [...button.querySelectorAll('img')].map((img) => img.getAttribute('src')));
+
+    expect(faces).toEqual([['moods/happy.svg', 'moods/sad.svg'], ['moods/very-happy.svg']]);
+  });
+
+  it('shows every entry of the pressed day', () => {
+    expect(notes()).toEqual(['Single']);
+
+    dayButtons()[0].click();
+    fixture.detectChanges();
+
+    expect(notes()).toEqual(['Morning', 'Evening']);
+  });
+
+  it('keeps showing every entry when only one matches the search', () => {
+    fixture.componentInstance['searchKeyword'].set('evening');
+    dayButtons()[0].click();
+    fixture.detectChanges();
+
+    expect(notes()).toEqual(['Morning', 'Evening']);
+    expect(dayButtons().map((button) => !!button.closest('.calendar__cell--dimmed'))).toEqual([false, true]);
+  });
+});

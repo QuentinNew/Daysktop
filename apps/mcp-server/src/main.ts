@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { getEntries, getEntryByDate, searchEntries, type AiEntry } from './backend-client.js';
+import { getEntries, getEntriesByDate, searchEntries, type AiEntry } from './backend-client.js';
 
 // Must match MAX_RESULTS in the backend (apps/backend/src/ai/ai.service.ts).
 const MAX_RESULTS = 30;
@@ -14,7 +14,7 @@ function entriesResult(entries: AiEntry[]) {
   if (oldest && entries.length >= MAX_RESULTS) {
     content.push({
       type: 'text',
-      text: `WARNING: incomplete results. Only the ${MAX_RESULTS} most recent entries are listed, down to ${oldest.date}. Older ones may be missing: before counting or concluding, call this tool again with the same filters and "to" set to the day before ${oldest.date}, until this warning is gone.`,
+      text: `WARNING: incomplete results. Only the ${MAX_RESULTS} most recent entries are listed, down to ${oldest.date}. Older ones may be missing: before counting or concluding, call this tool again with the same filters and "to" set to ${oldest.date}, until this warning is gone. The entries of ${oldest.date} may be listed again: count each id once.`,
     });
   }
   return { content };
@@ -26,17 +26,17 @@ const server = new McpServer({
 });
 
 server.registerTool(
-  'get_entry_by_date',
+  'get_entries_by_date',
   {
-    title: 'Get the journal entry for a day',
-    description: 'Get the daily journal entry for a single day, or null if nothing was journaled that day.',
+    title: 'Get the journal entries for a day',
+    description: 'Get the journal entries for a single day, from the earliest to the latest. A day can have several entries, or none if nothing was journaled that day.',
     inputSchema: {
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, DATE_DESCRIPTION).describe(DATE_DESCRIPTION),
     },
   },
   async ({ date }) => {
-    const entry = await getEntryByDate(date);
-    return { content: [{ type: 'text', text: JSON.stringify(entry) }] };
+    const entries = await getEntriesByDate(date);
+    return { content: [{ type: 'text', text: JSON.stringify(entries) }] };
   },
 );
 

@@ -50,13 +50,14 @@ describe('Ai (e2e)', () => {
 
   async function createEntry(
     date: string,
-    options: { note?: string; moodId?: number; activityIds?: number[]; isFavorite?: boolean; forUserId?: number } = {},
+    options: { note?: string; moodId?: number; activityIds?: number[]; isFavorite?: boolean; forUserId?: number; position?: number } = {},
   ) {
     return prisma.entry.create({
       data: {
         userId: options.forUserId ?? userId,
         localDate: new Date(date),
         note: options.note,
+        position: options.position,
         moodId: options.moodId,
         isFavorite: options.isFavorite ?? false,
         activities: options.activityIds ? { connect: options.activityIds.map((id) => ({ id })) } : undefined,
@@ -70,20 +71,31 @@ describe('Ai (e2e)', () => {
 
       const result = await aiService.findByDate(userId, new Date('2026-08-31'));
 
-      expect(result).toEqual({
-        id: entry.id,
-        date: '2026-08-31',
-        note: 'Great day',
-        mood: 'Happy',
-        activities: ['sport'],
-        isFavorite: false,
-      });
+      expect(result).toEqual([
+        {
+          id: entry.id,
+          date: '2026-08-31',
+          note: 'Great day',
+          mood: 'Happy',
+          activities: ['sport'],
+          isFavorite: false,
+        },
+      ]);
     });
 
-    it('returns null when no entry exists for that date', async () => {
+    it('returns every entry of the day, earliest first', async () => {
+      await createEntry('2026-08-31', { note: 'Evening', position: 1 });
+      await createEntry('2026-08-31', { note: 'Morning', position: 0 });
+
       const result = await aiService.findByDate(userId, new Date('2026-08-31'));
 
-      expect(result).toBeNull();
+      expect(result.map(({ note }) => note)).toEqual(['Morning', 'Evening']);
+    });
+
+    it('returns an empty list when no entry exists for that date', async () => {
+      const result = await aiService.findByDate(userId, new Date('2026-08-31'));
+
+      expect(result).toEqual([]);
     });
 
     it("does not leak another user's entry", async () => {
@@ -91,7 +103,7 @@ describe('Ai (e2e)', () => {
 
       const result = await aiService.findByDate(userId, new Date('2026-08-31'));
 
-      expect(result).toBeNull();
+      expect(result).toEqual([]);
     });
   });
 

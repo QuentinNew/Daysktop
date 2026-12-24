@@ -26,12 +26,34 @@
   justify-self: end;
   width: 320px;
 
+  app-scroll-bar {
+    right: -24px;
+  }
+}
+
+.calendar-page__entry-list {
+  position: absolute;
+  inset: 0;
+}
+
+.calendar-page__entry-list--stacked {
+  // Room for the date tab, which sticks out of the first card.
+  top: -24px;
+  padding-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
   app-entry {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    max-height: 100%;
+    flex-shrink: 0;
+    max-height: none;
   }
 }
 

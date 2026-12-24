@@ -22,19 +22,20 @@ export interface SearchEntriesOptions {
 export class AiService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findByDate(userId: number, date: Date): Promise<AiEntry | null> {
-    const entry = await this.prisma.entry.findUnique({
-      where: { userId_localDate: { userId, localDate: date } },
+  async findByDate(userId: number, date: Date): Promise<AiEntry[]> {
+    const entries = await this.prisma.entry.findMany({
+      where: { userId, localDate: date },
       include: ENTRY_INCLUDE,
+      orderBy: { position: 'asc' },
     });
-    return entry ? toAiEntry(entry) : null;
+    return entries.map(toAiEntry);
   }
 
   async findByRange(userId: number, from: Date, to: Date): Promise<AiEntry[]> {
     const entries = await this.prisma.entry.findMany({
       where: { userId, localDate: { gte: from, lte: to } },
       include: ENTRY_INCLUDE,
-      orderBy: { localDate: 'desc' },
+      orderBy: [{ localDate: 'desc' }, { position: 'asc' }],
       take: MAX_RESULTS,
     });
     return entries.map(toAiEntry);
@@ -60,7 +61,7 @@ export class AiService {
     const entries = await this.prisma.entry.findMany({
       where,
       include: ENTRY_INCLUDE,
-      orderBy: { localDate: 'desc' },
+      orderBy: [{ localDate: 'desc' }, { position: 'asc' }],
       take: MAX_RESULTS,
     });
     return entries.map(toAiEntry);

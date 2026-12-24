@@ -89,11 +89,14 @@ model Entry {
   isFavorite Boolean  @default(false) @map("is_favorite")
   moodId     Int?     @map("mood_id")
 
+  /// Ascending within the day, from the earliest entry.
+  position Int @default(0)
+
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   mood       Mood?      @relation(fields: [moodId], references: [id])
   activities Activity[] @relation("EntryActivities")
 
-  @@unique([userId, localDate])
+  @@unique([userId, localDate, position])
   @@map("entries")
 }
 

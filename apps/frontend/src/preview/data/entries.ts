@@ -127,7 +127,10 @@ const JANUARY_2027: Day[] = [
   ['01-19', 'good', ['remote', 'decorating', 'plants'], 'Put up a shelf just for plants. Gerald has neighbours now: a fern and the two survivors of the storm. He seems fine with it.'],
   ['01-20', 'angry', ['frustrated', 'call'], 'The landlord wants to raise the rent "because of the new heating". The heating he took two months to repair. I laughed, and then I did not.'],
   ['01-21', 'proud', ['call', 'grateful'], 'Read the law, wrote a letter, and Lea removed the word "sorry" from it, twice. The rent is not going up.'],
+  ['01-21', 'good', ['cooking', 'rest'], 'Celebrated with pancakes for dinner. Sent Lea a photo of the stack, she wrote back one word: "sorry".'],
   ['01-22', 'good', ['office', 'theatre', 'friends'], 'Theatre with Noah after work, a play with only two chairs and one actor. I have six chairs and I am not half as interesting.'],
+  ['01-23', 'stressed', ['call', 'anxious'], 'Woke up to three missed calls from Mum. She only wanted to know how to attach a photo to an email. My heart needed an hour to believe it.'],
+  ['01-23', 'good', ['shopping', 'plants'], 'Market in the morning. Went for bread, came back with bread and a small cactus. Gerald is being polite about it.'],
   ['01-23', 'radiant', ['park', 'friends', 'excited', 'project'], 'Booked our spring trip to a theme park with eleven roller coasters! Then opened the diary app and read October again. I would not change much. Maybe the shower curtain.'],
 ];
 
@@ -146,4 +149,5 @@ export const ENTRIES: Entry[] = [
   ...toEntries(2027, JANUARY_2027),
 ]
   .map((entry, index) => ({ id: index + 1, ...entry }))
-  .reverse();
+  // Like the backend: latest day first, and each day from its earliest entry.
+  .sort((a, b) => b.localDate.localeCompare(a.localDate) || a.id - b.id);

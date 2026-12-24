@@ -4,15 +4,25 @@
     </div>
     <div class="calendar-page__main">
       <div class="calendar-page__entry">
-        @if (selectedEntry(); as entry) {
-          <app-entry
-            [date]="entry.date"
-            [moodFace]="entry.moodFace"
-            [moodColor]="entry.moodColor"
-            [moodName]="entry.moodName"
-            [activities]="entry.activities"
-            [note]="entry.note"
-          />
+        <div
+          class="calendar-page__entry-list"
+          [class.calendar-page__entry-list--stacked]="selectedEntries().length > 1"
+          #entryList
+          (scroll)="onEntryListScroll($event)"
+        >
+          @for (entry of selectedEntries(); track entry.id) {
+            <app-entry
+              [date]="entry.date"
+              [moodFace]="entry.moodFace"
+              [moodColor]="entry.moodColor"
+              [moodName]="entry.moodName"
+              [activities]="entry.activities"
+              [note]="entry.note"
+            />
+          }
+        </div>
+        @if (entryListOverflows()) {
+          <app-scroll-bar [progress]="entryListScrollProgress()" (progressChange)="onEntryListScrollBarChange($event)" />
         }
       </div>
 
@@ -22,7 +32,7 @@
           [latest]="latest()"
           [entries]="calendarEntries()"
           [highlightedDates]="highlightedDates()"
-          [selectedDate]="selectedEntry()?.date ?? null"
+          [selectedDate]="selectedEntries()[0]?.date ?? null"
           (dateChange)="changeMonth($event)"
           (daySelect)="selectDay($event)"
         />

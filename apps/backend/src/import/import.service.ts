@@ -16,6 +16,8 @@ import { isLanguage } from '../settings/language.js';
 
 type PrismaTx = Prisma.TransactionClient;
 
+const MAX_ENTRIES_PER_DAY = 3;
+
 const MOOD_GROUP_NAMES: Record<number, string> = {
   1: 'Super',
   2: 'Good',
@@ -85,58 +87,52 @@ export class ImportService {
           groupIdByDaylioId,
         );
 
-        const { entries, skippedCollision } = deduplicateByDay(
-          backup.dayEntries,
-        );
+        const { days, skippedCollision } = groupByDay(backup.dayEntries);
 
         let entriesImported = 0;
         let entriesSkippedExisting = 0;
 
-        for (const dayEntry of entries) {
-          const localDate = toLocalDate(dayEntry);
+        for (const dayEntries of days) {
+          const localDate = toLocalDate(dayEntries[0]);
 
-          const existing = await tx.entry.findUnique({
-            where: { userId_localDate: { userId, localDate } },
-          });
-          if (existing && !replaceEntries) {
-            entriesSkippedExisting++;
+          const existing = await tx.entry.count({ where: { userId, localDate } });
+          if (existing > 0 && !replaceEntries) {
+            entriesSkippedExisting += dayEntries.length;
             continue;
           }
+          await tx.entry.deleteMany({ where: { userId, localDate } });
 
-          const moodId = moodIdByDaylioId.get(dayEntry.mood);
-          if (moodId === undefined) {
-            throw new DaylioImportError(
-              `dayEntry ${dayEntry.id} references unknown mood id ${dayEntry.mood}`,
-            );
-          }
-
-          const activityIds = dayEntry.tags.map((tagId) => {
-            const activityId = activityIdByDaylioId.get(tagId);
-            if (activityId === undefined) {
+          for (const [position, dayEntry] of dayEntries.entries()) {
+            const moodId = moodIdByDaylioId.get(dayEntry.mood);
+            if (moodId === undefined) {
               throw new DaylioImportError(
-                `dayEntry ${dayEntry.id} references unknown tag id ${tagId}`,
+                `dayEntry ${dayEntry.id} references unknown mood id ${dayEntry.mood}`,
               );
             }
-            return activityId;
-          });
 
-          const data = {
-            note: dayEntry.note,
-            isFavorite: dayEntry.isFavorite,
-            moodId,
-          };
-          const activities = activityIds.map((id) => ({ id }));
-          await tx.entry.upsert({
-            where: { userId_localDate: { userId, localDate } },
-            update: { ...data, activities: { set: activities } },
-            create: {
-              ...data,
-              userId,
-              localDate,
-              activities: { connect: activities },
-            },
-          });
-          entriesImported++;
+            const activityIds = dayEntry.tags.map((tagId) => {
+              const activityId = activityIdByDaylioId.get(tagId);
+              if (activityId === undefined) {
+                throw new DaylioImportError(
+                  `dayEntry ${dayEntry.id} references unknown tag id ${tagId}`,
+                );
+              }
+              return activityId;
+            });
+
+            await tx.entry.create({
+              data: {
+                userId,
+                localDate,
+                position,
+                note: dayEntry.note,
+                isFavorite: dayEntry.isFavorite,
+                moodId,
+                activities: { connect: activityIds.map((id) => ({ id })) },
+              },
+            });
+            entriesImported++;
+          }
         }
 
         const mediaImported = await this.importMedia(tx, backup.media, userId);
@@ -371,25 +367,19 @@ function dayKey(dayEntry: DaylioDayEntry): string {
   return `${dayEntry.year}-${dayEntry.month}-${dayEntry.day}`;
 }
 
-function deduplicateByDay(dayEntries: DaylioDayEntry[]): {
-  entries: DaylioDayEntry[];
+/** Keeps the earliest entries of each day, in order. */
+function groupByDay(dayEntries: DaylioDayEntry[]): {
+  days: DaylioDayEntry[][];
   skippedCollision: number;
 } {
-  const earliestByDay = new Map<string, DaylioDayEntry>();
-  let skippedCollision = 0;
-
+  const byDay = new Map<string, DaylioDayEntry[]>();
   for (const dayEntry of dayEntries) {
     const key = dayKey(dayEntry);
-    const current = earliestByDay.get(key);
-    if (!current) {
-      earliestByDay.set(key, dayEntry);
-    } else if (dayEntry.datetime < current.datetime) {
-      earliestByDay.set(key, dayEntry);
-      skippedCollision++;
-    } else {
-      skippedCollision++;
-    }
+    byDay.set(key, [...(byDay.get(key) ?? []), dayEntry]);
   }
 
-  return { entries: [...earliestByDay.values()], skippedCollision };
+  const days = [...byDay.values()].map((entries) =>
+    entries.sort((a, b) => a.datetime - b.datetime).slice(0, MAX_ENTRIES_PER_DAY),
+  );
+  return { days, skippedCollision: dayEntries.length - days.flat().length };
 }
