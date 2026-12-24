@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { SettingsService } from '../settings/settings.service';
 import { Song } from './song.model';
 import { songAudioUrl } from './songs.service';
 
@@ -12,9 +13,9 @@ export class SongPlayback {
   readonly currentTime = signal(0);
   readonly duration = signal(0);
 
+  private readonly settings = inject(SettingsService);
   private readonly audio = new Audio();
   private currentKey: string | null = null;
-  private userPaused = false;
   private suspended = false;
   private resumeOnRelease = false;
   private loadedKey: string | null = null;
@@ -59,7 +60,7 @@ export class SongPlayback {
     this.loadedKey = key;
     this.audio.currentTime = song.startTime;
     this.currentTime.set(song.startTime);
-    if (!this.userPaused) {
+    if (this.settings.musicAutoplay) {
       if (this.suspended) {
         this.resumeOnRelease = true;
       } else {
@@ -73,14 +74,14 @@ export class SongPlayback {
       return;
     }
     if (this.loadedKey !== this.currentKey) {
-      this.userPaused = false;
+      this.settings.saveMusicAutoplay(true);
       return;
     }
     if (this.audio.paused) {
-      this.userPaused = false;
+      this.settings.saveMusicAutoplay(true);
       await this.play(this.generation);
     } else {
-      this.userPaused = true;
+      this.settings.saveMusicAutoplay(false);
       this.audio.pause();
     }
   }
@@ -108,11 +109,34 @@ export class SongPlayback {
     this.audio.volume = 0;
     try {
       await this.audio.play();
-    } catch {
+    } catch (error) {
+      if ((error as DOMException).name === 'NotAllowedError') {
+        document.addEventListener('click', this.playOnInteraction);
+        document.addEventListener('keydown', this.playOnInteraction);
+      }
       return;
     }
+    document.removeEventListener('click', this.playOnInteraction);
+    document.removeEventListener('keydown', this.playOnInteraction);
     await this.fadeTo(1, FADE_IN_MS, generation);
   }
+
+  /** Browsers may block sound until the user interacts with the page. */
+  private readonly playOnInteraction = (event: Event): void => {
+    // A key press on a button also clicks it: playing now would make the play button pause.
+    if (event.type === 'keydown' && (event.target as Element).closest('button')) {
+      return;
+    }
+    if (
+      this.audio.paused &&
+      this.settings.musicAutoplay &&
+      !this.suspended &&
+      this.currentKey &&
+      this.loadedKey === this.currentKey
+    ) {
+      void this.play(this.generation);
+    }
+  };
 
   private fadeTo(target: number, durationMs: number, generation: number): Promise<void> {
     const from = this.audio.volume;

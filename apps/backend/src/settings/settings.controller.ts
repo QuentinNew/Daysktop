@@ -5,6 +5,7 @@ import { SettingsService } from './settings.service.js';
 
 interface UpdateSettingsBody {
   language?: unknown;
+  musicAutoplay?: unknown;
 }
 
 @Controller('settings')
@@ -17,11 +18,14 @@ export class SettingsController {
   }
 
   @Patch()
-  async update(@Body() body: UpdateSettingsBody) {
-    if (!isLanguage(body.language)) {
+  async update(@Body() { language, musicAutoplay }: UpdateSettingsBody) {
+    if (language !== undefined && !isLanguage(language)) {
       throw new BadRequestException('Invalid language');
     }
-    return this.settingsService.updateLanguage(body.language);
+    if (musicAutoplay !== undefined && typeof musicAutoplay !== 'boolean') {
+      throw new BadRequestException('Invalid musicAutoplay');
+    }
+    return this.settingsService.update({ language, musicAutoplay });
   }
 
   @Get('llm')

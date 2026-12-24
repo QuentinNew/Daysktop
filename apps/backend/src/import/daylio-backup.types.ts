@@ -66,6 +66,7 @@ export interface ExportedSong {
 
 export interface ExportedSettings {
   language: 'en' | 'fr' | null;
+  musicAutoplay?: boolean;
 }
 
 export interface DaylioBackup {

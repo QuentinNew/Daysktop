@@ -89,7 +89,7 @@ export class ExportService {
         startTime: s.startTime,
         months: s.months.map((sm) => ({ year: sm.year, month: sm.month })),
       })),
-      settings: { language: user.language },
+      settings: { language: user.language, musicAutoplay: user.musicAutoplay },
     };
   }
 }

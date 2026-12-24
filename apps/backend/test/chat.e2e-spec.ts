@@ -118,7 +118,7 @@ describe('Chat (e2e)', () => {
 
     it('stays out of the export', async () => {
       await save({ apiKey: 'secret' });
-      expect((await app.get(ExportService).exportBackup(1)).settings).toEqual({ language: null });
+      expect((await app.get(ExportService).exportBackup(1)).settings).toEqual({ language: null, musicAutoplay: true });
     });
   });
 

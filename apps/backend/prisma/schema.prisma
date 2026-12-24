@@ -18,6 +18,9 @@ model User {
   /// Null until the user picks one: the frontend then follows the browser.
   language Language?
 
+  /// Whether the month's song starts on load: follows the last play or pause.
+  musicAutoplay Boolean @default(true) @map("music_autoplay")
+
   /// Connection to an OpenAI-compatible LLM. Null until set up in the settings.
   llmBaseUrl String? @map("llm_base_url")
   llmModel   String? @map("llm_model")
