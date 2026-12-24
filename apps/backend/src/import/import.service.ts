@@ -182,7 +182,8 @@ export class ImportService {
           focalY: item.focalY,
           createdAt: item.createdAt,
           months: {
-            create: item.months.map((m) => ({ year: m.year, month: m.month })),
+            // Files exported before positions existed keep the order by id.
+            create: item.months.map((m) => ({ year: m.year, month: m.month, position: m.position ?? item.id })),
           },
         },
       });

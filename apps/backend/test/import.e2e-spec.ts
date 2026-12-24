@@ -293,6 +293,27 @@ describe('Daylio import (e2e)', () => {
     expect(media[1]).toMatchObject({ id: 2, name: 'Arcane', type: 'SERIE' });
   });
 
+  it('orders the media of a month by id when the backup has no positions', async () => {
+    const item = { picture: 'x.png', type: 'GAME' as const, zoom: 1, focalX: 50, focalY: 50 };
+    const months = [{ year: 2024, month: 1 }];
+    await importService.importDaylioBackup(
+      {
+        tag_groups: [],
+        tags: [],
+        customMoods: [],
+        dayEntries: [],
+        media: [
+          { ...item, id: 7, name: 'Later', months },
+          { ...item, id: 3, name: 'Earlier', months },
+        ],
+      },
+      userId,
+    );
+
+    const ordered = await prisma.mediaMonth.findMany({ orderBy: { position: 'asc' } });
+    expect(ordered.map(({ mediaId }) => mediaId)).toEqual([3, 7]);
+  });
+
   it('ignores media when the backup has no media key (a real Daylio file)', async () => {
     const result = await importService.importDaylioBackupFile(fixture('daylio-basic.json'), userId);
 

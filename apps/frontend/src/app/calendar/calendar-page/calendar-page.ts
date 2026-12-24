@@ -1,8 +1,9 @@
-import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Subject, Subscription, startWith, switchMap } from 'rxjs';
+import { EMPTY, Subject, Subscription, catchError, finalize, startWith, switchMap } from 'rxjs';
 import { EntriesService } from '../../entries/entries.service';
 import { EntryViewModel, toEntryViewModel } from '../../entries/entry-view-model';
 import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
@@ -43,6 +44,8 @@ function isSameMonth(a: Date, b: Date): boolean {
 @Component({
   selector: 'app-calendar-page',
   imports: [
+    CdkDrag,
+    CdkDropList,
     EntryOrganism,
     Calendar,
     TextTile,
@@ -150,19 +153,27 @@ export class CalendarPage {
   private readonly dialog = inject(MatDialog);
   private readonly mediaService = inject(MediaService);
   private readonly mediaRefresh$ = new Subject<void>();
-  private readonly media = toSignal(
+  private readonly loadedMedia = toSignal(
     this.mediaRefresh$.pipe(
       startWith(undefined),
-      switchMap(() => this.mediaService.list()),
+      // An uncaught error would end the stream and break the page.
+      switchMap(() => this.mediaService.list().pipe(catchError(() => EMPTY))),
     ),
     { initialValue: [] },
   );
+  private readonly media = linkedSignal(() => this.loadedMedia());
 
   protected readonly mediaGridItems = computed(() => {
     const date = this.calendarDate();
     const year = date.getFullYear();
     const month = date.getMonth() + 1;
-    return this.media().filter((item) => item.months.some((m) => m.year === year && m.month === month));
+    return this.media()
+      .flatMap((item) => {
+        const assigned = item.months.find((m) => m.year === year && m.month === month);
+        return assigned ? [{ item, position: assigned.position }] : [];
+      })
+      .sort((a, b) => a.position - b.position)
+      .map(({ item }) => item);
   });
 
   protected readonly mediaEditMode = signal(false);
@@ -176,6 +187,39 @@ export class CalendarPage {
     this.mediaService
       .unassignMonth(media.id, date.getFullYear(), date.getMonth() + 1)
       .subscribe(() => this.mediaRefresh$.next());
+  }
+
+  protected readonly savingMediaOrder = signal(false);
+
+  protected reorderMedia({ previousIndex, currentIndex }: CdkDragDrop<unknown>): void {
+    if (previousIndex === currentIndex) {
+      return;
+    }
+    const date = this.calendarDate();
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const ids = this.mediaGridItems().map(({ id }) => id);
+    moveItemInArray(ids, previousIndex, currentIndex);
+
+    const previous = this.media();
+    this.media.set(
+      previous.map((item) => ({
+        ...item,
+        months: item.months.map((m) =>
+          m.year === year && m.month === month ? { ...m, position: ids.indexOf(item.id) } : m,
+        ),
+      })),
+    );
+    this.savingMediaOrder.set(true);
+    this.mediaService
+      .reorderMonth(year, month, ids)
+      .pipe(finalize(() => this.savingMediaOrder.set(false)))
+      .subscribe({
+        error: () => {
+          this.media.set(previous);
+          this.mediaRefresh$.next();
+        },
+      });
   }
 
   protected readonly mediaGridScrollProgress = signal(0);

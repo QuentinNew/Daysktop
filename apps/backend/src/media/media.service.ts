@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { MediaType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -90,14 +90,38 @@ export class MediaService {
 
   async assignMonth(userId: number, id: number, input: AssignMonthInput) {
     await this.findOne(userId, id);
+    const last = await this.prisma.mediaMonth.aggregate({
+      where: { media: { userId }, year: input.year, month: input.month },
+      _max: { position: true },
+    });
     await this.prisma.mediaMonth.upsert({
       where: {
         mediaId_year_month: { mediaId: id, year: input.year, month: input.month },
       },
-      create: { mediaId: id, year: input.year, month: input.month },
+      create: { mediaId: id, year: input.year, month: input.month, position: (last._max.position ?? -1) + 1 },
       update: {},
     });
     return this.findOne(userId, id);
+  }
+
+  async reorderMonth(userId: number, year: number, month: number, mediaIds: number[]) {
+    await this.prisma.$transaction(async (tx) => {
+      const assigned = await tx.mediaMonth.findMany({ where: { media: { userId }, year, month } });
+      const ids = new Set(mediaIds);
+      if (
+        ids.size !== mediaIds.length ||
+        ids.size !== assigned.length ||
+        !assigned.every(({ mediaId }) => ids.has(mediaId))
+      ) {
+        throw new BadRequestException('mediaIds must list every media of the month once');
+      }
+      for (const [position, mediaId] of mediaIds.entries()) {
+        await tx.mediaMonth.update({
+          where: { mediaId_year_month: { mediaId, year, month } },
+          data: { position },
+        });
+      }
+    });
   }
 
   async unassignMonth(userId: number, id: number, year: number, month: number) {

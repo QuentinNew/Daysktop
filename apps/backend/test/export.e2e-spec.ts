@@ -76,7 +76,7 @@ describe('Export (e2e)', () => {
         focalX: 40,
         focalY: 60,
         createdAt: '2024-01-01T00:00:00.000Z',
-        months: [{ year: 2024, month: 1 }],
+        months: [{ year: 2024, month: 1, position: 1 }],
       },
       {
         id: 2,
@@ -90,6 +90,18 @@ describe('Export (e2e)', () => {
         months: [],
       },
     ]);
+  });
+
+  it('restores the order of the media of a month', async () => {
+    const months = (position: number) => ({ create: { year: 2026, month: 5, position } });
+    const base = { userId, picture: 'x.png', type: 'GAME' as const };
+    await prisma.media.create({ data: { ...base, name: 'Second', months: months(1) } });
+    await prisma.media.create({ data: { ...base, name: 'First', months: months(0) } });
+
+    await importService.importDaylioBackup(await exportService.exportBackup(userId), userId);
+
+    const restored = await prisma.mediaMonth.findMany({ include: { media: true }, orderBy: { position: 'asc' } });
+    expect(restored.map(({ media }) => media.name)).toEqual(['First', 'Second']);
   });
 
   it('round-trips: re-importing its own export is idempotent for entries/tags and replaces media', async () => {

@@ -36,6 +36,10 @@ export class MediaService {
     return this.http.post<Media>(`/api/media/${id}/months`, { year, month });
   }
 
+  reorderMonth(year: number, month: number, mediaIds: number[]): Observable<void> {
+    return this.http.put<void>(`/api/media/months/${year}/${month}`, { mediaIds });
+  }
+
   unassignMonth(id: number, year: number, month: number): Observable<Media> {
     return this.http.delete<Media>(`/api/media/${id}/months/${year}/${month}`);
   }

@@ -105,6 +105,18 @@
   }
 }
 
+.calendar-page__side-panel-grid .cdk-drag:not(.cdk-drag-disabled) {
+  cursor: grab;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.cdk-drag-animating {
+  transition: transform 200ms ease;
+}
+
 .calendar-page__side-panel-chat {
   position: relative;
   display: flex;
