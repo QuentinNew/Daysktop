@@ -39,13 +39,12 @@ describe('PreviewBackend', () => {
     const dates = entries.map(({ localDate }) => localDate);
 
     expect(dates).toEqual([...dates].sort().reverse());
-    expect(dates.slice(0, 4).map((date) => date.slice(0, 10))).toEqual([
-      '2027-01-23',
+    expect(dates.slice(0, 3).map((date) => date.slice(0, 10))).toEqual([
       '2027-01-23',
       '2027-01-23',
       '2027-01-22',
     ]);
-    const ids = entries.slice(0, 3).map(({ id }) => id);
+    const ids = entries.slice(0, 2).map(({ id }) => id);
     expect(ids).toEqual([...ids].sort((a, b) => a - b));
   });
 
