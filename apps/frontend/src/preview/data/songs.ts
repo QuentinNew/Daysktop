@@ -27,7 +27,6 @@ function cover(media: string): string {
 export const SONGS: Song[] = [
   song(1, 'Timber Hearth', 'Outer Wilds', cover('Outer Wilds'), 10),
   song(2, 'Good Riddance', 'Hades', cover('Hades'), 11),
-  song(3, 'Jingle Bells', 'Christmas', 'https://i.ytimg.com/vi/3CWJNqyub3o/maxresdefault.jpg', 12),
 ];
 
 /** Length of the silent track of each song, by id. */
