@@ -11,6 +11,7 @@ function media(
   picture: string,
   addedOn: string,
   months: (keyof typeof MONTH_IDS)[],
+  focalY = 50,
 ): Media {
   const date = `${addedOn}T20:00:00.000Z`;
   return {
@@ -20,25 +21,19 @@ function media(
     type,
     zoom: 1,
     focalX: 50,
-    focalY: 50,
+    focalY,
     createdAt: date,
     updatedAt: date,
     months: months.map((month) => ({ id: nextMonthId++, year: 2026, month: MONTH_IDS[month] })),
   };
 }
 
-function placeholder(title: string, color: string): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="${color}"/><text x="300" y="320" fill="#fff" font-family="sans-serif" font-size="56" font-weight="700" text-anchor="middle">${title}</text></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
-
 export const MEDIA: Media[] = [
-  media(1, 'Stardew Valley', 'GAME', placeholder('Stardew Valley', '#4c8c3f'), '2026-10-04', ['october', 'december']),
-  media(2, 'Severance', 'SERIE', placeholder('Severance', '#2f6f7e'), '2026-10-08', ['october']),
-  media(3, 'Dune', 'OTHER', placeholder('Dune', '#c27a35'), '2026-10-13', ['october', 'november']),
-  media(4, 'Outer Wilds', 'GAME', placeholder('Outer Wilds', '#b8562e'), '2026-10-18', ['october', 'november']),
-  media(5, 'Arcane', 'SERIE', placeholder('Arcane', '#5a3f8c'), '2026-11-03', ['november']),
-  media(6, 'Hades', 'GAME', placeholder('Hades', '#a32a2a'), '2026-11-07', ['november']),
-  media(7, 'Celeste', 'GAME', placeholder('Celeste', '#3f5fa8'), '2026-12-02', ['december']),
-  media(8, 'The Bear', 'SERIE', placeholder('The Bear', '#33475b'), '2026-12-06', ['december']),
+  media(1, 'Stardew Valley', 'GAME', 'https://upload.wikimedia.org/wikipedia/en/f/fd/Logo_of_Stardew_Valley.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled', '2026-10-04', ['october', 'december'], 0),
+  media(2, 'Dune', 'OTHER', 'https://m.media-amazon.com/images/M/MV5BNDhiOTAwMjktZDc0ZS00MzVmLWFkNzktOGEzZTdlNzcyNDAxXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', '2026-10-13', ['december']),
+  media(3, 'Outer Wilds', 'GAME', 'https://upload.wikimedia.org/wikipedia/en/f/f6/Outer_Wilds_Steam_artwork.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled', '2026-10-18', ['october', 'november'], 0),
+  media(4, 'Arcane', 'SERIE', 'https://m.media-amazon.com/images/M/MV5BYjA2NzhlMDItNWRmZC00MzRjLWE3ZjAtZjBlZDAwOWY2ODdjXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg', '2026-11-03', ['november']),
+  media(5, 'Hades', 'GAME', 'https://upload.wikimedia.org/wikipedia/en/c/cc/Hades_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original', '2026-11-07', ['november']),
+  media(6, 'Celeste', 'GAME', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Celeste_box_art_full.png/960px-Celeste_box_art_full.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail', '2026-12-02', ['december'], 0),
+  media(7, 'Silksong', 'GAME', 'https://upload.wikimedia.org/wikipedia/en/0/05/Silksong.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled', '2026-12-06', ['december']),
 ];

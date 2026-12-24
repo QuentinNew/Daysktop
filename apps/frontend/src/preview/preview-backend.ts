@@ -16,6 +16,7 @@ import { ACTIVITIES, MOODS } from './data/categories';
 import { CHAT_REPLY } from './data/chat-reply';
 import { ENTRIES } from './data/entries';
 import { MEDIA } from './data/media';
+import { SONGS } from './data/songs';
 import { PreviewNotifier } from './preview-notifier';
 
 const CHAT_DELAY_MS = 800;
@@ -43,7 +44,7 @@ export class PreviewBackend implements HttpBackend {
       case 'GET /api/media':
         return this.reply(MEDIA);
       case 'GET /api/songs':
-        return this.reply([]);
+        return this.reply(SONGS);
       case 'GET /api/settings':
         return this.reply(this.settings);
       case 'PATCH /api/settings':
