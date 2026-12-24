@@ -10,63 +10,6 @@ type Day = [
 
 const JANUARY_2025: Day[] = [
   ['01-01', 'good', ['rest', 'friends', 'grateful'], 'Woke up at noon on Sam\'s couch with confetti in my hair. New year, new diary. One resolution: write something every day.'],
-  ['01-02', 'okay', ['office', 'rainy'], 'Back at the insurance office. Forty-one emails, and thirty of them wish me a happy new year.'],
-  ['01-03', 'okay', ['office', 'series'], 'Copied numbers from one spreadsheet to another for seven hours. There has to be a way to make the computer do this.'],
-  ['01-04', 'good', ['project', 'excited'], 'There is a way. I followed a programming tutorial and made the screen say hello to me. I said hello back.'],
-  ['01-05', 'good', ['walk', 'family', 'sunny'], 'Walked by the sea with Mum and Lea. The wind stole Lea\'s hat and a stranger ran after it for two hundred metres. Hero.'],
-  ['01-06', 'down', ['office', 'exhausted', 'rainy'], 'Monday, dark when I left, dark when I came back.'],
-  ['01-07', 'good', ['project'], 'Learned what a loop is. I have been living in one since September.'],
-  ['01-08', 'angry', ['office', 'frustrated'], 'My manager asked for the same report in a different colour. Three times. We ended up with the first colour.'],
-  ['01-09', 'okay', ['cooking', 'call'], 'Called Mum for her soup recipe. It is "a bit of everything until it is good". Very helpful.'],
-  ['01-10', 'good', ['games', 'rest'], 'Started Hollow Knight. I am a very small bug and everything is trying to kill me, but the music is lovely.'],
-  ['01-11', 'good', ['theatre', 'friends'], 'Noah took me to a tiny theatre with thirty seats. The main actor sneezed in the middle of his death scene and carried on dying.'],
-  ['01-12', 'okay', ['cleaning', 'rest'], null],
-  ['01-13', 'stressed', ['office', 'anxious'], 'They announced a "reorganisation". Nobody knows what it means, and everyone is pretending to know.'],
-  ['01-15', 'proud', ['office', 'project'], 'My little script renamed 400 files at work in two seconds. I ran it, looked around, and told absolutely nobody.'],
-  ['01-16', 'good', ['running', 'sunny'], 'First run of the year. 3 km, two stops, one stitch and a dog that overtook me.'],
-  ['01-17', 'okay', ['office', 'shopping'], 'Bought running shoes to force myself to continue. They were on sale, and now I understand why. They are very yellow.'],
-  ['01-18', 'good', ['games', 'rainy'], 'Got lost in Hollow Knight for two hours without a map. Found a bench at the end and almost cried with relief.'],
-  ['01-19', 'down', ['rest', 'rainy'], 'One of those Sundays where the evening starts at three. Thought about the office tomorrow, and about the next ten years of offices.'],
-  ['01-20', 'okay', ['office', 'call'], 'Told Lea I feel stuck. She asked what I do when nobody asks me to do anything. I said: I write little programs. She just let the silence do the work.'],
-  ['01-21', 'good', ['project', 'excited'], 'Looked up what it takes to become a developer. Closed the page. Opened it again.'],
-  ['01-22', 'stressed', ['office', 'exhausted'], 'Two people left the team and I inherited their spreadsheets. One of them is called final_v7_REAL.'],
-  ['01-23', 'okay', ['cooking', 'series'], 'Made the soup. It was not good, so I kept adding things. It was still not good, but there was a lot of it.'],
-  ['01-24', 'good', ['party', 'friends'], 'Quiz night at the pub with Sam and Noah. We lost everything except the round about cheese, which we won brilliantly.'],
-  ['01-25', 'good', ['project', 'rest'], 'Built my first web page. It has a photo of Lea\'s hat and a button that does nothing. I pressed it many times.'],
-  ['01-27', 'angry', ['office', 'frustrated', 'rainy'], 'The reorganisation means more work and the same pay. We learned it from a slide with a rocket on it.'],
-  ['01-28', 'down', ['office', 'exhausted'], 'Could not sleep. Did the maths on my savings at 3 am, which is not a good time for maths.'],
-  ['01-29', 'okay', ['running'], 'Ran in the yellow shoes. A child pointed at me and said "wow". I will take it.'],
-  ['01-30', 'good', ['reading', 'project'], 'Library after work, three books on programming. The librarian said "good luck" as if I were leaving on an expedition.'],
-  ['01-31', 'proud', ['grateful', 'project'], 'End of January and I have kept both the diary and the coding. That is two more resolutions than usual.'],
-];
-
-const FEBRUARY_2025: Day[] = [
-  ['02-01', 'good', ['cooking', 'friends'], 'Pancake evening. Sam flipped one onto the lamp. It stayed there for most of the evening.'],
-  ['02-02', 'good', ['games', 'rest', 'rainy'], 'Finally beat the Mantis Lords in Hollow Knight, after a whole afternoon. They bowed to me. I bowed back.'],
-  ['02-03', 'okay', ['office'], 'New desk, next to the printer. I now know who prints their holiday photos at work.'],
-  ['02-04', 'good', ['project', 'excited'], 'Went to the open evening of an evening course for developers. A year and a half, three nights a week. The teacher used to be a baker.'],
-  ['02-05', 'stressed', ['anxious', 'office'], 'What if I am too old to start? I am 25. The baker was 43.'],
-  ['02-06', 'okay', ['call', 'rainy'], 'Talked to Mum about the course. A long pause, and then: "Will you still eat properly?" That is a yes.'],
-  ['02-07', 'down', ['stormy', 'exhausted'], 'Storm, power cut, cold soup by candlelight. It sounds romantic, and it was not.'],
-  ['02-08', 'good', ['walk', 'friends', 'sunny'], 'The day after the storm is always so clean. Long walk with Noah, who identified eleven birds, all of them wrong.'],
-  ['02-10', 'stressed', ['project', 'office'], 'Filling in the application for the course. "Describe yourself in five lines." I have been on line one since lunch.'],
-  ['02-11', 'proud', ['project', 'call'], 'Sent it! Lea read it first and removed the word "sorry" four times.'],
-  ['02-12', 'okay', ['office', 'series'], null],
-  ['02-13', 'angry', ['office', 'frustrated'], 'My manager found my file renaming script and presented it as "a team initiative". The team did not even know.'],
-  ['02-14', 'good', ['cooking', 'series', 'rest'], 'Valentine\'s Day with a frozen pizza, a blanket and nobody to share either of them with. Honestly great.'],
-  ['02-15', 'good', ['theatre', 'friends'], 'A musical this time. I have had the same song in my head for six hours and so has everyone who came near me.'],
-  ['02-16', 'good', ['running', 'sunny'], '5 km! Slowly, in yellow, but without stopping once.'],
-  ['02-17', 'stressed', ['office', 'anxious'], 'No news about the course. I refreshed my emails so often that the page asked if I was a robot.'],
-  ['02-18', 'down', ['office', 'rainy', 'exhausted'], 'Grey sky, grey office, grey sandwich.'],
-  ['02-20', 'radiant', ['excited', 'grateful', 'call'], 'I GOT IN. I read the email standing up in the kitchen, then sitting down, then out loud to my cactus. It starts in March.'],
-  ['02-21', 'good', ['party', 'friends'], 'Celebrated with Sam and Noah. They gave me a rubber duck, apparently you explain your bugs to it. His name is Bernard.'],
-  ['02-22', 'okay', ['cleaning', 'rest'], 'Cleared a corner of my room to make a desk. Found three chargers for phones I no longer own.'],
-  ['02-23', 'good', ['family', 'cooking'], 'Lunch at Mum\'s. She has told all the neighbours that I "do computers" now. One of them has already asked me about his printer.'],
-  ['02-24', 'proud', ['office', 'anxious'], 'Asked my manager to finish early three evenings a week. I expected a fight and got a shrug. Best shrug of my life.'],
-  ['02-25', 'okay', ['office', 'rainy'], 'Counting the days. Bernard is already on the desk, ready to listen.'],
-  ['02-26', 'good', ['games', 'rest'], 'One last long evening of Hollow Knight before the evenings disappear. Reached the end. There is another end behind it, of course.'],
-  ['02-27', 'good', ['shopping', 'excited'], 'Bought a second-hand laptop. The previous owner left a sticker that says "it works on my machine". It does.'],
-  ['02-28', 'good', ['project', 'excited'], 'Everything is ready for Monday. It is going to be a busy year, but I will keep writing here every day. Promise.'],
 ];
 
 const OCTOBER_2026: Day[] = [
@@ -154,7 +97,7 @@ const DECEMBER_2026: Day[] = [
   ['12-19', 'proud', ['games', 'rest'], 'Reached the summit in Celeste. 1,983 deaths. When the climb and the music came together at the end I had to put the controller down for a minute.'],
   ['12-20', 'good', ['gifts', 'friends', 'decorating'], 'Saw Dune at the cinema with Noah and whispered book facts until he moved one seat away. Then wrapped the gifts. I can cook a little, code a little, climb a little. I cannot wrap a teapot.'],
   ['12-21', 'okay', ['office', 'running'], 'Shortest day of the year. Ran at lunch to catch some of the light.'],
-  ['12-22', 'proud', ['remote', 'project'], 'Merged the last big piece of the diary app before the holidays and imported my own entries, even the ones from early 2025, when I promised to write every day. This whole autumn fits on one screen. The orange weeks end, every time.'],
+  ['12-22', 'proud', ['remote', 'project'], 'Merged the last big piece of the diary app before the holidays and imported my own entries. Three months of my life on one screen. The orange weeks end, every time.'],
   ['12-23', 'good', ['office', 'excited', 'cleaning'], 'Last day of work this year. Closed the laptop with a sound I will remember.'],
   ['12-24', 'radiant', ['family', 'cooking', 'gifts'], 'Christmas Eve at Mum\'s. She opened the frame, said nothing and hugged me for a long time. Lea says the teapot was "wrapped by a bear".'],
   ['12-25', 'good', ['family', 'rest', 'grateful'], 'Pyjamas until four. Leftovers, a board game and a very serious argument about the rules.'],
@@ -177,7 +120,7 @@ function toEntries(year: number, days: Day[]): Omit<Entry, 'id'>[] {
 }
 
 export const ENTRIES: Entry[] = [
-  ...toEntries(2025, [...JANUARY_2025, ...FEBRUARY_2025]),
+  ...toEntries(2025, JANUARY_2025),
   ...toEntries(2026, [...OCTOBER_2026, ...NOVEMBER_2026, ...DECEMBER_2026]),
 ]
   .map((entry, index) => ({ id: index + 1, ...entry }))
