@@ -125,6 +125,58 @@ describe('Media (e2e)', () => {
     );
   });
 
+  describe('order within a month', () => {
+    const may = { year: 2026, month: 5 };
+    const june = { year: 2026, month: 6 };
+    let ids: number[];
+
+    const order = async ({ year, month }: typeof may) => {
+      const months = await prisma.mediaMonth.findMany({
+        where: { year, month, media: { userId } },
+        orderBy: { position: 'asc' },
+      });
+      return months.map(({ mediaId }) => mediaId);
+    };
+
+    beforeEach(async () => {
+      ids = [];
+      for (const name of ['A', 'B', 'C']) {
+        const { id } = await mediaService.create(userId, { name, picture: 'x.png', type: 'GAME' });
+        await mediaService.assignMonth(userId, id, may);
+        await mediaService.assignMonth(userId, id, june);
+        ids.push(id);
+      }
+    });
+
+    it('reorders one month only', async () => {
+      const [a, b, c] = ids as [number, number, number];
+      await mediaService.reorderMonth(userId, 2026, 5, [c, a, b]);
+
+      expect(await order(may)).toEqual([c, a, b]);
+      expect(await order(june)).toEqual([a, b, c]);
+    });
+
+    it('puts a media added back to the month last, and leaves an assigned one in place', async () => {
+      const [a, b, c] = ids as [number, number, number];
+      await mediaService.unassignMonth(userId, a, 2026, 5);
+      await mediaService.assignMonth(userId, a, may);
+      await mediaService.assignMonth(userId, b, may);
+
+      expect(await order(may)).toEqual([b, c, a]);
+    });
+
+    it('rejects a list that does not match the media of the month', async () => {
+      const [a, b, c] = ids as [number, number, number];
+      const other = await mediaService.create(otherUserId, { name: 'Theirs', picture: 'x.png', type: 'GAME' });
+      await mediaService.assignMonth(otherUserId, other.id, may);
+
+      for (const list of [[a, b], [a, b, b], [a, b, c, c], [a, b, other.id]]) {
+        await expect(mediaService.reorderMonth(userId, 2026, 5, list)).rejects.toThrow(BadRequestException);
+      }
+      expect(await order(may)).toEqual([a, b, c]);
+    });
+  });
+
   it('throws when deleting an unknown media', async () => {
     await expect(mediaService.remove(userId, 999)).rejects.toThrow(NotFoundException);
   });

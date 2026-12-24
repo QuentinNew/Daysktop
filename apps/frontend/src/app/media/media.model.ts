@@ -4,6 +4,7 @@ export interface MediaMonth {
   id: number;
   year: number;
   month: number;
+  position: number;
 }
 
 export interface Media {

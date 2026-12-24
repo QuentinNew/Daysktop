@@ -34,9 +34,13 @@ export interface DaylioDayEntry {
   isFavorite: boolean;
 }
 
-export interface ExportedMediaMonth {
+export interface ExportedMonth {
   year: number;
   month: number;
+}
+
+export interface ExportedMediaMonth extends ExportedMonth {
+  position?: number;
 }
 
 export interface ExportedMedia {
@@ -61,7 +65,7 @@ export interface ExportedSong {
   focalX: number;
   focalY: number;
   startTime?: number;
-  months: ExportedMediaMonth[];
+  months: ExportedMonth[];
 }
 
 export interface ExportedSettings {

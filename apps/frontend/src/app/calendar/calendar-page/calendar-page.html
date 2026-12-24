@@ -47,9 +47,18 @@
             </app-button>
           </div>
           <div class="calendar-page__side-panel-grid-wrapper">
-          <div class="calendar-page__side-panel-grid" #mediaGrid (scroll)="onMediaGridScroll($event)">
+          <div
+            class="calendar-page__side-panel-grid"
+            #mediaGrid
+            cdkDropList
+            cdkDropListOrientation="mixed"
+            [cdkDropListDisabled]="!mediaEditMode()"
+            (cdkDropListDropped)="reorderMedia($event)"
+            (scroll)="onMediaGridScroll($event)"
+          >
             @for (item of mediaGridItems(); track item.id) {
               <app-media-card
+                cdkDrag
                 [image]="item.picture"
                 [name]="item.name"
                 [size]="null"

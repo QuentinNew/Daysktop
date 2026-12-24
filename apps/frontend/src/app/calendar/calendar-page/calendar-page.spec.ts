@@ -1,6 +1,8 @@
+import { CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideTranslations } from '../../i18n/translations';
 import { CalendarPage } from './calendar-page';
@@ -118,5 +120,80 @@ describe('CalendarPage chat', () => {
       { role: 'user', content: 'Hi' },
       { role: 'user', content: 'Retry' },
     ]);
+  });
+});
+
+describe('CalendarPage media order', () => {
+  let fixture: ComponentFixture<CalendarPage>;
+  let http: HttpTestingController;
+  let page: HTMLElement;
+
+  const now = new Date();
+  const month = { year: now.getFullYear(), month: now.getMonth() + 1 };
+  const media = (id: number, name: string, position: number) => ({
+    id,
+    name,
+    picture: 'x.png',
+    type: 'GAME',
+    zoom: 1,
+    focalX: 50,
+    focalY: 50,
+    createdAt: '',
+    updatedAt: '',
+    months: [{ id, ...month, position }],
+  });
+  const items = [media(1, 'A', 2), media(2, 'B', 0), media(3, 'C', 1)];
+
+  beforeEach(() => {
+    // Missing from jsdom.
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideTranslations()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(CalendarPage);
+    page = fixture.nativeElement;
+    fixture.detectChanges();
+    http.expectOne('/api/media').flush(items);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  const names = () => [...page.querySelectorAll<HTMLImageElement>('app-media-card img')].map(({ alt }) => alt);
+  const dropList = () => fixture.debugElement.query(By.directive(CdkDropList)).injector.get(CdkDropList);
+
+  function moveFirstToLast() {
+    dropList().dropped.emit({ previousIndex: 0, currentIndex: 2 } as CdkDragDrop<unknown>);
+    fixture.detectChanges();
+    return http.expectOne(`/api/media/months/${month.year}/${month.month}`);
+  }
+
+  it('follows the positions of the month', () => {
+    expect(names()).toEqual(['B', 'C', 'A']);
+  });
+
+  it('allows dragging in edit mode only', () => {
+    expect(dropList().disabled).toBe(true);
+
+    page.querySelector<HTMLButtonElement>('.calendar-page__side-panel-header button')!.click();
+    fixture.detectChanges();
+    expect(dropList().disabled).toBe(false);
+  });
+
+  it('shows and saves the new order on drop', () => {
+    const request = moveFirstToLast();
+
+    expect(names()).toEqual(['C', 'A', 'B']);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ mediaIds: [3, 1, 2] });
+  });
+
+  it('puts the media back when saving fails', () => {
+    moveFirstToLast().flush(null, { status: 403, statusText: 'Forbidden' });
+    http.expectOne('/api/media').flush(items);
+    fixture.detectChanges();
+
+    expect(names()).toEqual(['B', 'C', 'A']);
   });
 });

@@ -29,7 +29,7 @@ function media(
     focalY,
     createdAt: date,
     updatedAt: date,
-    months: months.map((month) => ({ id: nextMonthId++, ...MONTHS[month] })),
+    months: months.map((month) => ({ id: nextMonthId++, ...MONTHS[month], position: id })),
   };
 }
 

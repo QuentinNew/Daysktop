@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Put } from '@nestjs/common';
 import { MediaType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MediaService } from './media.service.js';
@@ -24,6 +24,10 @@ interface UpdateMediaBody {
 interface AssignMonthBody {
   year?: unknown;
   month?: unknown;
+}
+
+interface ReorderMonthBody {
+  mediaIds?: unknown;
 }
 
 function parseString(value: unknown, fieldName: string): string {
@@ -79,6 +83,13 @@ function parseMonth(value: unknown): number {
   return month;
 }
 
+function parseIds(value: unknown, fieldName: string): number[] {
+  if (!Array.isArray(value) || !value.every((id) => Number.isInteger(id))) {
+    throw new BadRequestException(`Invalid ${fieldName}`);
+  }
+  return value;
+}
+
 @Controller('media')
 export class MediaController {
   constructor(
@@ -131,6 +142,16 @@ export class MediaController {
       year: parseMonthNumber(body.year, 'year'),
       month: parseMonth(body.month),
     });
+  }
+
+  @Put('months/:year/:month')
+  async reorderMonth(
+    @Param('year', ParseIntPipe) year: number,
+    @Param('month', ParseIntPipe) month: number,
+    @Body() body: ReorderMonthBody,
+  ) {
+    const user = await this.prisma.user.findFirstOrThrow();
+    await this.mediaService.reorderMonth(user.id, year, month, parseIds(body.mediaIds, 'mediaIds'));
   }
 
   @Delete(':id/months/:year/:month')

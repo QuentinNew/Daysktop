@@ -127,6 +127,9 @@ model MediaMonth {
   year    Int
   month   Int
 
+  /// Ascending within the month; numbers may be skipped.
+  position Int
+
   media Media @relation(fields: [mediaId], references: [id], onDelete: Cascade)
 
   @@unique([mediaId, year, month])
