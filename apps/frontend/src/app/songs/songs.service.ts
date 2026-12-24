@@ -24,10 +24,6 @@ function toFormData(input: SongInput, audio: File | null): FormData {
   return form;
 }
 
-export function songAudioUrl(song: Pick<Song, 'id' | 'audioPath'>): string {
-  return `/api/songs/${song.id}/audio?f=${encodeURIComponent(song.audioPath ?? '')}`;
-}
-
 @Injectable({ providedIn: 'root' })
 export class SongsService {
   private readonly http = inject(HttpClient);

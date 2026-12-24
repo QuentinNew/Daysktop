@@ -60,6 +60,10 @@
                 {
                   "replace": "src/app/preview-providers.ts",
                   "with": "src/preview/preview-providers.ts"
+                },
+                {
+                  "replace": "src/app/songs/song-audio-url.ts",
+                  "with": "src/preview/song-audio-url.ts"
                 }
               ]
             }

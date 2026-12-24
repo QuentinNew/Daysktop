@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { SettingsService } from '../settings/settings.service';
 import { Song } from './song.model';
-import { songAudioUrl } from './songs.service';
+import { songAudioUrl } from './song-audio-url';
 
 export const FADE_OUT_MS = 300;
 export const FADE_IN_MS = 600;
