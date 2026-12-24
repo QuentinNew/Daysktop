@@ -37,7 +37,7 @@ describe('PreviewBackend', () => {
 
     expect(new Set(dates).size).toBe(dates.length);
     expect(dates).toEqual([...dates].sort().reverse());
-    expect(dates[0]).toBe('2026-12-31T00:00:00.000Z');
+    expect(dates[0]).toBe('2027-01-01T00:00:00.000Z');
   });
 
   it('searches by keyword and activities', async () => {

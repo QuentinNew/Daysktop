@@ -8,11 +8,7 @@ type Day = [
   note: string | null,
 ];
 
-const JANUARY: Day[] = [
-  ['01-01', 'good', ['rest', 'friends', 'grateful'], 'Woke up at noon on Sam\'s couch with confetti in my hair. New year, new diary. One resolution: write something every day.'],
-];
-
-const OCTOBER: Day[] = [
+const OCTOBER_2026: Day[] = [
   ['10-01', 'stressed', ['moving', 'anxious', 'call'], "Two days before the move and half my life is still not in a box. Mum called to ask if I had labelled everything. I have labelled one box. It says 'stuff'."],
   ['10-02', 'okay', ['moving', 'exhausted', 'friends'], 'Last evening in the old flat. Sam came over, we ate pizza on the floor because the table was already taken apart. Strange to hear the rooms echo.'],
   ['10-03', 'proud', ['moving', 'friends', 'family', 'sunny'], 'I moved out! Four trips, one van, zero broken plates. Lea carried the sofa up three floors and will remind me of it until I die.'],
@@ -45,7 +41,7 @@ const OCTOBER: Day[] = [
   ['10-31', 'radiant', ['park', 'friends', 'excited'], 'Halloween at the theme park with Sam, Noah and Lea! Six roller coasters, the big wooden one twice, the last ride in the dark and the fog. My voice is gone. Best day since the move.'],
 ];
 
-const NOVEMBER: Day[] = [
+const NOVEMBER_2026: Day[] = [
   ['11-01', 'good', ['rest', 'plants'], 'Everything hurts, mostly my neck. Watered Gerald, ate leftover sweets, did not go outside. No regrets.'],
   ['11-02', 'okay', ['office', 'rainy'], 'It has been raining since the weekend. My shoes have given up.'],
   ['11-03', 'good', ['remote', 'series'], 'Started Arcane because everyone at work kept insisting. They were right, every frame could be on my wall.'],
@@ -76,7 +72,7 @@ const NOVEMBER: Day[] = [
   ['11-30', 'okay', ['remote', 'running'], 'Cold run, blue sky, ears frozen. Repotted the two survivors of the storm and moved them inside.'],
 ];
 
-const DECEMBER: Day[] = [
+const DECEMBER_2026: Day[] = [
   ['12-01', 'good', ['office', 'decorating', 'gifts'], 'Opened the first door of the advent calendar at 7 in the morning like an adult. Started the gift list: five people, two ideas.'],
   ['12-02', 'stressed', ['remote', 'games', 'frustrated'], 'Started Celeste. I died 214 times in one evening and the game says I should be proud of that.'],
   ['12-03', 'okay', ['office', 'rainy'], 'Secret Santa at work: I got the one person I have never talked to.'],
@@ -109,15 +105,23 @@ const DECEMBER: Day[] = [
   ['12-31', 'radiant', ['party', 'friends', 'grateful'], 'Eleven people, six chairs, one very decorated monstera. In October this flat was an echo and a box labelled "stuff". Happy new year, Alex. You did well.'],
 ];
 
-export const ENTRIES: Entry[] = [...JANUARY, ...OCTOBER, ...NOVEMBER, ...DECEMBER]
-  .map(
-    ([date, mood, activities, note], index): Entry => ({
-      id: index + 1,
-      localDate: `2026-${date}T00:00:00.000Z`,
-      note,
-      isFavorite: false,
-      mood: MOOD[mood],
-      activities: activities.map((key) => ACTIVITY[key]),
-    }),
-  )
+const JANUARY_2027: Day[] = [
+  ['01-01', 'good', ['rest', 'friends', 'grateful'], 'Woke up at noon with confetti in my hair, Sam asleep on the couch and a party hat on Gerald. One resolution: keep writing something every day.'],
+];
+
+function toEntries(year: number, days: Day[]): Omit<Entry, 'id'>[] {
+  return days.map(([date, mood, activities, note]) => ({
+    localDate: `${year}-${date}T00:00:00.000Z`,
+    note,
+    isFavorite: false,
+    mood: MOOD[mood],
+    activities: activities.map((key) => ACTIVITY[key]),
+  }));
+}
+
+export const ENTRIES: Entry[] = [
+  ...toEntries(2026, [...OCTOBER_2026, ...NOVEMBER_2026, ...DECEMBER_2026]),
+  ...toEntries(2027, JANUARY_2027),
+]
+  .map((entry, index) => ({ id: index + 1, ...entry }))
   .reverse();
