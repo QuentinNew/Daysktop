@@ -3,7 +3,7 @@ import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inje
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Subject, Subscription, startWith, switchMap } from 'rxjs';
+import { EMPTY, Subject, Subscription, catchError, finalize, startWith, switchMap } from 'rxjs';
 import { EntriesService } from '../../entries/entries.service';
 import { EntryViewModel, toEntryViewModel } from '../../entries/entry-view-model';
 import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
@@ -156,7 +156,8 @@ export class CalendarPage {
   private readonly loadedMedia = toSignal(
     this.mediaRefresh$.pipe(
       startWith(undefined),
-      switchMap(() => this.mediaService.list()),
+      // An uncaught error would end the stream and break the page.
+      switchMap(() => this.mediaService.list().pipe(catchError(() => EMPTY))),
     ),
     { initialValue: [] },
   );
@@ -188,6 +189,8 @@ export class CalendarPage {
       .subscribe(() => this.mediaRefresh$.next());
   }
 
+  protected readonly savingMediaOrder = signal(false);
+
   protected reorderMedia({ previousIndex, currentIndex }: CdkDragDrop<unknown>): void {
     if (previousIndex === currentIndex) {
       return;
@@ -207,12 +210,16 @@ export class CalendarPage {
         ),
       })),
     );
-    this.mediaService.reorderMonth(year, month, ids).subscribe({
-      error: () => {
-        this.media.set(previous);
-        this.mediaRefresh$.next();
-      },
-    });
+    this.savingMediaOrder.set(true);
+    this.mediaService
+      .reorderMonth(year, month, ids)
+      .pipe(finalize(() => this.savingMediaOrder.set(false)))
+      .subscribe({
+        error: () => {
+          this.media.set(previous);
+          this.mediaRefresh$.next();
+        },
+      });
   }
 
   protected readonly mediaGridScrollProgress = signal(0);

@@ -52,7 +52,7 @@
             #mediaGrid
             cdkDropList
             cdkDropListOrientation="mixed"
-            [cdkDropListDisabled]="!mediaEditMode()"
+            [cdkDropListDisabled]="!mediaEditMode() || savingMediaOrder()"
             (cdkDropListDropped)="reorderMedia($event)"
             (scroll)="onMediaGridScroll($event)"
           >

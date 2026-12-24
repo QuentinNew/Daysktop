@@ -189,6 +189,28 @@ describe('CalendarPage media order', () => {
     expect(request.request.body).toEqual({ mediaIds: [3, 1, 2] });
   });
 
+  it('blocks dragging until the previous order is saved', () => {
+    page.querySelector<HTMLButtonElement>('.calendar-page__side-panel-header button')!.click();
+    const request = moveFirstToLast();
+    expect(dropList().disabled).toBe(true);
+
+    request.flush(null);
+    fixture.detectChanges();
+    expect(dropList().disabled).toBe(false);
+  });
+
+  it('keeps the media and later refreshes when reloading fails too', () => {
+    moveFirstToLast().flush(null, { status: 500, statusText: 'Error' });
+    http.expectOne('/api/media').flush(null, { status: 500, statusText: 'Error' });
+    fixture.detectChanges();
+    expect(names()).toEqual(['B', 'C', 'A']);
+
+    moveFirstToLast().flush(null, { status: 500, statusText: 'Error' });
+    http.expectOne('/api/media').flush([items[0]]);
+    fixture.detectChanges();
+    expect(names()).toEqual(['A']);
+  });
+
   it('puts the media back when saving fails', () => {
     moveFirstToLast().flush(null, { status: 403, statusText: 'Forbidden' });
     http.expectOne('/api/media').flush(items);
