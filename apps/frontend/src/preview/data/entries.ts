@@ -107,6 +107,28 @@ const DECEMBER_2026: Day[] = [
 
 const JANUARY_2027: Day[] = [
   ['01-01', 'good', ['rest', 'friends', 'grateful'], 'Woke up at noon with confetti in my hair, Sam asleep on the couch and a party hat on Gerald. One resolution: keep writing something every day.'],
+  ['01-02', 'good', ['cleaning', 'plants', 'cooking'], 'Found glitter in the butter. Cleaned everything else and decided the butter was festive.'],
+  ['01-03', 'okay', ['rest', 'reading'], 'Took the tree down. The room looks enormous and a bit sad. Started Project Hail Mary to fill the evening and forgot to eat.'],
+  ['01-04', 'stressed', ['office', 'exhausted'], 'Back to work. It took me three tries to remember my password and one coffee to remember my job.'],
+  ['01-05', 'good', ['office', 'games'], 'Priya made me install Balatro "for five minutes". It is now one in the morning and I dream in poker hands.'],
+  ['01-06', 'proud', ['remote', 'project', 'excited'], 'First pull request from a stranger on the diary app! They fixed a typo. Three months ago, that was me.'],
+  ['01-07', 'angry', ['office', 'frustrated', 'rainy'], 'Somebody deployed on top of my work without telling me and I spent the day putting it back. I wrote a very long message, deleted it, and wrote a short one.'],
+  ['01-08', 'good', ['office', 'grateful'], 'The short message worked. We talked, they brought pastries, and we now have a rule about deployments. Pastries are not part of the rule, sadly.'],
+  ['01-09', 'radiant', ['walk', 'friends', 'excited'], 'SNOW! Real snow, all night. Sledging in the park with Sam and Noah on a baking tray. It is no longer a baking tray.'],
+  ['01-10', 'good', ['reading', 'rest', 'plants'], 'White garden, hot tea. Read a hundred pages of Project Hail Mary in one go. I would do anything for Rocky.'],
+  ['01-11', 'down', ['office', 'stormy', 'exhausted'], 'The snow turned into grey soup. Slipped twice on the way to work, once in front of the whole tram.'],
+  ['01-12', 'okay', ['remote', 'cooking'], 'Shoulder still blue from yesterday. Made lentils and felt sorry for myself in a very organised way.'],
+  ['01-13', 'good', ['office', 'series'], 'First two episodes of Blue Eye Samurai. Every fight looks like a painting that hates you. I meant to watch only one.'],
+  ['01-14', 'stressed', ['office', 'anxious'], 'Priya is on holiday and I am the one people come to with questions. I knew the answer to half of them. The other half got a confident "let me check".'],
+  ['01-15', 'proud', ['office', 'grateful'], 'Fixed a production bug on my own, with nobody to ask. My hands were cold but the fix was right.'],
+  ['01-16', 'good', ['climbing', 'friends'], 'Back to the climbing gym after three weeks of cheese. The red route has not forgotten me, but my arms have forgotten the red route.'],
+  ['01-17', 'radiant', ['games', 'friends', 'party'], 'Started Baldur\'s Gate 3 with Sam on the couch. Three hours to create our characters, then we talked to a squirrel and it went badly.'],
+  ['01-18', 'okay', ['office', 'rainy'], null],
+  ['01-19', 'good', ['remote', 'decorating', 'plants'], 'Put up a shelf just for plants. Gerald has neighbours now: a fern and the two survivors of the storm. He seems fine with it.'],
+  ['01-20', 'angry', ['frustrated', 'call'], 'The landlord wants to raise the rent "because of the new heating". The heating he took two months to repair. I laughed, and then I did not.'],
+  ['01-21', 'proud', ['call', 'grateful'], 'Read the law, wrote a letter, and Lea removed the word "sorry" from it, twice. The rent is not going up.'],
+  ['01-22', 'good', ['office', 'theatre', 'friends'], 'Theatre with Noah after work, a play with only two chairs and one actor. I have six chairs and I am not half as interesting.'],
+  ['01-23', 'radiant', ['park', 'friends', 'excited', 'project'], 'Booked our spring trip to a theme park with eleven roller coasters! Then opened the diary app and read October again. I would not change much. Maybe the shower curtain.'],
 ];
 
 function toEntries(year: number, days: Day[]): Omit<Entry, 'id'>[] {

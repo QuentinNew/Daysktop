@@ -1,6 +1,11 @@
 import { Media, MediaType } from '../../app/media/media.model';
 
-const MONTH_IDS = { october: 10, november: 11, december: 12 };
+const MONTHS = {
+  october: { year: 2026, month: 10 },
+  november: { year: 2026, month: 11 },
+  december: { year: 2026, month: 12 },
+  january: { year: 2027, month: 1 },
+};
 
 let nextMonthId = 1;
 
@@ -10,7 +15,7 @@ function media(
   type: MediaType,
   picture: string,
   addedOn: string,
-  months: (keyof typeof MONTH_IDS)[],
+  months: (keyof typeof MONTHS)[],
   focalY = 50,
 ): Media {
   const date = `${addedOn}T20:00:00.000Z`;
@@ -24,7 +29,7 @@ function media(
     focalY,
     createdAt: date,
     updatedAt: date,
-    months: months.map((month) => ({ id: nextMonthId++, year: 2026, month: MONTH_IDS[month] })),
+    months: months.map((month) => ({ id: nextMonthId++, ...MONTHS[month] })),
   };
 }
 
@@ -36,4 +41,8 @@ export const MEDIA: Media[] = [
   media(5, 'Hades', 'GAME', 'https://upload.wikimedia.org/wikipedia/en/c/cc/Hades_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original', '2026-11-07', ['november']),
   media(6, 'Celeste', 'GAME', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Celeste_box_art_full.png/960px-Celeste_box_art_full.png?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail', '2026-12-02', ['december'], 0),
   media(7, 'Silksong', 'GAME', 'https://upload.wikimedia.org/wikipedia/en/0/05/Silksong.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled', '2026-12-06', ['december']),
+  media(8, 'Project Hail Mary', 'OTHER', 'https://upload.wikimedia.org/wikipedia/en/a/ad/Project_Hail_Mary%2C_First_Edition_Cover_%282021%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', '2027-01-03', ['january']),
+  media(9, 'Balatro', 'GAME', 'https://upload.wikimedia.org/wikipedia/en/8/89/Balatro_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', '2027-01-05', ['january']),
+  media(10, 'Blue Eye Samurai', 'SERIE', 'https://upload.wikimedia.org/wikipedia/en/9/93/Blue_Eye_Samurai_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', '2027-01-13', ['january'], 0),
+  media(11, 'Baldur\'s Gate 3', 'GAME', 'https://upload.wikimedia.org/wikipedia/en/1/12/Baldur%27s_Gate_3_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', '2027-01-17', ['january'], 0),
 ];
