@@ -54,6 +54,14 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "preview": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/preview-providers.ts",
+                  "with": "src/preview/preview-providers.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -69,6 +77,9 @@
             },
             "development": {
               "buildTarget": "frontend:build:development"
+            },
+            "preview": {
+              "buildTarget": "frontend:build:development,preview"
             }
           },
           "defaultConfiguration": "development"
