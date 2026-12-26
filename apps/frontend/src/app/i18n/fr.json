@@ -66,7 +66,7 @@
     "noNote": "Aucune note pour ce jour",
     "notFound": "Aucune entrée trouvée.",
     "searchPlaceholder": "rechercher",
-    "withPictures": "Uniquement les jours avec photos"
+    "withPictures": "Avec image"
   },
   "fileUploader": {
     "bytes": "{{size}} o",
