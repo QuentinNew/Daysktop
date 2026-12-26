@@ -25,7 +25,7 @@
                   [selected]="cell.selected"
                   (click)="selectDay(cell.date)"
                 />
-              } @else if (cell.hasPictures) {
+              } @else if (cell.pictureCount > 0) {
                 <button
                   type="button"
                   class="calendar__empty-mood calendar__empty-mood--button"
@@ -36,11 +36,11 @@
               } @else {
                 <div class="calendar__empty-mood"></div>
               }
-              @if (cell.hasPictures) {
+              @if (cell.pictureCount > 0) {
                 <img
                   class="calendar__pictures"
                   [class.calendar__pictures--selected]="cell.selected"
-                  src="pictures-stack.svg"
+                  [src]="cell.pictureCount === 1 ? 'picture-single.svg' : 'pictures-stack.svg'"
                   [alt]="'calendar.hasPictures' | translate"
                 />
               }

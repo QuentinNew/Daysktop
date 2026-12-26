@@ -348,6 +348,10 @@ describe('CalendarPage pictures', () => {
   it('marks the days with pictures and shows those of the day below its entry', () => {
     open();
     expect(daysWithIcon()).toEqual(['10', '12']);
+    expect([...page.querySelectorAll('.calendar__pictures')].map((icon) => icon.getAttribute('src'))).toEqual([
+      'pictures-stack.svg',
+      'picture-single.svg',
+    ]);
     expect(sources()).toEqual(['/api/pictures/2/file', '/api/pictures/3/file']);
     expect(page.querySelector('app-entry + app-picture-grid')).not.toBeNull();
     expect(page.querySelector('.picture-grid__date-tab')).toBeNull();

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+  <!-- The middle of the drawing is the middle of the mood. -->
+  <clipPath id="photo"><rect x="-8.5" y="-6.5" width="17" height="13" /></clipPath>
+  <g transform="translate(45 46) rotate(12)">
+    <rect x="-10" y="-8" width="20" height="16" rx="1" fill="#ffffff" stroke="#000000" stroke-opacity="0.3" stroke-width="0.5" />
+    <g clip-path="url(#photo)">
+      <rect x="-8.5" y="-6.5" width="17" height="13" fill="#85b7eb" />
+      <circle cx="4" cy="-3" r="1.8" fill="#faeeda" />
+      <path d="M-8.5 4l5.5-7 4.5 5 3-3 4 4v4h-17z" fill="#0c447c" />
+      <rect x="-8.5" y="3.5" width="17" height="3" fill="#3b6d11" />
+    </g>
+  </g>
+</svg>

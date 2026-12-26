@@ -385,7 +385,10 @@ export class CalendarPage {
     }
     return byDay;
   });
-  protected readonly pictureDates = computed(() => new Set(this.picturesByDay().keys()));
+  private readonly pictureDates = computed(() => new Set(this.picturesByDay().keys()));
+  protected readonly pictureCounts = computed(
+    () => new Map([...this.picturesByDay()].map(([day, pictures]) => [day, pictures.length])),
+  );
 
   protected readonly selectedPictures = computed(() => {
     const day = this.selectedDay();

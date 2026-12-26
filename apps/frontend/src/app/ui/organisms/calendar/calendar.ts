@@ -17,7 +17,7 @@ interface DayCell {
   moods: MoodSlice[];
   dimmed: boolean;
   selected: boolean;
-  hasPictures: boolean;
+  pictureCount: number;
 }
 
 export function dateKey(date: Date): string {
@@ -45,8 +45,8 @@ export class Calendar {
   readonly entries = input<CalendarEntry[]>([]);
   readonly highlightedDates = input<ReadonlySet<string> | null>(null);
   readonly selectedDate = input<Date | null>(null);
-  /** Days with pictures, as `yyyy-mm-dd`. */
-  readonly pictureDates = input<ReadonlySet<string>>(new Set());
+  /** Number of pictures by day, as `yyyy-mm-dd`. */
+  readonly pictureCounts = input<ReadonlyMap<string, number>>(new Map());
   readonly width = input(420);
 
   readonly dateChange = output<Date>();
@@ -82,7 +82,7 @@ export class Calendar {
       const key = dateKey(cellDate);
       const dimmed = highlightedDates !== null && !highlightedDates.has(key);
       const selected = selectedDate !== null && this.isSameDay(selectedDate, cellDate);
-      cells.push({ date: cellDate, day, moods, dimmed, selected, hasPictures: this.pictureDates().has(key) });
+      cells.push({ date: cellDate, day, moods, dimmed, selected, pictureCount: this.pictureCounts().get(key) ?? 0 });
     }
 
     while (cells.length < DAYS_PER_WEEK * WEEKS_PER_GRID) {
