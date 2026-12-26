@@ -30,7 +30,8 @@ app-picture-grid {
   position: fixed;
   right: 24px;
   bottom: 24px;
-  z-index: 10;
+  // Above the menubar, which takes the clicks on the full width.
+  z-index: 20;
   padding: 12px 16px;
   border-radius: 8px;
   background: var(--mat-sys-secondary);
