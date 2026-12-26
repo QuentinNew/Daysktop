@@ -393,10 +393,10 @@ export class CalendarPage {
       data: { pictures: this.selectedPictures(), index },
       panelClass: 'picture-viewer-dialog-panel',
       backdropClass: 'picture-viewer-dialog-backdrop',
-      width: '100vw',
-      maxWidth: '100vw',
-      height: '100dvh',
-      maxHeight: '100dvh',
+      width: '100%',
+      maxWidth: '100%',
+      height: '100%',
+      maxHeight: '100%',
       autoFocus: 'dialog',
     });
   }

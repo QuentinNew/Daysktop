@@ -117,11 +117,11 @@ describe('PictureViewerDialog', () => {
     expect(playback.resume).not.toHaveBeenCalled();
   });
 
-  it('closes with a click around the picture, not on it', () => {
+  it('closes with the button, not with a click around the picture', () => {
     open([picture(1)]);
-    page.querySelector<HTMLElement>('.picture-viewer__media')!.click();
-    expect(close).not.toHaveBeenCalled();
     page.querySelector<HTMLElement>('.picture-viewer__stage')!.click();
+    expect(close).not.toHaveBeenCalled();
+    click('Close');
     expect(close).toHaveBeenCalled();
   });
 });

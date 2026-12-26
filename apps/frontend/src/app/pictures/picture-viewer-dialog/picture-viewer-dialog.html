@@ -1,5 +1,5 @@
 <div class="picture-viewer">
-  <div class="picture-viewer__stage" #stage (click)="$event.target === stage && close()">
+  <div class="picture-viewer__stage">
     @if (failed()) {
       <p class="picture-viewer__error" role="alert">
         {{ (picture().type === 'VIDEO' ? 'pictures.videoFailed' : 'pictures.imageFailed') | translate }}
