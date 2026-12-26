@@ -6,18 +6,19 @@
 .picture-viewer {
   position: relative;
   height: 100%;
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  display: flex;
   color: var(--mat-sys-on-secondary);
   font: var(--mat-sys-body-medium);
 }
 
 .picture-viewer__info {
-  padding: 12px 0 0 24px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 264px;
+  padding: 72px 8px 0 24px;
 
   dl {
-    margin: 16px 0;
+    margin: 0 0 16px;
   }
 
   dt {
@@ -31,12 +32,10 @@
   }
 }
 
-.picture-viewer__position {
-  line-height: 40px;
-}
-
 .picture-viewer__main {
   position: relative;
+  flex: 1;
+  min-width: 0;
   min-height: 0;
 }
 
@@ -46,11 +45,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  // Keeps the buttons off the picture.
-  padding: 64px 72px 24px;
+  // Keeps the position off the controls of a video.
+  padding: 16px 16px 40px;
+  container-type: size;
 }
 
 .picture-viewer__media {
+  // As large as possible without empty bands, where a click closes the viewer.
+  width: min(100cqw, 100cqh * var(--ratio));
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
@@ -60,10 +62,16 @@
   color: inherit;
 }
 
-.picture-viewer__close {
+.picture-viewer__position {
   position: absolute;
-  top: 12px;
-  right: 16px;
+  right: 24px;
+  bottom: 0;
+  line-height: 40px;
+}
+
+.picture-viewer__button {
+  position: absolute;
+  top: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -72,17 +80,25 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: none;
+  background: rgba(0, 0, 0, 0.6);
   color: inherit;
   cursor: pointer;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(64, 64, 64, 0.8);
   }
 
   &:focus-visible {
     outline: 2px solid var(--mat-sys-primary);
   }
+}
+
+.picture-viewer__info-toggle {
+  left: 24px;
+}
+
+.picture-viewer__close {
+  right: 24px;
 }
 
 .picture-viewer__previous,
@@ -92,24 +108,20 @@
 }
 
 .picture-viewer__previous {
-  left: 16px;
+  left: 24px;
 }
 
 .picture-viewer__next {
-  right: 16px;
+  right: 24px;
 }
 
 @media (max-width: 900px) {
   .picture-viewer {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    flex-direction: column;
   }
 
   .picture-viewer__info {
-    padding-right: 64px;
-  }
-
-  .picture-viewer__stage {
-    padding-top: 24px;
+    width: auto;
+    padding-right: 24px;
   }
 }

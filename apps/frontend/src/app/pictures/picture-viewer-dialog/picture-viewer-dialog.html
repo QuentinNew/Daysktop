@@ -1,19 +1,20 @@
 <div class="picture-viewer">
-  <div class="picture-viewer__info">
-    <span class="picture-viewer__position">{{ index() + 1 }} / {{ pictures.length }}</span>
-    <dl>
-      <dt>{{ 'common.name' | translate }}</dt>
-      <dd>{{ picture().name }}</dd>
-      <dt>{{ 'pictures.folder' | translate }}</dt>
-      <dd>{{ picture().folder }}</dd>
-      <dt>{{ 'pictures.date' | translate }}</dt>
-      <dd>{{ date() }}</dd>
-    </dl>
-    <app-button (click)="openFolder()">
-      <app-icon name="folder-open" />
-      {{ 'pictures.openFolder' | translate }}
-    </app-button>
-  </div>
+  @if (showsInfo()) {
+    <div class="picture-viewer__info">
+      <dl>
+        <dt>{{ 'common.name' | translate }}</dt>
+        <dd>{{ picture().name }}</dd>
+        <dt>{{ 'pictures.folder' | translate }}</dt>
+        <dd>{{ picture().folder }}</dd>
+        <dt>{{ 'pictures.date' | translate }}</dt>
+        <dd>{{ date() }}</dd>
+      </dl>
+      <app-button (click)="openFolder()">
+        <app-icon name="folder-open" />
+        {{ 'pictures.openFolder' | translate }}
+      </app-button>
+    </div>
+  }
 
   <div class="picture-viewer__main">
     <div class="picture-viewer__stage" #stage (click)="$event.target === stage && close()">
@@ -24,21 +25,32 @@
       } @else {
         @for (picture of [picture()]; track picture.id) {
           @if (picture.type === 'IMAGE') {
-            <img class="picture-viewer__media" [src]="fileUrl(picture)" [alt]="picture.name" (error)="failed.set(true)" />
+            <img
+              class="picture-viewer__media"
+              #image
+              [style.--ratio]="ratio()"
+              [src]="fileUrl(picture)"
+              [alt]="picture.name"
+              (load)="ratio.set(image.naturalWidth / image.naturalHeight)"
+              (error)="failed.set(true)"
+            />
           } @else {
             <video
               class="picture-viewer__media"
               #video
+              [style.--ratio]="ratio()"
               [src]="fileUrl(picture)"
               controls
               (play)="suspendMusic()"
-              (loadedmetadata)="checkVideo(video)"
+              (loadedmetadata)="onVideoLoaded(video)"
               (error)="failed.set(true)"
             ></video>
           }
         }
       }
     </div>
+
+    <span class="picture-viewer__position">{{ index() + 1 }} / {{ pictures.length }}</span>
 
     @if (pictures.length > 1) {
       <app-button class="picture-viewer__previous" [iconOnly]="true" (click)="move(-1)">
@@ -50,7 +62,21 @@
     }
   </div>
 
-  <button type="button" class="picture-viewer__close" [attr.aria-label]="'common.close' | translate" (click)="close()">
+  <button
+    type="button"
+    class="picture-viewer__button picture-viewer__info-toggle"
+    [attr.aria-label]="'pictures.info' | translate"
+    [attr.aria-expanded]="showsInfo()"
+    (click)="showsInfo.set(!showsInfo())"
+  >
+    <app-icon [name]="showsInfo() ? 'chevron-left' : 'chevron-right'" [size]="24" />
+  </button>
+  <button
+    type="button"
+    class="picture-viewer__button picture-viewer__close"
+    [attr.aria-label]="'common.close' | translate"
+    (click)="close()"
+  >
     <app-icon name="x" [size]="24" />
   </button>
 </div>

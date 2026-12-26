@@ -31,6 +31,11 @@ export class PictureViewerDialog implements OnDestroy {
   protected readonly index = signal(this.data.index);
   protected readonly picture = computed(() => this.pictures[this.index()]);
   protected readonly failed = linkedSignal({ source: this.picture, computation: () => false });
+  protected readonly ratio = linkedSignal<Picture, number | undefined>({
+    source: this.picture,
+    computation: () => undefined,
+  });
+  protected readonly showsInfo = signal(false);
 
   protected readonly date = computed(() =>
     new Intl.DateTimeFormat(this.translate.currentLang()!, { dateStyle: 'long', timeZone: 'UTC' }).format(
@@ -70,10 +75,12 @@ export class PictureViewerDialog implements OnDestroy {
     }
   }
 
-  protected checkVideo(video: HTMLVideoElement): void {
+  protected onVideoLoaded(video: HTMLVideoElement): void {
     // With an unsupported video format, some browsers only play the sound.
     if (video.videoWidth === 0) {
       this.failed.set(true);
+    } else {
+      this.ratio.set(video.videoWidth / video.videoHeight);
     }
   }
 
