@@ -11,6 +11,7 @@ import { MediaModule } from './media/media.module.js';
 import { SongsModule } from './songs/songs.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { SettingsModule } from './settings/settings.module.js';
+import { PicturesModule } from './pictures/pictures.module.js';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { SettingsModule } from './settings/settings.module.js';
     SongsModule,
     AiModule,
     SettingsModule,
+    PicturesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

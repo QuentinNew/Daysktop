@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+.picture-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.picture-grid__date-tab {
+  display: block;
+  width: fit-content;
+  // Same place as the date of an entry.
+  margin: -20px auto 16px;
+
+  ::ng-deep .text-tile {
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.1em;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}
+
+.picture-grid__item {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0;
+  border: 3px solid #ffffff;
+  border-radius: 2px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  img,
+  video {
+    display: block;
+    height: 96px;
+    // The width follows the shape of the picture, or this one until it is loaded.
+    aspect-ratio: auto 4 / 3;
+    min-width: 56px;
+    max-width: 100%;
+    object-fit: cover;
+    background: var(--mat-sys-surface-variant);
+  }
+
+  &:hover {
+    transform: scale(1.05);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+  }
+}
+
+.picture-grid__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.8));
+  pointer-events: none;
+}

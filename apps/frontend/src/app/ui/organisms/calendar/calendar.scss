@@ -46,7 +46,39 @@
   background: var(--mat-sys-surface-variant);
 }
 
+.calendar__empty-mood--button {
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: scale(1.08);
+  }
+
+  &.selected {
+    transform: scale(1.2);
+  }
+}
+
 .calendar__day-number {
   font: var(--mat-sys-body-medium);
   color: var(--mat-sys-on-secondary);
+}
+
+.calendar__mood {
+  position: relative;
+  line-height: 0;
+}
+
+.calendar__pictures {
+  position: absolute;
+  inset: -10px;
+  // The mood below gets the clicks.
+  pointer-events: none;
+  transition: transform 0.15s ease;
+}
+
+.calendar__pictures--selected {
+  transform: scale(1.2);
 }

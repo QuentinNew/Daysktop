@@ -51,7 +51,8 @@
     display: none;
   }
 
-  app-entry {
+  app-entry,
+  app-picture-grid {
     flex-shrink: 0;
     max-height: none;
   }

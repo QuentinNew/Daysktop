@@ -1,4 +1,4 @@
-import {Component, inject, signal} from '@angular/core';
+import {Component, inject, signal, viewChild} from '@angular/core';
 import {HttpErrorResponse} from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -14,6 +14,7 @@ import { EntriesService } from '../../entries/entries.service';
 import { openConfirmDialog } from '../../ui/organisms/confirm-dialog/confirm-dialog';
 import { Notification } from '../../ui/organisms/notification/notification';
 import { LlmSettings } from '../llm-settings/llm-settings';
+import { PicturesSettings } from '../pictures-settings/pictures-settings';
 import { SettingsNotification } from '../settings-notification';
 
 const LANGUAGES: SelectOption<Language>[] = [
@@ -23,7 +24,7 @@ const LANGUAGES: SelectOption<Language>[] = [
 
 @Component({
   selector: 'app-settings-page',
-  imports: [TileWithTitle, Button, LlmSettings, Notification, Select, TranslatePipe],
+  imports: [TileWithTitle, Button, LlmSettings, Notification, PicturesSettings, Select, TranslatePipe],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })
@@ -34,6 +35,8 @@ export class SettingsPage {
   private readonly dialog = inject(MatDialog);
   private readonly translate = inject(TranslateService);
   private readonly languageService = inject(LanguageService);
+
+  private readonly picturesSettings = viewChild.required(PicturesSettings);
 
   protected readonly languages = LANGUAGES;
   protected readonly language = this.languageService.current;
@@ -67,6 +70,7 @@ export class SettingsPage {
         this.entriesService.refresh();
         this.languageService.load().subscribe();
         this.notification.set({ variant: 'success', titleKey: 'settings.importSuccessful' });
+        this.picturesSettings().rescanAfterImport();
       },
       error: (error) => this.notification.set({ variant: 'error', titleKey: 'settings.importFailed', subtext: this.errorSubtext(error) }),
     });

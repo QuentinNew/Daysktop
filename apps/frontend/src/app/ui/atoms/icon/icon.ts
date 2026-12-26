@@ -28,7 +28,9 @@ export type IconName =
   | 'device-gamepad-2'
   | 'device-tv'
   | 'dots-circle-horizontal'
-  | 'device-floppy';
+  | 'device-floppy'
+  | 'info-circle'
+  | 'x';
 
 export type ActivityIconName =
   | 'balloon'
@@ -68,6 +70,7 @@ export type ActivityIconName =
   | 'movie'
   | 'palette'
   | 'phone'
+  | 'photo'
   | 'plunger'
   | 'pointer'
   | 'printer'

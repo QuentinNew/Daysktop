@@ -3,9 +3,11 @@
 
   @if (isSearch) {
     <app-text-tile class="search-panel" color="var(--mat-sys-secondary)" [width]="288">
-      <app-entry-search-panel [(keyword)]="searchKeyword" [(activityIds)]="searchActivityIds" />
+      <app-entry-search-panel [(keyword)]="searchKeyword" [(activityIds)]="searchActivityIds" [(withPictures)]="searchWithPictures" />
     </app-text-tile>
   }
+
+  <app-checkbox class="show-pictures" [label]="'entries.showPictures' | translate" [(checked)]="showPictures" />
 
   @if (entryViewModels().length === 0) {
     <p>{{ (isSearch ? 'entries.notFound' : 'entries.empty') | translate }}</p>
@@ -28,7 +30,11 @@
           [moodName]="entry.moodName"
           [activities]="entry.activities"
           [note]="entry.note"
-        />
+        >
+          @if (picturesByEntry().get(entry.id); as pictures) {
+            <app-picture-grid [pictures]="pictures" (pictureSelect)="openPicture(pictures, $event)" />
+          }
+        </app-entry>
       }
       <div #bottomSentinel class="entries__sentinel"></div>
     </div>

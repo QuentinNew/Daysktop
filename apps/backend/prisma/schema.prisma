@@ -26,12 +26,17 @@ model User {
   llmModel   String? @map("llm_model")
   llmApiKey  String? @map("llm_api_key")
 
+  /// Absolute path of the folder whose pictures are shown on the calendar.
+  picturesFolder           String? @map("pictures_folder")
+  extendCalendarToPictures Boolean @default(false) @map("extend_calendar_to_pictures")
+
   entries    Entry[]
   activities Activity[]
   groups     Group[]
   media      Media[]
   songs      Song[]
   songMonths SongMonth[]
+  pictures   Picture[]
 
   @@map("users")
 }
@@ -171,4 +176,26 @@ model SongMonth {
 
   @@unique([userId, year, month])
   @@map("song_months")
+}
+
+enum PictureType {
+  IMAGE
+  VIDEO
+}
+
+/// Result of the last scan of the pictures folder.
+model Picture {
+  id         Int         @id @default(autoincrement())
+  userId     Int         @map("user_id")
+  /// Relative to the pictures folder.
+  path       String
+  type       PictureType
+  /// Local time stored as if it were UTC.
+  takenAt    DateTime    @map("taken_at")
+  modifiedAt DateTime    @map("modified_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, path])
+  @@map("pictures")
 }

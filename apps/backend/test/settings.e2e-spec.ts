@@ -30,23 +30,35 @@ describe('Settings (e2e)', () => {
     userId = (await prisma.user.create({ data: { username: 'default' } })).id;
   });
 
-  it('autoplays the music by default', async () => {
-    expect((await api().get('/api/settings')).body).toEqual({ language: null, musicAutoplay: true });
+  it('autoplays the music and keeps the months of the journal by default', async () => {
+    expect((await api().get('/api/settings')).body).toEqual({
+      language: null,
+      musicAutoplay: true,
+      extendCalendarToPictures: false,
+    });
   });
 
-  it('saves each setting without changing the other', async () => {
+  it('saves each setting without changing the others', async () => {
     await api().patch('/api/settings').send({ language: 'fr' }).expect(200);
+    await api().patch('/api/settings').send({ extendCalendarToPictures: true }).expect(200);
     await api().patch('/api/settings').send({ musicAutoplay: false }).expect(200);
 
-    expect((await api().get('/api/settings')).body).toEqual({ language: 'fr', musicAutoplay: false });
+    expect((await api().get('/api/settings')).body).toEqual({
+      language: 'fr',
+      musicAutoplay: false,
+      extendCalendarToPictures: true,
+    });
   });
 
-  it.each([{ language: 'de' }, { language: null }, { musicAutoplay: 'false' }, { musicAutoplay: null }])(
-    'rejects %o',
-    async (body) => {
-      await api().patch('/api/settings').send(body).expect(400);
-    },
-  );
+  it.each([
+    { language: 'de' },
+    { language: null },
+    { musicAutoplay: 'false' },
+    { musicAutoplay: null },
+    { extendCalendarToPictures: 'true' },
+  ])('rejects %o', async (body) => {
+    await api().patch('/api/settings').send(body).expect(400);
+  });
 
   it('restores musicAutoplay from a backup, and keeps it when the backup has none', async () => {
     const importService = app.get(ImportService);
@@ -55,9 +67,9 @@ describe('Settings (e2e)', () => {
     await api().patch('/api/settings').send({ musicAutoplay: true });
 
     await importService.importDaylioBackup({ ...backup, settings: { language: 'fr' } }, userId);
-    expect((await api().get('/api/settings')).body).toEqual({ language: 'fr', musicAutoplay: true });
+    expect((await api().get('/api/settings')).body).toMatchObject({ language: 'fr', musicAutoplay: true });
 
     await importService.importDaylioBackup(backup, userId);
-    expect((await api().get('/api/settings')).body).toEqual({ language: 'fr', musicAutoplay: false });
+    expect((await api().get('/api/settings')).body).toMatchObject({ language: 'fr', musicAutoplay: false });
   });
 });
