@@ -15,8 +15,10 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { combineLatest, debounceTime, switchMap } from 'rxjs';
+import { Observable, catchError, combineLatest, debounceTime, map, of, switchMap } from 'rxjs';
+import { PicturesService } from '../../pictures/pictures.service';
 import { EntriesService } from '../entries.service';
+import { Entry } from '../entry.model';
 import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
 import { EntriesMonthSelector } from '../../ui/organisms/entries-month-selector/entries-month-selector';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
@@ -31,10 +33,11 @@ const MAX_RENDERED = 60;
 const ENTRY_TOP_OFFSET = 32;
 const SEARCH_DEBOUNCE_MS = 300;
 
-function parseSearchParams(params: ParamMap): { keyword: string; activityIds: number[] } {
+function parseSearchParams(params: ParamMap): { keyword: string; activityIds: number[]; withPictures: boolean } {
   return {
     keyword: params.get('keyword') ?? '',
     activityIds: params.get('activities')?.split(',').map((id) => Number(id)) ?? [],
+    withPictures: params.has('pictures'),
   };
 }
 
@@ -46,6 +49,7 @@ function parseSearchParams(params: ParamMap): { keyword: string; activityIds: nu
 })
 export class EntriesList {
   private readonly entriesService = inject(EntriesService);
+  private readonly picturesService = inject(PicturesService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
@@ -55,10 +59,12 @@ export class EntriesList {
   protected readonly entries = toSignal(
     this.route.queryParamMap.pipe(
       switchMap((params) => {
-        const { keyword, activityIds } = parseSearchParams(params);
-        return keyword || activityIds.length > 0
-          ? this.entriesService.search({ keyword, activityIds })
-          : this.entriesService.list();
+        const { keyword, activityIds, withPictures } = parseSearchParams(params);
+        const entries$ =
+          keyword || activityIds.length > 0
+            ? this.entriesService.search({ keyword, activityIds })
+            : this.entriesService.list();
+        return withPictures ? this.keepDaysWithPictures(entries$) : entries$;
       }),
     ),
     { initialValue: [] },
@@ -70,6 +76,7 @@ export class EntriesList {
   private readonly initialSearch = parseSearchParams(this.route.snapshot.queryParamMap);
   protected readonly searchKeyword = signal(this.initialSearch.keyword);
   protected readonly searchActivityIds = signal(this.initialSearch.activityIds);
+  protected readonly searchWithPictures = signal(this.initialSearch.withPictures);
 
   // Only entries in [windowStart, windowEnd) are rendered.
   private readonly windowStart = signal(0);
@@ -95,12 +102,13 @@ export class EntriesList {
       combineLatest([
         toObservable(this.searchKeyword).pipe(debounceTime(SEARCH_DEBOUNCE_MS)),
         toObservable(this.searchActivityIds),
+        toObservable(this.searchWithPictures),
       ])
         .pipe(takeUntilDestroyed())
-        .subscribe(([keyword, activityIds]) =>
+        .subscribe(([keyword, activityIds, withPictures]) =>
           this.router.navigate([], {
             relativeTo: this.route,
-            queryParams: toSearchQueryParams(keyword, activityIds),
+            queryParams: toSearchQueryParams(keyword, activityIds, withPictures),
             replaceUrl: true,
           }),
         );
@@ -180,6 +188,15 @@ export class EntriesList {
     const total = this.entryViewModels().length;
     this.scrollProgress.set(total > 1 ? index / (total - 1) : 0);
     this.jumpToIndex(index);
+  }
+
+  private keepDaysWithPictures(entries$: Observable<Entry[]>): Observable<Entry[]> {
+    return combineLatest([entries$, this.picturesService.list().pipe(catchError(() => of([])))]).pipe(
+      map(([entries, pictures]) => {
+        const days = new Set(pictures.map(({ takenAt }) => takenAt.slice(0, 10)));
+        return entries.filter(({ localDate }) => days.has(localDate.slice(0, 10)));
+      }),
+    );
   }
 
   private jumpToIndex(index: number): void {

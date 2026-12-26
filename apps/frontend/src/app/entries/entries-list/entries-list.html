@@ -3,7 +3,7 @@
 
   @if (isSearch) {
     <app-text-tile class="search-panel" color="var(--mat-sys-secondary)" [width]="288">
-      <app-entry-search-panel [(keyword)]="searchKeyword" [(activityIds)]="searchActivityIds" />
+      <app-entry-search-panel [(keyword)]="searchKeyword" [(activityIds)]="searchActivityIds" [(withPictures)]="searchWithPictures" />
     </app-text-tile>
   }
 

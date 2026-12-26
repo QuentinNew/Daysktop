@@ -308,12 +308,15 @@ export class CalendarPage {
 
   protected readonly selectedActivityIds = signal<number[]>([]);
   protected readonly searchKeyword = signal('');
+  protected readonly searchWithPictures = signal(false);
 
   protected readonly highlightedDates = computed<ReadonlySet<string> | null>(() => {
     const activityIds = this.selectedActivityIds();
     const keyword = this.searchKeyword().trim().toLowerCase();
+    const withPictures = this.searchWithPictures();
     if (activityIds.length === 0 && keyword === '') {
-      return null;
+      // Includes the days without an entry.
+      return withPictures ? this.pictureDates() : null;
     }
 
     const matching = new Set<string>();
@@ -322,8 +325,9 @@ export class CalendarPage {
       const matchesActivities =
         activityIds.length === 0 ||
         activityIds.every((id) => entry.activities.some((activity) => activity.id === id));
-      if (matchesKeyword && matchesActivities) {
-        matching.add(entry.localDate.slice(0, 10));
+      const day = entry.localDate.slice(0, 10);
+      if (matchesKeyword && matchesActivities && (!withPictures || this.pictureDates().has(day))) {
+        matching.add(day);
       }
     }
     return matching;

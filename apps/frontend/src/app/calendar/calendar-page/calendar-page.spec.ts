@@ -370,6 +370,21 @@ describe('CalendarPage pictures', () => {
     expect(page.querySelector('.calendar__empty-mood--button')!.closest('.calendar__cell--dimmed')).not.toBeNull();
   });
 
+  it('keeps the days with pictures, even without entry, unless a keyword or an activity is searched too', () => {
+    open();
+    const undimmedDays = () =>
+      [...page.querySelectorAll('.calendar__cell:not(.calendar__cell--dimmed) .calendar__day-number')].map((day) =>
+        day.textContent!.trim(),
+      );
+    fixture.componentInstance['searchWithPictures'].set(true);
+    fixture.detectChanges();
+    expect(undimmedDays()).toEqual(['10', '12']);
+
+    fixture.componentInstance['searchKeyword'].set('note');
+    fixture.detectChanges();
+    expect(undimmedDays()).toEqual(['10']);
+  });
+
   it.each([
     [false, 'May 2026'],
     [true, 'April 2026'],

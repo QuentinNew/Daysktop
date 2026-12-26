@@ -65,7 +65,8 @@
     "noMood": "Aucune humeur",
     "noNote": "Aucune note pour ce jour",
     "notFound": "Aucune entrée trouvée.",
-    "searchPlaceholder": "rechercher"
+    "searchPlaceholder": "rechercher",
+    "withPictures": "Uniquement les jours avec photos"
   },
   "fileUploader": {
     "bytes": "{{size}} o",

@@ -102,7 +102,12 @@
         }
 
         @if (selectedMediaTab() === 1) {
-          <app-entry-search-panel [(keyword)]="searchKeyword" [(activityIds)]="selectedActivityIds" maxHeight="none" />
+          <app-entry-search-panel
+            [(keyword)]="searchKeyword"
+            [(activityIds)]="selectedActivityIds"
+            [(withPictures)]="searchWithPictures"
+            maxHeight="none"
+          />
         }
 
         @if (selectedMediaTab() === 2) {

@@ -1,0 +1,56 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { provideTranslations } from '../../i18n/translations';
+import { EntriesList } from './entries-list';
+
+describe('EntriesList search', () => {
+  const entry = (id: number, day: string) => ({
+    id,
+    localDate: `2026-05-${day}T00:00:00.000Z`,
+    note: `Note ${day}`,
+    isFavorite: false,
+    mood: null,
+    activities: [],
+  });
+  const picture = { id: 1, type: 'IMAGE', takenAt: '2026-05-10T23:55:00.000Z', name: '1.jpg', folder: 'D:\\' };
+
+  beforeEach(() => {
+    // Missing from jsdom.
+    vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.stubGlobal('scrollTo', () => undefined);
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslations(),
+        provideRouter([{ path: 'search', component: EntriesList }]),
+      ],
+    });
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps the entries of the days with pictures, until the filter is removed', async () => {
+    const harness = await RouterTestingHarness.create('/search?pictures=true');
+    const page = harness.routeNativeElement!;
+    const http = TestBed.inject(HttpTestingController);
+    const notes = () => [...page.querySelectorAll('.entry__note')].map((note) => note.textContent);
+    http.expectOne('/api/entries').flush([entry(2, '12'), entry(1, '10')]);
+    http.expectOne('/api/pictures').flush([picture]);
+    harness.detectChanges();
+    expect(notes()).toEqual(['Note 10']);
+
+    const checkbox = page.querySelector<HTMLInputElement>('app-checkbox input')!;
+    expect(checkbox.checked).toBe(true);
+    checkbox.click();
+    harness.detectChanges();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/search'));
+    harness.detectChanges();
+    expect(notes()).toEqual(['Note 12', 'Note 10']);
+  });
+});

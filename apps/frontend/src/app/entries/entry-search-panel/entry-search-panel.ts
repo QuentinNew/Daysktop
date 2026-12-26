@@ -6,19 +6,21 @@ import { ActivitiesService } from '../../activities/activities.service';
 import { resolveActivityIcon } from '../../activities/daylio-icon-map';
 import { ActivityPicker, ActivityPickerGroup } from '../../ui/organisms/activity-picker/activity-picker';
 import { SearchBar } from '../../ui/atoms/search-bar/search-bar';
+import { Checkbox } from '../../ui/atoms/checkbox/checkbox';
 import { Button } from '../../ui/atoms/button/button';
 import { Icon } from '../../ui/atoms/icon/icon';
 
-export function toSearchQueryParams(keyword: string, activityIds: number[]): Params {
+export function toSearchQueryParams(keyword: string, activityIds: number[], withPictures: boolean): Params {
   return {
     keyword: keyword.trim() || undefined,
     activities: activityIds.join(',') || undefined,
+    pictures: withPictures || undefined,
   };
 }
 
 @Component({
   selector: 'app-entry-search-panel',
-  imports: [ActivityPicker, SearchBar, Button, Icon, TranslatePipe],
+  imports: [ActivityPicker, SearchBar, Button, Checkbox, Icon, TranslatePipe],
   templateUrl: './entry-search-panel.html',
   styleUrl: './entry-search-panel.scss',
 })
@@ -30,6 +32,7 @@ export class EntrySearchPanel {
   readonly maxHeight = input('480px');
   readonly keyword = model('');
   readonly activityIds = model<number[]>([]);
+  readonly withPictures = model(false);
 
   private readonly activities = toSignal(this.activitiesService.list(), { initialValue: [] });
 
@@ -57,6 +60,8 @@ export class EntrySearchPanel {
   }
 
   protected search(): void {
-    this.router.navigate(['/search'], { queryParams: toSearchQueryParams(this.keyword(), this.activityIds()) });
+    this.router.navigate(['/search'], {
+      queryParams: toSearchQueryParams(this.keyword(), this.activityIds(), this.withPictures()),
+    });
   }
 }

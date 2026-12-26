@@ -10,6 +10,7 @@
       <app-icon name="search" />
     </app-button>
   </div>
+  <app-checkbox [label]="'entries.withPictures' | translate" [(checked)]="withPictures" />
   <app-activity-picker
     class="entry-search-panel__activities"
     [groups]="activityGroups()"
