@@ -21,7 +21,9 @@
 }
 
 .picture-viewer__panel {
-  padding: 48px 16px 4px;
+  // The information button sits above, like a tab.
+  margin-top: 40px;
+  padding: 16px 16px 4px;
   border-radius: 0 8px 0 0;
   background: var(--panel-background);
   transform: translateX(-100%);
@@ -52,8 +54,8 @@
     visibility: visible;
   }
 
-  .picture-viewer__info-toggle:not(:hover) {
-    background: none;
+  .picture-viewer__info-toggle {
+    border-bottom-right-radius: 0;
   }
 }
 
