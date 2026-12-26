@@ -1,6 +1,7 @@
 {
   "common": {
     "cancel": "Annuler",
+    "close": "Fermer",
     "confirm": "Confirmer",
     "delete": "Supprimer",
     "edit": "Modifier",
@@ -49,7 +50,9 @@
   "calendar": {
     "addMedia": "Ajouter un média",
     "chatPlaceholder": "Poser une question",
+    "hasPictures": "Contient des photos",
     "send": "Envoyer",
+    "showPictures": "Afficher les photos du {{day}}",
     "tabs": {
       "chat": "IA",
       "medias": "Médias",
@@ -121,6 +124,16 @@
     "startTime": "Début de lecture (m:ss)",
     "title": "Musique"
   },
+  "pictures": {
+    "date": "Date",
+    "folder": "Dossier",
+    "imageFailed": "Impossible d'afficher cette photo.",
+    "info": "Informations",
+    "next": "Photo suivante",
+    "openFolder": "Ouvrir le dossier",
+    "previous": "Photo précédente",
+    "videoFailed": "Impossible de lire cette vidéo."
+  },
   "settings": {
     "ai": {
       "apiKey": "Clé API (facultative)",
@@ -152,6 +165,22 @@
     "invalidFileType": "Type de fichier invalide",
     "language": "Langue",
     "languageSaveFailed": "Échec de l'enregistrement de la langue",
+    "pictures": {
+      "extendCalendar": "Étendre le calendrier à toutes les photos",
+      "folder": "Dossier",
+      "folderNotFound": "Dossier introuvable",
+      "found": {
+        "one": "{{count}} photo ou vidéo trouvée",
+        "other": "{{count}} photos et vidéos trouvées"
+      },
+      "loadFailed": "Échec du chargement du dossier de photos",
+      "optionSaveFailed": "Échec de l'enregistrement de l'option",
+      "rescan": "Analyser à nouveau",
+      "scanFailed": "Échec de l'analyse des photos",
+      "scanning": "Analyse en cours...",
+      "title": "Photos",
+      "turnedOff": "Photos désactivées"
+    },
     "removeContent": "Supprimer le contenu",
     "removeContentWarning": "Les notes de toutes les entrées seront remplacées par « Lorem ipsum ». Les activités et les humeurs ne sont pas affectées. Cette action est irréversible.",
     "replaceEntries": "Remplacer les entrées",

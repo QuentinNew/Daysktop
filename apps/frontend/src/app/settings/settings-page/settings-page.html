@@ -17,6 +17,10 @@
       <app-llm-settings (notify)="notification.set($event)" />
     </app-tile-with-title>
 
+    <app-tile-with-title [title]="'settings.pictures.title' | translate" [width]="560">
+      <app-pictures-settings (notify)="notification.set($event)" />
+    </app-tile-with-title>
+
     <app-tile-with-title [title]="'settings.entriesManagement' | translate" [width]="560">
       <div class="entries-row">
         <app-button variant="outlined" (click)="onImport()">{{ 'settings.import' | translate }}</app-button>

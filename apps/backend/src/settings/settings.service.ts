@@ -3,7 +3,7 @@ import type { Prisma, User } from '@prisma/client';
 import type { LlmConnection, LlmConnectionUpdate } from './llm-connection.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
-const SETTINGS_SELECT = { language: true, musicAutoplay: true } as const;
+const SETTINGS_SELECT = { language: true, musicAutoplay: true, extendCalendarToPictures: true } as const;
 
 /** The key to use for `baseUrl`. The saved one is only for the server it was saved with. */
 function resolveApiKey(user: User, { baseUrl, apiKey }: LlmConnectionUpdate): string | null {

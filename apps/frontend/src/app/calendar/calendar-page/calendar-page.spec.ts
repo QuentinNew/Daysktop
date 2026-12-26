@@ -4,7 +4,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MatDialog } from '@angular/material/dialog';
 import { provideTranslations } from '../../i18n/translations';
+import { SettingsService } from '../../settings/settings.service';
 import { CalendarPage } from './calendar-page';
 
 describe('CalendarPage chat', () => {
@@ -292,5 +294,96 @@ describe('CalendarPage day with several entries', () => {
     window.dispatchEvent(new Event('resize'));
 
     expect(fixture.componentInstance['entryListScrollProgress']()).toBe(1);
+  });
+});
+
+describe('CalendarPage pictures', () => {
+  let fixture: ComponentFixture<CalendarPage>;
+  let page: HTMLElement;
+
+  const picture = (id: number, takenAt: string) => ({ id, type: 'IMAGE', takenAt, name: `${id}.jpg`, folder: 'D:\\' });
+
+  function open(extendCalendarToPictures = false): void {
+    // Missing from jsdom.
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideTranslations()],
+    });
+    TestBed.inject(SettingsService).extendCalendarToPictures = extendCalendarToPictures;
+    fixture = TestBed.createComponent(CalendarPage);
+    page = fixture.nativeElement;
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/entries').flush([
+      {
+        id: 1,
+        localDate: '2026-05-10T00:00:00.000Z',
+        note: 'Note',
+        isFavorite: false,
+        mood: { id: 1, name: 'Mood', icon: null, color: '#59d068', moodGroupId: 1 },
+        activities: [],
+      },
+    ]);
+    http.expectOne('/api/pictures').flush([
+      picture(1, '2026-03-02T10:00:00.000Z'),
+      picture(2, '2026-05-10T00:05:00.000Z'),
+      picture(3, '2026-05-10T23:55:00.000Z'),
+      picture(4, '2026-05-12T12:00:00.000Z'),
+    ]);
+    fixture.detectChanges();
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  const sources = () => [...page.querySelectorAll('app-picture-grid img')].map((img) => img.getAttribute('src'));
+  const daysWithIcon = () =>
+    [...page.querySelectorAll('.calendar__pictures')].map((icon) => icon.parentElement!.textContent!.trim());
+  const month = () => page.querySelector('app-month-picker')!.textContent;
+
+  function press(key: string): void {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    fixture.detectChanges();
+  }
+
+  it('marks the days with pictures and shows those of the day below its entry', () => {
+    open();
+    expect(daysWithIcon()).toEqual(['10', '12']);
+    expect(sources()).toEqual(['/api/pictures/2/file', '/api/pictures/3/file']);
+    expect(page.querySelector('app-entry + app-picture-grid')).not.toBeNull();
+    expect(page.querySelector('.picture-grid__date-tab')).toBeNull();
+  });
+
+  it('opens a day without entry, with its date', () => {
+    open();
+    page.querySelector<HTMLButtonElement>('.calendar__empty-mood--button')!.click();
+    fixture.detectChanges();
+
+    expect(page.querySelector('app-entry')).toBeNull();
+    expect(page.querySelector('.picture-grid__date-tab')!.textContent).toContain('May 12, 2026');
+    expect(sources()).toEqual(['/api/pictures/4/file']);
+  });
+
+  it('dims the days without entry during a search', () => {
+    open();
+    fixture.componentInstance['searchKeyword'].set('note');
+    fixture.detectChanges();
+    expect(page.querySelector('.calendar__empty-mood--button')!.closest('.calendar__cell--dimmed')).not.toBeNull();
+  });
+
+  it.each([
+    [false, 'May 2026'],
+    [true, 'April 2026'],
+  ])('with the extended calendar set to %s, goes back to %s', (extended, expected) => {
+    open(extended);
+    press('ArrowLeft');
+    expect(month()).toContain(expected);
+  });
+
+  it('keeps the month while a picture is open', () => {
+    open(true);
+    page.querySelector<HTMLButtonElement>('.picture-grid__item')!.click();
+    press('ArrowLeft');
+    expect(month()).toContain('May 2026');
+    TestBed.inject(MatDialog).closeAll();
   });
 });

@@ -46,7 +46,34 @@
   background: var(--mat-sys-surface-variant);
 }
 
+.calendar__empty-mood--button {
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: scale(1.08);
+  }
+
+  &.selected {
+    transform: scale(1.2);
+  }
+}
+
 .calendar__day-number {
+  position: relative;
   font: var(--mat-sys-body-medium);
   color: var(--mat-sys-on-secondary);
+}
+
+.calendar__pictures {
+  // Out of the flow to keep the number centered.
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 2px);
+  transform: translateY(-50%);
+  line-height: 0;
+  color: var(--mat-sys-primary);
+  cursor: pointer;
 }

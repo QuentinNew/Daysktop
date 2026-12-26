@@ -16,6 +16,7 @@ import { ACTIVITIES, MOODS } from './data/categories';
 import { CHAT_REPLY } from './data/chat-reply';
 import { ENTRIES } from './data/entries';
 import { MEDIA } from './data/media';
+import { PICTURES } from './data/pictures';
 import { SONGS } from './data/songs';
 import { PreviewNotifier } from './preview-notifier';
 
@@ -27,7 +28,7 @@ export class PreviewBackend implements HttpBackend {
   private readonly network = inject(FetchBackend);
   private readonly notifier = inject(PreviewNotifier);
 
-  private settings: Settings = { language: null, musicAutoplay: true };
+  private settings: Settings = { language: null, musicAutoplay: true, extendCalendarToPictures: false };
 
   handle(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
     if (!request.url.startsWith('/api/')) {
@@ -45,6 +46,10 @@ export class PreviewBackend implements HttpBackend {
         return this.reply(MEDIA);
       case 'GET /api/songs':
         return this.reply(SONGS);
+      case 'GET /api/pictures':
+        return this.reply(PICTURES);
+      case 'GET /api/pictures/folder':
+        return this.reply({ folder: 'D:\\Photos', count: PICTURES.length });
       case 'GET /api/settings':
         return this.reply(this.settings);
       case 'PATCH /api/settings':

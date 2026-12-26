@@ -24,10 +24,30 @@
                 [selected]="cell.selected"
                 (click)="selectDay(cell.date)"
               />
+            } @else if (cell.hasPictures) {
+              <button
+                type="button"
+                class="calendar__empty-mood calendar__empty-mood--button"
+                [class.selected]="cell.selected"
+                [attr.aria-label]="'calendar.showPictures' | translate: { day: cell.day }"
+                (click)="selectDay(cell.date)"
+              ></button>
             } @else {
               <div class="calendar__empty-mood"></div>
             }
-            <span class="calendar__day-number">{{ cell.day }}</span>
+            <span class="calendar__day-number">
+              {{ cell.day }}
+              @if (cell.hasPictures) {
+                <app-icon
+                  class="calendar__pictures"
+                  name="photo"
+                  [size]="14"
+                  role="img"
+                  [attr.aria-label]="'calendar.hasPictures' | translate"
+                  (click)="selectDay(cell.date)"
+                />
+              }
+            </span>
           }
         </div>
       }

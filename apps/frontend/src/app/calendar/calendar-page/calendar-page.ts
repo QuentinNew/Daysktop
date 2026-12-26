@@ -3,11 +3,11 @@ import { Component, DestroyRef, ElementRef, HostListener, afterRenderEffect, com
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { EMPTY, Subject, Subscription, catchError, finalize, startWith, switchMap } from 'rxjs';
+import { EMPTY, Subject, Subscription, catchError, finalize, of, startWith, switchMap } from 'rxjs';
 import { EntriesService } from '../../entries/entries.service';
 import { EntryViewModel, parseLocalDate, toEntryViewModel } from '../../entries/entry-view-model';
 import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
-import { Calendar, CalendarEntry } from '../../ui/organisms/calendar/calendar';
+import { Calendar, CalendarEntry, dateKey } from '../../ui/organisms/calendar/calendar';
 import { TextTile } from '../../ui/layout/text-tile/text-tile';
 import { MediaCard } from '../../ui/atoms/media-card/media-card';
 import { Tabs } from '../../ui/atoms/tabs/tabs';
@@ -24,6 +24,11 @@ import { SongsService } from '../../songs/songs.service';
 import { SongPickerDialog } from '../../songs/song-picker-dialog/song-picker-dialog';
 import { SongPlayback } from '../../songs/song-playback';
 import { MusicPlayer } from '../../ui/organisms/music-player/music-player';
+import { Picture } from '../../pictures/picture.model';
+import { PictureGrid } from '../../pictures/picture-grid/picture-grid';
+import { PictureViewerDialog } from '../../pictures/picture-viewer-dialog/picture-viewer-dialog';
+import { PicturesService } from '../../pictures/pictures.service';
+import { SettingsService } from '../../settings/settings.service';
 import { AiChatService, ChatStep, ChatTurn } from '../../ai/ai-chat.service';
 import { aiErrorMessage } from '../../ai/ai-error';
 import { EntrySearchPanel } from '../../entries/entry-search-panel/entry-search-panel';
@@ -59,6 +64,7 @@ function isSameMonth(a: Date, b: Date): boolean {
     AiChatSteps,
     ScrollBar,
     MusicPlayer,
+    PictureGrid,
     TranslatePipe,
   ],
   templateUrl: './calendar-page.html',
@@ -346,9 +352,13 @@ export class CalendarPage {
 
   private readonly selectedDate = signal<Date | null>(null);
 
-  protected readonly selectedEntries = computed(() => {
+  protected readonly selectedDay = computed(() => {
     const latest = this.latestEntryWithMood();
-    const date = this.selectedDate() ?? (latest && parseLocalDate(latest.localDate));
+    return this.selectedDate() ?? (latest && parseLocalDate(latest.localDate));
+  });
+
+  protected readonly selectedEntries = computed(() => {
+    const date = this.selectedDay();
     if (!date) {
       return [];
     }
@@ -358,12 +368,49 @@ export class CalendarPage {
       .filter((entry) => isSameDay(entry.date, date));
   });
 
+  private readonly settingsService = inject(SettingsService);
+  private readonly pictures = toSignal(inject(PicturesService).list().pipe(catchError(() => of([]))), {
+    initialValue: [],
+  });
+
+  private readonly picturesByDay = computed(() => {
+    const byDay = new Map<string, Picture[]>();
+    for (const picture of this.pictures()) {
+      const day = picture.takenAt.slice(0, 10);
+      byDay.set(day, [...(byDay.get(day) ?? []), picture]);
+    }
+    return byDay;
+  });
+  protected readonly pictureDates = computed(() => new Set(this.picturesByDay().keys()));
+
+  protected readonly selectedPictures = computed(() => {
+    const day = this.selectedDay();
+    return (day && this.picturesByDay().get(dateKey(day))) ?? [];
+  });
+
+  protected openPicture(index: number): void {
+    this.dialog.open(PictureViewerDialog, {
+      data: { pictures: this.selectedPictures(), index },
+      panelClass: 'picture-viewer-dialog-panel',
+      width: '95vw',
+      maxWidth: '95vw',
+      height: '95vh',
+      maxHeight: '95vh',
+      autoFocus: 'dialog',
+    });
+  }
+
+  protected readonly entryListStacked = computed(
+    () => this.selectedEntries().length > 1 || this.selectedPictures().length > 0,
+  );
   protected readonly entryListScrollProgress = signal(0);
   protected readonly entryListOverflows = signal(false);
   private readonly entryList = viewChild.required<ElementRef<HTMLElement>>('entryList');
 
   private readonly resetEntryList = afterRenderEffect(() => {
-    const stacked = this.selectedEntries().length > 1;
+    this.selectedEntries();
+    this.selectedPictures();
+    const stacked = this.entryListStacked();
     const el = this.entryList().nativeElement;
     el.scrollTop = 0;
     this.entryListScrollProgress.set(0);
@@ -374,7 +421,7 @@ export class CalendarPage {
   protected onWindowResize(): void {
     const el = this.entryList().nativeElement;
     const maxScroll = el.scrollHeight - el.clientHeight;
-    this.entryListOverflows.set(this.selectedEntries().length > 1 && maxScroll > 0);
+    this.entryListOverflows.set(this.entryListStacked() && maxScroll > 0);
     this.entryListScrollProgress.set(maxScroll > 0 ? el.scrollTop / maxScroll : 0);
   }
 
@@ -415,16 +462,25 @@ export class CalendarPage {
   });
 
   protected readonly calendarDate = computed(
-    () => this.displayedMonth() ?? this.selectedEntries()[0]?.date ?? new Date(),
+    () => this.displayedMonth() ?? this.selectedDay() ?? this.latest(),
   );
 
+  /** The calendar goes from the month of the first date to the month of the last one. */
+  private readonly boundaryDates = computed(() => {
+    const pictures = this.settingsService.extendCalendarToPictures ? this.pictures() : [];
+    return [
+      ...this.calendarEntries().map((entry) => entry.date),
+      ...pictures.map(({ takenAt }) => parseLocalDate(takenAt)),
+    ];
+  });
+
   protected readonly earliest = computed(() => {
-    const dates = this.calendarEntries().map((entry) => entry.date);
+    const dates = this.boundaryDates();
     return dates.length === 0 ? new Date() : dates.reduce((min, date) => (date < min ? date : min));
   });
 
   protected readonly latest = computed(() => {
-    const dates = this.calendarEntries().map((entry) => entry.date);
+    const dates = this.boundaryDates();
     return dates.length === 0 ? new Date() : dates.reduce((max, date) => (date > max ? date : max));
   });
 
@@ -447,7 +503,7 @@ export class CalendarPage {
 
   @HostListener('window:keydown', ['$event'])
   protected handleKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+    if ((event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') || this.dialog.openDialogs.length > 0) {
       return;
     }
     const target = event.target as HTMLElement;

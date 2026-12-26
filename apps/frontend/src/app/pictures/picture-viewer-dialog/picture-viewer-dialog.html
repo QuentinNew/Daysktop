@@ -1,0 +1,81 @@
+<div class="picture-viewer">
+  <div class="picture-viewer__stage" #stage (click)="$event.target === stage && close()">
+    @if (failed()) {
+      <p class="picture-viewer__error" role="alert">
+        {{ (picture().type === 'VIDEO' ? 'pictures.videoFailed' : 'pictures.imageFailed') | translate }}
+      </p>
+    } @else {
+      @for (picture of [picture()]; track picture.id) {
+        @if (picture.type === 'IMAGE') {
+          <img class="picture-viewer__media" [src]="fileUrl(picture)" [alt]="picture.name" (error)="failed.set(true)" />
+        } @else {
+          <video
+            class="picture-viewer__media"
+            #video
+            [src]="fileUrl(picture)"
+            controls
+            (play)="suspendMusic()"
+            (loadedmetadata)="checkVideo(video)"
+            (error)="failed.set(true)"
+          ></video>
+        }
+      }
+    }
+  </div>
+
+  <div class="picture-viewer__position">
+    <span>{{ index() + 1 }} / {{ pictures.length }}</span>
+    <span>{{ time() }}</span>
+  </div>
+
+  <div class="picture-viewer__actions">
+    <button
+      type="button"
+      class="picture-viewer__button"
+      [attr.aria-label]="'pictures.info' | translate"
+      [attr.aria-expanded]="showsInfo()"
+      (click)="showsInfo.set(!showsInfo())"
+    >
+      <app-icon name="info-circle" [size]="24" />
+    </button>
+    <button type="button" class="picture-viewer__button" [attr.aria-label]="'common.close' | translate" (click)="close()">
+      <app-icon name="x" [size]="24" />
+    </button>
+  </div>
+
+  @if (showsInfo()) {
+    <div class="picture-viewer__info">
+      <dl>
+        <dt>{{ 'common.name' | translate }}</dt>
+        <dd>{{ picture().name }}</dd>
+        <dt>{{ 'pictures.folder' | translate }}</dt>
+        <dd>{{ picture().folder }}</dd>
+        <dt>{{ 'pictures.date' | translate }}</dt>
+        <dd>{{ dateAndTime() }}</dd>
+      </dl>
+      <app-button (click)="openFolder()">
+        <app-icon name="folder-open" />
+        {{ 'pictures.openFolder' | translate }}
+      </app-button>
+    </div>
+  }
+
+  @if (pictures.length > 1) {
+    <button
+      type="button"
+      class="picture-viewer__button picture-viewer__previous"
+      [attr.aria-label]="'pictures.previous' | translate"
+      (click)="move(-1)"
+    >
+      <app-icon name="arrow-left" [size]="24" />
+    </button>
+    <button
+      type="button"
+      class="picture-viewer__button picture-viewer__next"
+      [attr.aria-label]="'pictures.next' | translate"
+      (click)="move(1)"
+    >
+      <app-icon name="arrow-right" [size]="24" />
+    </button>
+  }
+</div>

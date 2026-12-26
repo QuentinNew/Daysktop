@@ -1,0 +1,18 @@
+<app-text-tile color="var(--mat-sys-secondary)" [width]="320">
+  @if (formattedDate(); as date) {
+    <app-text-tile class="picture-grid__date-tab" [width]="240">{{ date }}</app-text-tile>
+  }
+  <div class="picture-grid" [class.picture-grid--dated]="date()">
+    @for (picture of pictures(); track picture.id) {
+      <button type="button" class="picture-grid__item" [attr.aria-label]="picture.name" (click)="pictureSelect.emit($index)">
+        @if (picture.type === 'IMAGE') {
+          <img [src]="fileUrl(picture)" alt="" loading="lazy" decoding="async" />
+        } @else {
+          <!-- The time makes the browser draw a frame without playing. -->
+          <video [src]="fileUrl(picture) + '#t=0.1'" preload="metadata" [muted]="true" tabindex="-1"></video>
+          <app-icon class="picture-grid__play" name="player-play" [size]="24" />
+        }
+      </button>
+    }
+  </div>
+</app-text-tile>

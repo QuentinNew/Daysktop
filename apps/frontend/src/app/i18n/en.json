@@ -1,6 +1,7 @@
 {
   "common": {
     "cancel": "Cancel",
+    "close": "Close",
     "confirm": "Confirm",
     "delete": "Delete",
     "edit": "Edit",
@@ -49,7 +50,9 @@
   "calendar": {
     "addMedia": "Add media",
     "chatPlaceholder": "Ask",
+    "hasPictures": "Has pictures",
     "send": "Send",
+    "showPictures": "Show the pictures of day {{day}}",
     "tabs": {
       "chat": "ChatAI",
       "medias": "Medias",
@@ -121,6 +124,16 @@
     "startTime": "Start time (m:ss)",
     "title": "Music"
   },
+  "pictures": {
+    "date": "Date",
+    "folder": "Folder",
+    "imageFailed": "This picture can't be displayed.",
+    "info": "Information",
+    "next": "Next picture",
+    "openFolder": "Open folder",
+    "previous": "Previous picture",
+    "videoFailed": "This video can't be played."
+  },
   "settings": {
     "ai": {
       "apiKey": "API key (optional)",
@@ -152,6 +165,22 @@
     "invalidFileType": "Invalid file type",
     "language": "Language",
     "languageSaveFailed": "Failed to save the language",
+    "pictures": {
+      "extendCalendar": "Extend the calendar to all the pictures",
+      "folder": "Folder",
+      "folderNotFound": "This folder can't be found",
+      "found": {
+        "one": "{{count}} picture or video found",
+        "other": "{{count}} pictures and videos found"
+      },
+      "loadFailed": "Failed to load the pictures folder",
+      "optionSaveFailed": "Failed to save the option",
+      "rescan": "Rescan",
+      "scanFailed": "Failed to scan the pictures",
+      "scanning": "Scanning...",
+      "title": "Pictures",
+      "turnedOff": "Pictures turned off"
+    },
     "removeContent": "Remove entries content",
     "removeContentWarning": "All of your entries' notes will be replaced with \"Lorem ipsum\". Activities and moods are not affected. This cannot be undone.",
     "replaceEntries": "Replace entries",

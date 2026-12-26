@@ -25,6 +25,7 @@ const meta: Meta<Calendar> = {
     entries: sampleEntries,
     highlightedDates: null,
     selectedDate: new Date(2026, 7, 10),
+    pictureDates: new Set(['2026-08-04', '2026-08-06', '2026-08-15']),
     width: 420,
   },
   render: (args) => ({
@@ -37,7 +38,7 @@ const meta: Meta<Calendar> = {
       selectedDate: args.selectedDate && new Date(args.selectedDate),
     },
     template:
-      '<app-calendar [date]="date" [earliest]="earliest" [latest]="latest" [entries]="entries" [highlightedDates]="highlightedDates" [selectedDate]="selectedDate" [width]="width" (dateChange)="date = $event; dateChange($event)" (daySelect)="selectedDate = $event; daySelect($event)" />',
+      '<app-calendar [date]="date" [earliest]="earliest" [latest]="latest" [entries]="entries" [highlightedDates]="highlightedDates" [selectedDate]="selectedDate" [pictureDates]="pictureDates" [width]="width" (dateChange)="date = $event; dateChange($event)" (daySelect)="selectedDate = $event; daySelect($event)" />',
   }),
 };
 
