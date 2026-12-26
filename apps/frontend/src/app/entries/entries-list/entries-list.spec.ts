@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideTranslations } from '../../i18n/translations';
 import { EntriesList } from './entries-list';
 
-describe('EntriesList search', () => {
+describe('EntriesList', () => {
   const entry = (id: number, day: string) => ({
     id,
     localDate: `2026-05-${day}T00:00:00.000Z`,
@@ -28,7 +28,10 @@ describe('EntriesList search', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideTranslations(),
-        provideRouter([{ path: 'search', component: EntriesList }]),
+        provideRouter([
+          { path: 'search', component: EntriesList },
+          { path: 'entries', component: EntriesList },
+        ]),
       ],
     });
   });
@@ -53,5 +56,26 @@ describe('EntriesList search', () => {
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/search'));
     harness.detectChanges();
     expect(notes()).toEqual(['Note 12', 'Note 10']);
+  });
+
+  it('shows the pictures of a day below its last entry while the checkbox is checked', async () => {
+    const harness = await RouterTestingHarness.create('/entries');
+    const page = harness.routeNativeElement!;
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/entries').flush([entry(3, '12'), entry(2, '10'), entry(1, '10')]);
+    harness.detectChanges();
+    const list = () => [...page.querySelectorAll('app-entry, app-picture-grid')].map((el) => el.tagName);
+    const checkbox = page.querySelector<HTMLInputElement>('.show-pictures input')!;
+    expect(list()).toEqual(['APP-ENTRY', 'APP-ENTRY', 'APP-ENTRY']);
+
+    checkbox.click();
+    harness.detectChanges();
+    http.expectOne('/api/pictures').flush([picture]);
+    harness.detectChanges();
+    expect(list()).toEqual(['APP-ENTRY', 'APP-ENTRY', 'APP-ENTRY', 'APP-PICTURE-GRID']);
+
+    checkbox.click();
+    harness.detectChanges();
+    expect(list()).toEqual(['APP-ENTRY', 'APP-ENTRY', 'APP-ENTRY']);
   });
 });

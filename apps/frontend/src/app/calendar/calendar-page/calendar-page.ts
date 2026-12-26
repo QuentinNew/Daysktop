@@ -24,9 +24,9 @@ import { SongsService } from '../../songs/songs.service';
 import { SongPickerDialog } from '../../songs/song-picker-dialog/song-picker-dialog';
 import { SongPlayback } from '../../songs/song-playback';
 import { MusicPlayer } from '../../ui/organisms/music-player/music-player';
-import { Picture } from '../../pictures/picture.model';
 import { PictureGrid } from '../../pictures/picture-grid/picture-grid';
-import { PictureViewerDialog } from '../../pictures/picture-viewer-dialog/picture-viewer-dialog';
+import { openPictureViewer } from '../../pictures/picture-viewer-dialog/open-picture-viewer';
+import { groupPicturesByDay } from '../../pictures/pictures-by-day';
 import { PicturesService } from '../../pictures/pictures.service';
 import { SettingsService } from '../../settings/settings.service';
 import { AiChatService, ChatStep, ChatTurn } from '../../ai/ai-chat.service';
@@ -377,14 +377,7 @@ export class CalendarPage {
     initialValue: [],
   });
 
-  private readonly picturesByDay = computed(() => {
-    const byDay = new Map<string, Picture[]>();
-    for (const picture of this.pictures()) {
-      const day = picture.takenAt.slice(0, 10);
-      byDay.set(day, [...(byDay.get(day) ?? []), picture]);
-    }
-    return byDay;
-  });
+  private readonly picturesByDay = computed(() => groupPicturesByDay(this.pictures()));
   private readonly pictureDates = computed(() => new Set(this.picturesByDay().keys()));
   protected readonly pictureCounts = computed(
     () => new Map([...this.picturesByDay()].map(([day, pictures]) => [day, pictures.length])),
@@ -396,16 +389,7 @@ export class CalendarPage {
   });
 
   protected openPicture(index: number): void {
-    this.dialog.open(PictureViewerDialog, {
-      data: { pictures: this.selectedPictures(), index },
-      panelClass: 'picture-viewer-dialog-panel',
-      backdropClass: 'picture-viewer-dialog-backdrop',
-      width: '100%',
-      maxWidth: '100%',
-      height: '100%',
-      maxHeight: '100%',
-      autoFocus: 'dialog',
-    });
+    openPictureViewer(this.dialog, { pictures: this.selectedPictures(), index });
   }
 
   protected readonly entryListStacked = computed(

@@ -21,6 +21,22 @@ h1 {
   height: 1px;
 }
 
+app-picture-grid {
+  max-width: 720px;
+  margin-top: -1rem;
+}
+
+.show-pictures {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--mat-sys-secondary);
+  color: var(--mat-sys-on-secondary);
+}
+
 // Fixed to the right of the 800px column, beyond the scroll-bar.
 // Pinned to the top and capped above the fixed menubar (92px clearance,
 // same as the scroll-bar's bottom offset) so the search bar on top of the
@@ -65,6 +81,12 @@ app-scroll-bar {
 }
 
 @media (max-width: 860px) {
+  // Above the menubar, left of the scroll-bar.
+  .show-pictures {
+    right: 40px;
+    bottom: 100px;
+  }
+
   app-scroll-bar {
     left: auto;
     right: 16px;
