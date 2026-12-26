@@ -13,13 +13,9 @@
   <app-activity-picker
     class="entry-search-panel__activities"
     [groups]="activityGroups()"
-    [selected]="activityIds()"
+    [selected]="selectedIds()"
     [multiple]="true"
     [maxHeight]="maxHeight()"
-    (toggle)="toggleActivity($event)"
-  >
-    <app-checkbox [label]="'entries.withPictures' | translate" [(checked)]="withPictures">
-      <app-icon name="photo" />
-    </app-checkbox>
-  </app-activity-picker>
+    (toggle)="toggle($event)"
+  />
 </div>

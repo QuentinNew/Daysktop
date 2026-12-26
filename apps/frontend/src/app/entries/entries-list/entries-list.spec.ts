@@ -45,9 +45,10 @@ describe('EntriesList search', () => {
     harness.detectChanges();
     expect(notes()).toEqual(['Note 10']);
 
-    const checkbox = page.querySelector<HTMLInputElement>('app-checkbox input')!;
-    expect(checkbox.checked).toBe(true);
-    checkbox.click();
+    const filter = page.querySelector('app-entry-search-panel app-activity')!;
+    expect(filter.textContent).toContain('With image');
+    expect(filter.getAttribute('aria-selected')).toBe('true');
+    filter.querySelector('button')!.click();
     harness.detectChanges();
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/search'));
     harness.detectChanges();

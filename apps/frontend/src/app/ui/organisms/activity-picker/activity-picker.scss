@@ -18,14 +18,10 @@ app-scroll-bar {
   height: 100%;
 }
 
-.activity-picker__list,
-.activity-picker__groups {
+.activity-picker__list {
   display: flex;
   flex-direction: column;
   gap: 24px;
-}
-
-.activity-picker__list {
   flex: 1;
   min-width: 0;
   min-height: 0;

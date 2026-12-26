@@ -71,6 +71,7 @@ export type ActivityIconName =
   | 'movie'
   | 'palette'
   | 'phone'
+  | 'photo'
   | 'plunger'
   | 'pointer'
   | 'printer'
