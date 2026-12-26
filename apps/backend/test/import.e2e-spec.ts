@@ -272,6 +272,24 @@ describe('Daylio import (e2e)', () => {
 
       expect(await readNotes()).toEqual(['Only one']);
     });
+
+    it('never deletes a day added by another import after the check, without replaceEntries', async () => {
+      await prisma.entry.create({ data: { userId, localDate: new Date('2024-01-05'), note: 'Local' } });
+      const transaction = prisma.$transaction.bind(prisma) as (run: (tx: any) => unknown, options: object) => any;
+      const override = (target: any, key: string, value: unknown) =>
+        new Proxy(target, { get: (object, property) => (property === key ? value : object[property]) });
+      const spy = vi
+        .spyOn(prisma, '$transaction')
+        .mockImplementationOnce(((run: (tx: any) => unknown, options: object) =>
+          transaction((tx) => run(override(tx, 'entry', override(tx.entry, 'count', async () => 0))), options)) as any);
+
+      await expect(
+        importService.importDaylioBackupFile(fixture('daylio-collision.json'), userId),
+      ).rejects.toMatchObject({ code: 'P2002' });
+      spy.mockRestore();
+
+      expect(await readNotes()).toEqual(['Local']);
+    });
   });
 
   it('fails the whole import when a dayEntry references an unknown mood id', async () => {

@@ -95,12 +95,12 @@ export class ImportService {
         for (const dayEntries of days) {
           const localDate = toLocalDate(dayEntries[0]);
 
-          const existing = await tx.entry.count({ where: { userId, localDate } });
-          if (existing > 0 && !replaceEntries) {
+          if (replaceEntries) {
+            await tx.entry.deleteMany({ where: { userId, localDate } });
+          } else if ((await tx.entry.count({ where: { userId, localDate } })) > 0) {
             entriesSkippedExisting += dayEntries.length;
             continue;
           }
-          await tx.entry.deleteMany({ where: { userId, localDate } });
 
           for (const [position, dayEntry] of dayEntries.entries()) {
             const moodId = moodIdByDaylioId.get(dayEntry.mood);
@@ -375,7 +375,12 @@ function groupByDay(dayEntries: DaylioDayEntry[]): {
   const byDay = new Map<string, DaylioDayEntry[]>();
   for (const dayEntry of dayEntries) {
     const key = dayKey(dayEntry);
-    byDay.set(key, [...(byDay.get(key) ?? []), dayEntry]);
+    const sameDay = byDay.get(key);
+    if (sameDay) {
+      sameDay.push(dayEntry);
+    } else {
+      byDay.set(key, [dayEntry]);
+    }
   }
 
   const days = [...byDay.values()].map((entries) =>

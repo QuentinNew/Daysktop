@@ -276,4 +276,21 @@ describe('CalendarPage day with several entries', () => {
     expect(notes()).toEqual(['Morning', 'Evening']);
     expect(dayButtons().map((button) => !!button.closest('.calendar__cell--dimmed'))).toEqual([false, true]);
   });
+
+  it('updates the scroll bar when the window is resized', () => {
+    dayButtons()[0].click();
+    fixture.detectChanges();
+    const list = page.querySelector('.calendar-page__entry-list')!;
+    let clientHeight = 100;
+    Object.defineProperty(list, 'scrollHeight', { get: () => 300 });
+    Object.defineProperty(list, 'clientHeight', { get: () => clientHeight });
+    list.scrollTop = 100;
+    list.dispatchEvent(new Event('scroll'));
+    expect(fixture.componentInstance['entryListScrollProgress']()).toBe(0.5);
+
+    clientHeight = 200;
+    window.dispatchEvent(new Event('resize'));
+
+    expect(fixture.componentInstance['entryListScrollProgress']()).toBe(1);
+  });
 });

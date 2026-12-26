@@ -373,7 +373,9 @@ export class CalendarPage {
   @HostListener('window:resize')
   protected onWindowResize(): void {
     const el = this.entryList().nativeElement;
-    this.entryListOverflows.set(this.selectedEntries().length > 1 && el.scrollHeight > el.clientHeight);
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    this.entryListOverflows.set(this.selectedEntries().length > 1 && maxScroll > 0);
+    this.entryListScrollProgress.set(maxScroll > 0 ? el.scrollTop / maxScroll : 0);
   }
 
   protected onEntryListScroll(event: Event): void {
