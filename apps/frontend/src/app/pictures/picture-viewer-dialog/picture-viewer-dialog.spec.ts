@@ -55,7 +55,7 @@ describe('PictureViewerDialog', () => {
 
   it('loops in both directions with the buttons and the arrow keys', () => {
     open([picture(1), picture(2), picture(3)], 2);
-    expect(position()).toContain('3 / 3');
+    expect(position()).toBe('3 / 3');
 
     click('Next picture');
     expect(source()).toBe('/api/pictures/1/file');
@@ -71,11 +71,6 @@ describe('PictureViewerDialog', () => {
     expect(page.querySelector('[aria-label="Next picture"]')).toBeNull();
   });
 
-  it('shows the time as the camera wrote it', () => {
-    open([picture(1)]);
-    expect(position()).toContain('1:30');
-  });
-
   it('shows the name, folder and date on demand, and opens the folder', () => {
     open([picture(1)]);
     expect(page.querySelector('.picture-viewer__info')).toBeNull();
@@ -85,6 +80,7 @@ describe('PictureViewerDialog', () => {
     expect(info.textContent).toContain('1.jpg');
     expect(info.textContent).toContain('D:\\Photos');
     expect(info.textContent).toContain('May 10, 2026');
+    expect(info.textContent).not.toContain('1:30');
 
     info.querySelector('button')!.click();
     TestBed.inject(HttpTestingController).expectOne({ method: 'POST', url: '/api/pictures/1/show-in-folder' });

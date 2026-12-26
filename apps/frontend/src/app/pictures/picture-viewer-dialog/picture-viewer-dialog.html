@@ -23,10 +23,7 @@
     }
   </div>
 
-  <div class="picture-viewer__position">
-    <span>{{ index() + 1 }} / {{ pictures.length }}</span>
-    <span>{{ time() }}</span>
-  </div>
+  <div class="picture-viewer__position">{{ index() + 1 }} / {{ pictures.length }}</div>
 
   <div class="picture-viewer__actions">
     <button
@@ -51,7 +48,7 @@
         <dt>{{ 'pictures.folder' | translate }}</dt>
         <dd>{{ picture().folder }}</dd>
         <dt>{{ 'pictures.date' | translate }}</dt>
-        <dd>{{ dateAndTime() }}</dd>
+        <dd>{{ date() }}</dd>
       </dl>
       <app-button (click)="openFolder()">
         <app-icon name="folder-open" />
@@ -61,21 +58,11 @@
   }
 
   @if (pictures.length > 1) {
-    <button
-      type="button"
-      class="picture-viewer__button picture-viewer__previous"
-      [attr.aria-label]="'pictures.previous' | translate"
-      (click)="move(-1)"
-    >
-      <app-icon name="arrow-left" [size]="24" />
-    </button>
-    <button
-      type="button"
-      class="picture-viewer__button picture-viewer__next"
-      [attr.aria-label]="'pictures.next' | translate"
-      (click)="move(1)"
-    >
-      <app-icon name="arrow-right" [size]="24" />
-    </button>
+    <app-button class="picture-viewer__previous" [iconOnly]="true" (click)="move(-1)">
+      <app-icon name="arrow-left" role="img" [attr.aria-label]="'pictures.previous' | translate" />
+    </app-button>
+    <app-button class="picture-viewer__next" [iconOnly]="true" (click)="move(1)">
+      <app-icon name="arrow-right" role="img" [attr.aria-label]="'pictures.next' | translate" />
+    </app-button>
   }
 </div>

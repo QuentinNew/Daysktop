@@ -392,6 +392,7 @@ export class CalendarPage {
     this.dialog.open(PictureViewerDialog, {
       data: { pictures: this.selectedPictures(), index },
       panelClass: 'picture-viewer-dialog-panel',
+      backdropClass: 'picture-viewer-dialog-backdrop',
       width: '95vw',
       maxWidth: '95vw',
       height: '95vh',
@@ -418,12 +419,25 @@ export class CalendarPage {
   });
 
   @HostListener('window:resize')
-  protected onWindowResize(): void {
+  protected updateEntryListScrollBar(): void {
     const el = this.entryList().nativeElement;
     const maxScroll = el.scrollHeight - el.clientHeight;
     this.entryListOverflows.set(this.entryListStacked() && maxScroll > 0);
     this.entryListScrollProgress.set(maxScroll > 0 ? el.scrollTop / maxScroll : 0);
   }
+
+  private readonly pictureGrid = viewChild(PictureGrid, { read: ElementRef });
+
+  /** The height of the pictures is only known once they are loaded. */
+  private readonly watchPictureGrid = effect((onCleanup) => {
+    const el = this.pictureGrid()?.nativeElement;
+    if (!el) {
+      return;
+    }
+    const observer = new ResizeObserver(() => this.updateEntryListScrollBar());
+    observer.observe(el);
+    onCleanup(() => observer.disconnect());
+  });
 
   protected onEntryListScroll(event: Event): void {
     const el = event.target as HTMLElement;

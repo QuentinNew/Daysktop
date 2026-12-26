@@ -33,8 +33,11 @@ export class PictureViewerDialog implements OnDestroy {
   protected readonly showsInfo = signal(false);
   protected readonly failed = linkedSignal({ source: this.picture, computation: () => false });
 
-  protected readonly time = computed(() => this.format({ timeStyle: 'short' }));
-  protected readonly dateAndTime = computed(() => this.format({ dateStyle: 'long', timeStyle: 'short' }));
+  protected readonly date = computed(() =>
+    new Intl.DateTimeFormat(this.translate.currentLang()!, { dateStyle: 'long', timeZone: 'UTC' }).format(
+      new Date(this.picture().takenAt),
+    ),
+  );
 
   private musicSuspended = false;
 
@@ -77,11 +80,5 @@ export class PictureViewerDialog implements OnDestroy {
 
   protected openFolder(): void {
     this.picturesService.showInFolder(this.picture().id).subscribe({ error: () => undefined });
-  }
-
-  private format(options: Intl.DateTimeFormatOptions): string {
-    return new Intl.DateTimeFormat(this.translate.currentLang()!, { ...options, timeZone: 'UTC' }).format(
-      new Date(this.picture().takenAt),
-    );
   }
 }
