@@ -1,4 +1,4 @@
-import { basename, dirname, isAbsolute, join } from 'node:path';
+import { basename, dirname, isAbsolute, join, sep } from 'node:path';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { addTakenAt, findPictureFiles } from './picture-files.js';
@@ -67,16 +67,25 @@ export class PicturesService {
   }
 
   private async saveScan(userId: number, folder: string | null) {
-    const files = folder === null ? [] : await this.findFiles(folder);
-    const known = await this.prisma.picture.findMany({ where: { userId } });
+    const { files, unreadable } = folder === null ? { files: [], unreadable: [] } : await this.findFiles(folder);
+    const { picturesFolder, pictures } = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      include: { pictures: true },
+    });
+    // In another folder, the same path is another picture.
+    const known = picturesFolder === folder ? pictures : [];
     const modifiedAtByPath = new Map(files.map(({ path, stats }) => [path, stats.mtime.getTime()]));
-    const upToDate = known.filter(({ path, modifiedAt }) => modifiedAtByPath.get(path) === modifiedAt.getTime());
-    const upToDatePaths = new Set(upToDate.map(({ path }) => path));
+    const kept = known.filter(
+      ({ path, modifiedAt }) =>
+        modifiedAtByPath.get(path) === modifiedAt.getTime() ||
+        unreadable.some((unreadablePath) => path === unreadablePath || path.startsWith(unreadablePath + sep)),
+    );
+    const keptPaths = new Set(kept.map(({ path }) => path));
     const added = await addTakenAt(
       folder ?? '',
-      files.filter(({ path }) => !upToDatePaths.has(path)),
+      files.filter(({ path }) => !keptPaths.has(path)),
     );
-    const removedIds = known.filter(({ path }) => !upToDatePaths.has(path)).map(({ id }) => id);
+    const removedIds = pictures.filter(({ path }) => !keptPaths.has(path)).map(({ id }) => id);
 
     await this.prisma.$transaction([
       this.prisma.user.update({ where: { id: userId }, data: { picturesFolder: folder } }),

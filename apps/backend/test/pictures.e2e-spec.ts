@@ -11,6 +11,20 @@ import { PrismaService } from '../src/prisma/prisma.service.js';
 
 vi.mock('../src/pictures/show-in-folder.js', () => ({ showInFolder: vi.fn() }));
 
+const denied = vi.hoisted(() => ({ path: '' }));
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const fs = await importOriginal<Record<'readdir' | 'stat', (...args: unknown[]) => Promise<unknown>>>();
+  const deny =
+    (read: (...args: unknown[]) => Promise<unknown>) =>
+    async (...args: unknown[]) => {
+      if (args[0] === denied.path) {
+        throw Object.assign(new Error('Access denied'), { code: 'EACCES' });
+      }
+      return read(...args);
+    };
+  return { ...fs, readdir: deny(fs.readdir), stat: deny(fs.stat) };
+});
+
 const MODIFIED = new Date(2024, 4, 10, 15, 30);
 
 /** A JPEG with nothing but the date it was taken. */
@@ -145,6 +159,29 @@ describe('Pictures (e2e)', () => {
 
     expect((await api().get('/api/pictures/folder')).body).toEqual({ folder, count: 1 });
     await rename(`${folder}-moved`, folder);
+  });
+
+  it.each(['trip', 'trip/a.jpg'])('keeps the last known pictures when %s cannot be read', async (path) => {
+    await add('trip/a.jpg');
+    await add('trip-2/b.jpg');
+    await setFolder(folder);
+    await rm(join(folder, 'trip-2/b.jpg'));
+
+    denied.path = join(folder, path);
+    const { body } = await api().post('/api/pictures/rescan').expect(200);
+    denied.path = '';
+
+    expect(body.count).toBe(1);
+    expect(await names()).toEqual(['a.jpg']);
+  });
+
+  it('reads the dates again in another folder with the same file names', async () => {
+    await add('old/a.jpg', jpegTakenAt('2020:01:02 03:04:05'));
+    await add('new/a.jpg', jpegTakenAt('2021:01:02 03:04:05'));
+    await setFolder(join(folder, 'old'));
+    await setFolder(join(folder, 'new'));
+
+    expect(await list()).toEqual([expect.objectContaining({ takenAt: '2021-01-02T03:04:05.000Z' })]);
   });
 
   it.each([{ folder: 'relative/path' }, { folder: 3 }, {}])('rejects %o', async (body) => {

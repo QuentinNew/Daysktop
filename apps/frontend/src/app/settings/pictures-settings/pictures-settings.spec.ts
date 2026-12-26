@@ -88,4 +88,18 @@ describe('PicturesSettings', () => {
     expect(checkbox().checked).toBe(false);
     expect(TestBed.inject(SettingsService).extendCalendarToPictures).toBe(false);
   });
+
+  it('puts the calendar option back when two changes in a row cannot be saved', async () => {
+    await load('D:\\Photos', 1);
+    checkbox().click();
+    await fixture.whenStable();
+    checkbox().click();
+    await fixture.whenStable();
+    for (const save of http.match('/api/settings')) {
+      save.flush(null, { status: 500, statusText: 'Error' });
+    }
+    await fixture.whenStable();
+
+    expect(checkbox().checked).toBe(false);
+  });
 });

@@ -37,36 +37,46 @@ async function mapInBatches<T, R>(items: T[], map: (item: T) => Promise<R>): Pro
   return results;
 }
 
-async function listFiles(entries: Dirent[]): Promise<string[]> {
+/**
+ * Throws when the folder itself cannot be read.
+ * `unreadable` has the subfolders and files that exist but cannot be read.
+ */
+export async function findPictureFiles(folder: string): Promise<{ files: PictureFile[]; unreadable: string[] }> {
   const files: string[] = [];
-  for (const entry of entries) {
-    const path = join(entry.parentPath, entry.name);
-    if (HIDDEN_NAME.test(entry.name)) {
-      continue;
+  const unreadable: string[] = [];
+
+  const skip = (path: string) => (error: NodeJS.ErrnoException) => {
+    if (error.code !== 'ENOENT') {
+      unreadable.push(relative(folder, path));
     }
-    if (entry.isDirectory()) {
-      // A protected subfolder must not hide the pictures of the others.
-      const children = await readdir(path, { withFileTypes: true }).catch(() => []);
-      files.push(...(await listFiles(children)));
-    } else if (entry.isFile()) {
-      files.push(path);
+    return null;
+  };
+
+  async function listFiles(entries: Dirent[]): Promise<void> {
+    for (const entry of entries) {
+      const path = join(entry.parentPath, entry.name);
+      if (HIDDEN_NAME.test(entry.name)) {
+        continue;
+      }
+      if (entry.isDirectory()) {
+        // A protected subfolder must not hide the pictures of the others.
+        await listFiles((await readdir(path, { withFileTypes: true }).catch(skip(path))) ?? []);
+      } else if (entry.isFile()) {
+        files.push(path);
+      }
     }
   }
-  return files;
-}
 
-/** Throws when the folder itself cannot be read. */
-export async function findPictureFiles(folder: string): Promise<PictureFile[]> {
-  const files = await listFiles(await readdir(folder, { withFileTypes: true }));
+  await listFiles(await readdir(folder, { withFileTypes: true }));
   const pictures = files.flatMap((path) => {
     const type = TYPES[extname(path).toLowerCase()];
     return type ? [{ path, type }] : [];
   });
   const found = await mapInBatches(pictures, async ({ path, type }) => {
-    const stats = await stat(path).catch(() => null);
+    const stats = await stat(path).catch(skip(path));
     return stats && { path: relative(folder, path), type, stats };
   });
-  return found.filter((picture) => picture !== null);
+  return { files: found.filter((picture) => picture !== null), unreadable };
 }
 
 /** Dates are local times stored as if they were UTC, like the ones written by cameras. */

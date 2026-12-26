@@ -58,7 +58,7 @@ export class PicturesSettings {
     this.extendCalendar.set(extendCalendarToPictures);
     this.settingsService.saveExtendCalendarToPictures(extendCalendarToPictures).subscribe({
       error: () => {
-        this.extendCalendar.set(!extendCalendarToPictures);
+        this.extendCalendar.set(this.settingsService.extendCalendarToPictures);
         this.notify.emit({ variant: 'error', titleKey: 'settings.pictures.optionSaveFailed' });
       },
     });

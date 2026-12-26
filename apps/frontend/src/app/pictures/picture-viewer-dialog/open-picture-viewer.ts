@@ -11,5 +11,6 @@ export function openPictureViewer(dialog: MatDialog, data: PictureViewerDialogDa
     height: '100%',
     maxHeight: '100%',
     autoFocus: 'dialog',
+    ariaLabelledBy: 'picture-viewer-name',
   });
 }

@@ -80,6 +80,18 @@ describe('SongPlayback', () => {
     expect(audio.paused).toBe(false);
   });
 
+  it('plays again after a second pause that starts before the music is fully back', async () => {
+    await open(true);
+
+    playback.suspend();
+    const resumed = playback.resume();
+    playback.suspend();
+    await resumed;
+    expect(audio.paused).toBe(true);
+    await playback.resume();
+    expect(audio.paused).toBe(false);
+  });
+
   describe('when the browser blocks the music', () => {
     beforeEach(async () => {
       audio.play.mockRejectedValueOnce(new DOMException('', 'NotAllowedError'));
