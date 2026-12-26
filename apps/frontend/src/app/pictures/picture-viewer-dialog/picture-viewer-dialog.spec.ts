@@ -73,10 +73,11 @@ describe('PictureViewerDialog', () => {
 
   it('shows the name, folder and date on demand, and opens the folder', () => {
     open([picture(1)]);
-    expect(page.querySelector('.picture-viewer__info')).toBeNull();
+    const info = page.querySelector('.picture-viewer__info')!;
+    expect(info.classList).not.toContain('picture-viewer__info--open');
 
     click('Information');
-    const info = page.querySelector('.picture-viewer__info')!;
+    expect(info.classList).toContain('picture-viewer__info--open');
     expect(info.textContent).toContain('1.jpg');
     expect(info.textContent).toContain('D:\\Photos');
     expect(info.textContent).toContain('May 10, 2026');

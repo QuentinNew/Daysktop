@@ -31,8 +31,7 @@ export type IconName =
   | 'device-floppy'
   | 'photo'
   | 'folder-open'
-  | 'chevron-left'
-  | 'chevron-right'
+  | 'info-circle'
   | 'x';
 
 export type ActivityIconName =

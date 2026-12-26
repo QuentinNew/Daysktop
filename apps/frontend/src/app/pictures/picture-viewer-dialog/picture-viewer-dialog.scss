@@ -6,16 +6,24 @@
 .picture-viewer {
   position: relative;
   height: 100%;
-  display: flex;
   color: var(--mat-sys-on-secondary);
   font: var(--mat-sys-body-medium);
 }
 
 .picture-viewer__info {
+  position: absolute;
+  top: 16px;
+  left: 16px;
   box-sizing: border-box;
-  flex-shrink: 0;
-  width: 264px;
-  padding: 72px 8px 0 24px;
+  width: 280px;
+  padding: 64px 16px 16px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mat-sys-secondary) 85%, transparent);
+  transform: translateX(calc(-100% - 16px));
+  visibility: hidden;
+  transition:
+    transform 0.2s ease,
+    visibility 0.2s;
 
   dl {
     margin: 0 0 16px;
@@ -32,11 +40,9 @@
   }
 }
 
-.picture-viewer__main {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
+.picture-viewer__info--open {
+  transform: none;
+  visibility: visible;
 }
 
 .picture-viewer__stage {
@@ -113,15 +119,4 @@
 
 .picture-viewer__next {
   right: 24px;
-}
-
-@media (max-width: 900px) {
-  .picture-viewer {
-    flex-direction: column;
-  }
-
-  .picture-viewer__info {
-    width: auto;
-    padding-right: 24px;
-  }
 }
