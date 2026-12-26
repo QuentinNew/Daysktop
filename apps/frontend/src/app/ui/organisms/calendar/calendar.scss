@@ -62,18 +62,23 @@
 }
 
 .calendar__day-number {
-  position: relative;
   font: var(--mat-sys-body-medium);
   color: var(--mat-sys-on-secondary);
 }
 
-.calendar__pictures {
-  // Out of the flow to keep the number centered.
-  position: absolute;
-  top: 50%;
-  left: calc(100% + 2px);
-  transform: translateY(-50%);
+.calendar__mood {
+  position: relative;
   line-height: 0;
-  color: var(--mat-sys-primary);
-  cursor: pointer;
+}
+
+.calendar__pictures {
+  position: absolute;
+  inset: -10px;
+  // The mood below gets the clicks.
+  pointer-events: none;
+  transition: transform 0.15s ease;
+}
+
+.calendar__pictures--selected {
+  transform: scale(1.2);
 }

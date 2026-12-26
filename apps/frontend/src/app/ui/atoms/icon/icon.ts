@@ -29,7 +29,6 @@ export type IconName =
   | 'device-tv'
   | 'dots-circle-horizontal'
   | 'device-floppy'
-  | 'photo'
   | 'info-circle'
   | 'x';
 

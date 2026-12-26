@@ -18,36 +18,34 @@
       @for (cell of week; track $index) {
         <div class="calendar__cell" [class.calendar__cell--dimmed]="cell?.dimmed">
           @if (cell) {
-            @if (cell.moods.length > 0) {
-              <app-mood-button
-                [moods]="cell.moods"
-                [selected]="cell.selected"
-                (click)="selectDay(cell.date)"
-              />
-            } @else if (cell.hasPictures) {
-              <button
-                type="button"
-                class="calendar__empty-mood calendar__empty-mood--button"
-                [class.selected]="cell.selected"
-                [attr.aria-label]="'calendar.showPictures' | translate: { day: cell.day }"
-                (click)="selectDay(cell.date)"
-              ></button>
-            } @else {
-              <div class="calendar__empty-mood"></div>
-            }
-            <span class="calendar__day-number">
-              {{ cell.day }}
-              @if (cell.hasPictures) {
-                <app-icon
-                  class="calendar__pictures"
-                  name="photo"
-                  [size]="14"
-                  role="img"
-                  [attr.aria-label]="'calendar.hasPictures' | translate"
+            <div class="calendar__mood">
+              @if (cell.moods.length > 0) {
+                <app-mood-button
+                  [moods]="cell.moods"
+                  [selected]="cell.selected"
                   (click)="selectDay(cell.date)"
                 />
+              } @else if (cell.hasPictures) {
+                <button
+                  type="button"
+                  class="calendar__empty-mood calendar__empty-mood--button"
+                  [class.selected]="cell.selected"
+                  [attr.aria-label]="'calendar.showPictures' | translate: { day: cell.day }"
+                  (click)="selectDay(cell.date)"
+                ></button>
+              } @else {
+                <div class="calendar__empty-mood"></div>
               }
-            </span>
+              @if (cell.hasPictures) {
+                <img
+                  class="calendar__pictures"
+                  [class.calendar__pictures--selected]="cell.selected"
+                  src="pictures-stack.svg"
+                  [alt]="'calendar.hasPictures' | translate"
+                />
+              }
+            </div>
+            <span class="calendar__day-number">{{ cell.day }}</span>
           }
         </div>
       }

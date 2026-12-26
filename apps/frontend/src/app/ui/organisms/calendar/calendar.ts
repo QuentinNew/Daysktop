@@ -2,7 +2,6 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MonthPicker } from '../../molecules/month-picker/month-picker';
 import { MoodButton, MoodSlice } from '../../molecules/mood-button/mood-button';
-import { Icon } from '../../atoms/icon/icon';
 import { TextTile } from '../../layout/text-tile/text-tile';
 import { MoodFace } from '../../atoms/mood/mood';
 
@@ -33,7 +32,7 @@ const WEEKS_PER_GRID = 6;
 
 @Component({
   selector: 'app-calendar',
-  imports: [Icon, MonthPicker, MoodButton, TextTile, TranslatePipe],
+  imports: [MonthPicker, MoodButton, TextTile, TranslatePipe],
   templateUrl: './calendar.html',
   styleUrl: './calendar.scss',
 })

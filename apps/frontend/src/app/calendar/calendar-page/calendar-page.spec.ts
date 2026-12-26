@@ -337,7 +337,7 @@ describe('CalendarPage pictures', () => {
 
   const sources = () => [...page.querySelectorAll('app-picture-grid img')].map((img) => img.getAttribute('src'));
   const daysWithIcon = () =>
-    [...page.querySelectorAll('.calendar__pictures')].map((icon) => icon.parentElement!.textContent!.trim());
+    [...page.querySelectorAll('.calendar__pictures')].map((icon) => icon.closest('.calendar__cell')!.textContent!.trim());
   const month = () => page.querySelector('app-month-picker')!.textContent;
 
   function press(key: string): void {
