@@ -7,9 +7,7 @@
     </app-text-tile>
   }
 
-  @if (!isSearch) {
-    <app-checkbox class="show-pictures" [label]="'entries.showPictures' | translate" [(checked)]="showPictures" />
-  }
+  <app-checkbox class="show-pictures" [label]="'entries.showPictures' | translate" [(checked)]="showPictures" />
 
   @if (entryViewModels().length === 0) {
     <p>{{ (isSearch ? 'entries.notFound' : 'entries.empty') | translate }}</p>
