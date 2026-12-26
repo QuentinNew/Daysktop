@@ -15,12 +15,18 @@
   position: absolute;
   bottom: 0;
   left: 0;
-  box-sizing: border-box;
   width: 280px;
-  padding: 16px 16px 4px;
+  // Leaves the clicks to the video when the panel is closed.
+  pointer-events: none;
+}
+
+.picture-viewer__panel {
+  padding: 48px 16px 4px;
+  border-radius: 0 8px 0 0;
   background: var(--panel-background);
   transform: translateX(-100%);
   visibility: hidden;
+  pointer-events: auto;
   transition:
     transform 0.2s ease,
     visibility 0.2s;
@@ -41,8 +47,14 @@
 }
 
 .picture-viewer__info--open {
-  transform: none;
-  visibility: visible;
+  .picture-viewer__panel {
+    transform: none;
+    visibility: visible;
+  }
+
+  .picture-viewer__info-toggle:not(:hover) {
+    background: none;
+  }
 }
 
 .picture-viewer__stage {
@@ -116,13 +128,12 @@
   }
 }
 
-// Sticks out of the panel, so it stays on the screen when the panel is closed.
 .picture-viewer__info-toggle {
   top: 0;
-  left: 100%;
+  left: 0;
   border-radius: 0 8px 8px 0;
   background: var(--panel-background);
-  visibility: visible;
+  pointer-events: auto;
 }
 
 .picture-viewer__close {

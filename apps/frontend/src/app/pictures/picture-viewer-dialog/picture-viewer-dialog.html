@@ -44,23 +44,25 @@
   }
 
   <div class="picture-viewer__info" [class.picture-viewer__info--open]="showsInfo()">
-    <dl>
-      <dt>{{ 'common.name' | translate }}</dt>
-      <dd>{{ picture().name }}</dd>
-      <dt>{{ 'pictures.folder' | translate }}</dt>
-      <dd>
-        <button
-          type="button"
-          class="picture-viewer__folder"
-          [title]="'pictures.openFolder' | translate"
-          (click)="openFolder()"
-        >
-          {{ picture().folder }}
-        </button>
-      </dd>
-      <dt>{{ 'pictures.date' | translate }}</dt>
-      <dd>{{ date() }}</dd>
-    </dl>
+    <div class="picture-viewer__panel">
+      <dl>
+        <dt>{{ 'common.name' | translate }}</dt>
+        <dd>{{ picture().name }}</dd>
+        <dt>{{ 'pictures.folder' | translate }}</dt>
+        <dd>
+          <button
+            type="button"
+            class="picture-viewer__folder"
+            [title]="'pictures.openFolder' | translate"
+            (click)="openFolder()"
+          >
+            {{ picture().folder }}
+          </button>
+        </dd>
+        <dt>{{ 'pictures.date' | translate }}</dt>
+        <dd>{{ date() }}</dd>
+      </dl>
+    </div>
     <button
       type="button"
       class="picture-viewer__info-toggle"
