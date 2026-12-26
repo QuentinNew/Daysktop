@@ -30,7 +30,6 @@ export type IconName =
   | 'dots-circle-horizontal'
   | 'device-floppy'
   | 'photo'
-  | 'folder-open'
   | 'info-circle'
   | 'x';
 

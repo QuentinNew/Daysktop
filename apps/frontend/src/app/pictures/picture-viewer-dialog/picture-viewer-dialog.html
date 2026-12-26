@@ -48,27 +48,33 @@
       <dt>{{ 'common.name' | translate }}</dt>
       <dd>{{ picture().name }}</dd>
       <dt>{{ 'pictures.folder' | translate }}</dt>
-      <dd>{{ picture().folder }}</dd>
+      <dd>
+        <button
+          type="button"
+          class="picture-viewer__folder"
+          [title]="'pictures.openFolder' | translate"
+          (click)="openFolder()"
+        >
+          {{ picture().folder }}
+        </button>
+      </dd>
       <dt>{{ 'pictures.date' | translate }}</dt>
       <dd>{{ date() }}</dd>
     </dl>
-    <app-button (click)="openFolder()">
-      <app-icon name="folder-open" />
-      {{ 'pictures.openFolder' | translate }}
-    </app-button>
+    <button
+      type="button"
+      class="picture-viewer__info-toggle"
+      [attr.aria-label]="'pictures.info' | translate"
+      [attr.aria-expanded]="showsInfo()"
+      (click)="showsInfo.set(!showsInfo())"
+    >
+      <app-icon name="info-circle" [size]="24" />
+    </button>
   </div>
+
   <button
     type="button"
-    class="picture-viewer__button picture-viewer__info-toggle"
-    [attr.aria-label]="'pictures.info' | translate"
-    [attr.aria-expanded]="showsInfo()"
-    (click)="showsInfo.set(!showsInfo())"
-  >
-    <app-icon name="info-circle" [size]="24" />
-  </button>
-  <button
-    type="button"
-    class="picture-viewer__button picture-viewer__close"
+    class="picture-viewer__close"
     [attr.aria-label]="'common.close' | translate"
     (click)="close()"
   >

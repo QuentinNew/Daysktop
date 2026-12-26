@@ -83,7 +83,7 @@ describe('PictureViewerDialog', () => {
     expect(info.textContent).toContain('May 10, 2026');
     expect(info.textContent).not.toContain('1:30');
 
-    info.querySelector('button')!.click();
+    info.querySelector<HTMLButtonElement>('[title="Open folder"]')!.click();
     TestBed.inject(HttpTestingController).expectOne({ method: 'POST', url: '/api/pictures/1/show-in-folder' });
   });
 

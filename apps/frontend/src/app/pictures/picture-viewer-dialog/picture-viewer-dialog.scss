@@ -4,6 +4,7 @@
 }
 
 .picture-viewer {
+  --panel-background: color-mix(in srgb, var(--mat-sys-secondary) 85%, transparent);
   position: relative;
   height: 100%;
   color: var(--mat-sys-on-secondary);
@@ -13,20 +14,20 @@
 .picture-viewer__info {
   position: absolute;
   top: 16px;
-  left: 16px;
+  left: 0;
   box-sizing: border-box;
   width: 280px;
-  padding: 64px 16px 16px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--mat-sys-secondary) 85%, transparent);
-  transform: translateX(calc(-100% - 16px));
+  padding: 16px 16px 4px;
+  border-radius: 0 8px 8px 0;
+  background: var(--panel-background);
+  transform: translateX(-100%);
   visibility: hidden;
   transition:
     transform 0.2s ease,
     visibility 0.2s;
 
   dl {
-    margin: 0 0 16px;
+    margin: 0;
   }
 
   dt {
@@ -75,9 +76,28 @@
   line-height: 40px;
 }
 
-.picture-viewer__button {
+.picture-viewer__folder {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+  }
+}
+
+.picture-viewer__info-toggle,
+.picture-viewer__close {
   position: absolute;
-  top: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -85,8 +105,6 @@
   height: 40px;
   padding: 0;
   border: none;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.6);
   color: inherit;
   cursor: pointer;
 
@@ -99,12 +117,20 @@
   }
 }
 
+// Sticks out of the panel, so it stays on the screen when the panel is closed.
 .picture-viewer__info-toggle {
-  left: 24px;
+  top: calc(50% - 20px);
+  left: 100%;
+  border-radius: 0 8px 8px 0;
+  background: var(--panel-background);
+  visibility: visible;
 }
 
 .picture-viewer__close {
+  top: 24px;
   right: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
 }
 
 .picture-viewer__previous,
