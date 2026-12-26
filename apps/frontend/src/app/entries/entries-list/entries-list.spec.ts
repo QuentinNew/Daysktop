@@ -58,24 +58,25 @@ describe('EntriesList', () => {
     expect(notes()).toEqual(['Note 12', 'Note 10']);
   });
 
-  it.each(['/entries', '/search'])('shows the pictures of a day below its last entry while the checkbox is checked on %s', async (url) => {
+  it.each(['/entries', '/search'])('shows the pictures of a day in its last entry while the checkbox is checked on %s', async (url) => {
     const harness = await RouterTestingHarness.create(url);
     const page = harness.routeNativeElement!;
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/entries').flush([entry(3, '12'), entry(2, '10'), entry(1, '10')]);
     harness.detectChanges();
-    const list = () => [...page.querySelectorAll('app-entry, app-picture-grid')].map((el) => el.tagName);
+    const entriesWithPictures = () =>
+      [...page.querySelectorAll('app-entry')].map((el) => el.querySelector('app-picture-grid') !== null);
     const checkbox = page.querySelector<HTMLInputElement>('.show-pictures input')!;
-    expect(list()).toEqual(['APP-ENTRY', 'APP-ENTRY', 'APP-ENTRY']);
+    expect(entriesWithPictures()).toEqual([false, false, false]);
 
     checkbox.click();
     harness.detectChanges();
     http.expectOne('/api/pictures').flush([picture]);
     harness.detectChanges();
-    expect(list()).toEqual(['APP-ENTRY', 'APP-ENTRY', 'APP-ENTRY', 'APP-PICTURE-GRID']);
+    expect(entriesWithPictures()).toEqual([false, false, true]);
 
     checkbox.click();
     harness.detectChanges();
-    expect(list()).toEqual(['APP-ENTRY', 'APP-ENTRY', 'APP-ENTRY']);
+    expect(entriesWithPictures()).toEqual([false, false, false]);
   });
 });

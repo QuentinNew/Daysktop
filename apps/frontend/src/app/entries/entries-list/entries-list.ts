@@ -87,7 +87,7 @@ export class EntriesList {
     ),
     { initialValue: [] },
   );
-  /** By entry id. The pictures of a day are below its last entry. */
+  /** By entry id. The pictures of a day are in its last entry. */
   protected readonly picturesByEntry = computed(() => {
     const byDay = groupPicturesByDay(this.pictures());
     const byEntry = new Map<number, Picture[]>();
