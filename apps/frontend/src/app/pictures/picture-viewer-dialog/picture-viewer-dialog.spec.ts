@@ -71,11 +71,8 @@ describe('PictureViewerDialog', () => {
     expect(page.querySelector('[aria-label="Next picture"]')).toBeNull();
   });
 
-  it('shows the name, folder and date on demand, and opens the folder', () => {
+  it('shows the name, folder and date, and opens the folder', () => {
     open([picture(1)]);
-    expect(page.querySelector('.picture-viewer__info')).toBeNull();
-
-    click('Information');
     const info = page.querySelector('.picture-viewer__info')!;
     expect(info.textContent).toContain('1.jpg');
     expect(info.textContent).toContain('D:\\Photos');

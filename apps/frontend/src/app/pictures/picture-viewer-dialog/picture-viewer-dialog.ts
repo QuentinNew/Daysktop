@@ -30,7 +30,6 @@ export class PictureViewerDialog implements OnDestroy {
   protected readonly pictures = this.data.pictures;
   protected readonly index = signal(this.data.index);
   protected readonly picture = computed(() => this.pictures[this.index()]);
-  protected readonly showsInfo = signal(false);
   protected readonly failed = linkedSignal({ source: this.picture, computation: () => false });
 
   protected readonly date = computed(() =>

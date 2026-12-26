@@ -6,8 +6,38 @@
 .picture-viewer {
   position: relative;
   height: 100%;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   color: var(--mat-sys-on-secondary);
   font: var(--mat-sys-body-medium);
+}
+
+.picture-viewer__info {
+  padding: 12px 0 0 24px;
+
+  dl {
+    margin: 16px 0;
+  }
+
+  dt {
+    color: var(--mat-sys-primary);
+  }
+
+  dd {
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+}
+
+.picture-viewer__position {
+  line-height: 40px;
+}
+
+.picture-viewer__main {
+  position: relative;
+  min-height: 0;
 }
 
 .picture-viewer__stage {
@@ -30,22 +60,10 @@
   color: inherit;
 }
 
-.picture-viewer__position {
-  position: absolute;
-  top: 12px;
-  left: 24px;
-  line-height: 40px;
-}
-
-.picture-viewer__actions {
+.picture-viewer__close {
   position: absolute;
   top: 12px;
   right: 16px;
-  display: flex;
-  gap: 8px;
-}
-
-.picture-viewer__button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -58,8 +76,7 @@
   color: inherit;
   cursor: pointer;
 
-  &:hover,
-  &[aria-expanded='true'] {
+  &:hover {
     background: rgba(255, 255, 255, 0.12);
   }
 
@@ -82,30 +99,17 @@
   right: 16px;
 }
 
-.picture-viewer__info {
-  position: absolute;
-  top: 60px;
-  right: 16px;
-  box-sizing: border-box;
-  width: 320px;
-  max-width: calc(100% - 32px);
-  padding: 16px;
-  border-radius: 8px;
-  background: #000000;
-  // Above the button to the next picture.
-  z-index: 1;
-
-  dl {
-    margin: 0 0 16px;
+@media (max-width: 900px) {
+  .picture-viewer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
-  dt {
-    color: var(--mat-sys-primary);
+  .picture-viewer__info {
+    padding-right: 64px;
   }
 
-  dd {
-    margin: 0 0 12px;
-    overflow-wrap: anywhere;
-    user-select: text;
+  .picture-viewer__stage {
+    padding-top: 24px;
   }
 }
