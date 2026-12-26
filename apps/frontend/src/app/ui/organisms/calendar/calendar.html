@@ -18,10 +18,9 @@
       @for (cell of week; track $index) {
         <div class="calendar__cell" [class.calendar__cell--dimmed]="cell?.dimmed">
           @if (cell) {
-            @if (cell.entry) {
+            @if (cell.moods.length > 0) {
               <app-mood-button
-                [face]="cell.entry.moodFace"
-                [color]="cell.entry.moodColor"
+                [moods]="cell.moods"
                 [selected]="cell.selected"
                 (click)="selectDay(cell.date)"
               />

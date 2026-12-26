@@ -45,18 +45,39 @@ describe('Entries (e2e)', () => {
 
   async function createEntry(
     date: string,
-    options: { note?: string | null; forUserId?: number } = {},
+    options: { note?: string | null; forUserId?: number; position?: number } = {},
   ) {
     return prisma.entry.create({
       data: {
         userId: options.forUserId ?? userId,
         localDate: new Date(date),
         note: options.note ?? null,
+        position: options.position,
         moodId,
         activities: { connect: [{ id: activityId }] },
       },
     });
   }
+
+  describe('findAll', () => {
+    beforeEach(async () => {
+      await createEntry('2026-08-31', { note: 'Evening', position: 1 });
+      await createEntry('2026-08-31', { note: 'Morning', position: 0 });
+      await createEntry('2026-09-01', { note: 'Next day' });
+    });
+
+    it('returns the latest day first and each day from its earliest entry', async () => {
+      const entries = await entriesService.findAll(userId);
+
+      expect(entries.map(({ note }) => note)).toEqual(['Next day', 'Morning', 'Evening']);
+    });
+
+    it('returns only the matching entry of a day', async () => {
+      const entries = await entriesService.findAll(userId, { keyword: 'evening' });
+
+      expect(entries.map(({ note }) => note)).toEqual(['Evening']);
+    });
+  });
 
   describe('clearNotes', () => {
     it('replaces every note of the user with the dummy text and returns the count', async () => {

@@ -134,7 +134,7 @@ describe('Chat (e2e)', () => {
       expect(calls[0].body.model).toBe('qwen');
       expect(calls[0].body.messages.at(-1)).toEqual({ role: 'user', content: 'Hi' });
       expect(calls[0].body.tools?.map((tool) => tool.function.name)).toEqual([
-        'get_entry_by_date',
+        'get_entries_by_date',
         'get_entries',
         'search_entries',
       ]);
@@ -148,12 +148,12 @@ describe('Chat (e2e)', () => {
       respond = ({ body }) =>
         body.messages.at(-1)?.role === 'tool'
           ? { body: answer(`Hiking on <entry id=${entry.id} />`) }
-          : { body: toolCall('get_entry_by_date', '{"date":"2026-08-31"}') };
+          : { body: toolCall('get_entries_by_date', '{"date":"2026-08-31"}') };
 
       const response = await chat('What did I do?').expect(200);
 
       expect(response.body.text).toBe(`Hiking on <entry id=${entry.id} />`);
-      expect(JSON.parse(calls[1].body.messages.at(-1)!.content)).toMatchObject({ id: entry.id, note: 'Went hiking' });
+      expect(JSON.parse(calls[1].body.messages.at(-1)!.content)).toMatchObject([{ id: entry.id, note: 'Went hiking' }]);
     });
 
     it.each([
@@ -180,14 +180,14 @@ describe('Chat (e2e)', () => {
       const args = '{"date":"2026-08-31"}';
       respond = ({ body }) => {
         const isLast = body.messages.at(-1)?.role === 'tool';
-        const response = isLast ? answer('Nothing') : toolCall('get_entry_by_date', args);
+        const response = isLast ? answer('Nothing') : toolCall('get_entries_by_date', args);
         Object.assign(response.choices[0].message, { [field]: isLast ? 'No entry' : 'Look it up' });
         return { body: response };
       };
 
       expect((await chat('Hi').expect(200)).body.steps).toEqual([
         { type: 'thought', text: 'Look it up' },
-        { type: 'tool', name: 'get_entry_by_date', arguments: args },
+        { type: 'tool', name: 'get_entries_by_date', arguments: args },
         { type: 'thought', text: 'No entry' },
       ]);
     });
@@ -197,7 +197,7 @@ describe('Chat (e2e)', () => {
       respond = ({ body }) =>
         body.messages.at(-1)?.role === 'tool'
           ? { body: answer('Sorry') }
-          : { body: toolCall('get_entry_by_date', args) };
+          : { body: toolCall('get_entries_by_date', args) };
 
       expect((await chat('Hi').expect(200)).body.text).toBe('Sorry');
     });
@@ -205,7 +205,7 @@ describe('Chat (e2e)', () => {
     it('forces an answer after too many tool calls', async () => {
       await save();
       respond = ({ body }) => ({
-        body: body.tools ? toolCall('get_entry_by_date', '{"date":"2026-08-31"}') : answer('Done'),
+        body: body.tools ? toolCall('get_entries_by_date', '{"date":"2026-08-31"}') : answer('Done'),
       });
 
       expect((await chat('Hi').expect(200)).body.text).toBe('Done');
@@ -215,7 +215,7 @@ describe('Chat (e2e)', () => {
     it('limits the tool calls asked at once', async () => {
       await save();
       const extra = 2;
-      const batch = toolCall('get_entry_by_date', '{"date":"2026-08-31"}');
+      const batch = toolCall('get_entries_by_date', '{"date":"2026-08-31"}');
       const [call] = batch.choices[0].message.tool_calls;
       batch.choices[0].message.tool_calls = Array.from({ length: MAX_TOOL_CALLS + extra }, (_, i) => ({
         ...call,
@@ -278,7 +278,7 @@ describe('Chat (e2e)', () => {
 
     it('reports a failure of the diary API without sending it to the LLM', async () => {
       await save();
-      respond = () => ({ body: toolCall('get_entry_by_date', '{"date":"2026-08-31"}') });
+      respond = () => ({ body: toolCall('get_entries_by_date', '{"date":"2026-08-31"}') });
       const findByDate = vi.spyOn(app.get(AiService), 'findByDate').mockRejectedValue(new Error('Database down'));
       try {
         expect((await chat('Hi').expect(503)).body.code).toBe('toolsUnavailable');
@@ -315,7 +315,7 @@ describe('Chat (e2e)', () => {
   describe('connection test', () => {
     const testConnection = (settings: object = {}) =>
       api().post('/api/ai/test-connection').send({ baseUrl, model: 'typed', ...settings });
-    const lookup = () => ({ body: toolCall('get_entry_by_date', '{"date":"2026-01-01"}') });
+    const lookup = () => ({ body: toolCall('get_entries_by_date', '{"date":"2026-01-01"}') });
 
     it('tests the typed settings with the saved API key, without saving them', async () => {
       await save({ apiKey: 'secret' });

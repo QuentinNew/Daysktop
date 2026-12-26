@@ -26,14 +26,8 @@ async function getJson<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export async function getEntryByDate(date: string): Promise<AiEntry | null> {
-  const response = await fetch(`${BASE_URL}/ai/entries/${date}`);
-  if (!response.ok) {
-    const body = await response.text();
-    throw new Error(`Backend request to /ai/entries/${date} failed: ${response.status} ${response.statusText} — ${body}`);
-  }
-  const body = await response.text();
-  return body ? (JSON.parse(body) as AiEntry) : null;
+export async function getEntriesByDate(date: string): Promise<AiEntry[]> {
+  return getJson<AiEntry[]>(`/ai/entries/${date}`);
 }
 
 export async function getEntries(from: string, to: string): Promise<AiEntry[]> {

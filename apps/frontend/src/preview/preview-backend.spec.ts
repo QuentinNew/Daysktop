@@ -34,13 +34,18 @@ describe('PreviewBackend', () => {
     return document.querySelector('app-preview-notification')?.textContent;
   };
 
-  it('serves one entry per day at most, latest first', async () => {
+  it('serves the latest day first and each day from its earliest entry', async () => {
     const entries = await firstValueFrom(http.get<Entry[]>('/api/entries'));
     const dates = entries.map(({ localDate }) => localDate);
 
-    expect(new Set(dates).size).toBe(dates.length);
     expect(dates).toEqual([...dates].sort().reverse());
-    expect(dates[0]).toBe('2027-01-23T00:00:00.000Z');
+    expect(dates.slice(0, 3).map((date) => date.slice(0, 10))).toEqual([
+      '2027-01-23',
+      '2027-01-23',
+      '2027-01-22',
+    ]);
+    const ids = entries.slice(0, 2).map(({ id }) => id);
+    expect(ids).toEqual([...ids].sort((a, b) => a - b));
   });
 
   it('searches by keyword and activities', async () => {

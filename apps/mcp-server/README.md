@@ -6,7 +6,7 @@ It calls a dedicated AI-facing API on the backend (`apps/backend/src/ai`) — th
 
 ## Tools
 
-- `get_entry_by_date(date)` — the journal entry for a single `YYYY-MM-DD` day, or `null` if none exists.
+- `get_entries_by_date(date)` — the journal entries for a single `YYYY-MM-DD` day, from the earliest to the latest.
 - `get_entries(from, to)` — entries in a date range (both required). Capped at 30 results.
 - `search_entries(mood?, activities?, keyword?, from?, to?)` — entries matching a mood, any of a list of activities (OR), and/or a keyword in the note; filters combine (AND); `from`/`to` are optional. Capped at 30 results.
 

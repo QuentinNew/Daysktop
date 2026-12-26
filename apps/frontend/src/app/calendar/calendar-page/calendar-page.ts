@@ -1,11 +1,11 @@
 import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, linkedSignal, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, afterRenderEffect, computed, effect, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { EMPTY, Subject, Subscription, catchError, finalize, startWith, switchMap } from 'rxjs';
 import { EntriesService } from '../../entries/entries.service';
-import { EntryViewModel, toEntryViewModel } from '../../entries/entry-view-model';
+import { EntryViewModel, parseLocalDate, toEntryViewModel } from '../../entries/entry-view-model';
 import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
 import { Calendar, CalendarEntry } from '../../ui/organisms/calendar/calendar';
 import { TextTile } from '../../ui/layout/text-tile/text-tile';
@@ -346,18 +346,49 @@ export class CalendarPage {
 
   private readonly selectedDate = signal<Date | null>(null);
 
-  protected readonly selectedEntry = computed(() => {
-    const explicitDate = this.selectedDate();
-    if (explicitDate) {
-      const entry = this.entries().find(
-        (entry) => entry.mood !== null && isSameDay(toEntryViewModel(entry).date, explicitDate),
-      );
-      return entry ? toEntryViewModel(entry) : null;
-    }
-
+  protected readonly selectedEntries = computed(() => {
     const latest = this.latestEntryWithMood();
-    return latest ? toEntryViewModel(latest) : null;
+    const date = this.selectedDate() ?? (latest && parseLocalDate(latest.localDate));
+    if (!date) {
+      return [];
+    }
+    return this.entries()
+      .filter((entry) => entry.mood !== null)
+      .map(toEntryViewModel)
+      .filter((entry) => isSameDay(entry.date, date));
   });
+
+  protected readonly entryListScrollProgress = signal(0);
+  protected readonly entryListOverflows = signal(false);
+  private readonly entryList = viewChild.required<ElementRef<HTMLElement>>('entryList');
+
+  private readonly resetEntryList = afterRenderEffect(() => {
+    const stacked = this.selectedEntries().length > 1;
+    const el = this.entryList().nativeElement;
+    el.scrollTop = 0;
+    this.entryListScrollProgress.set(0);
+    this.entryListOverflows.set(stacked && el.scrollHeight > el.clientHeight);
+  });
+
+  @HostListener('window:resize')
+  protected onWindowResize(): void {
+    const el = this.entryList().nativeElement;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    this.entryListOverflows.set(this.selectedEntries().length > 1 && maxScroll > 0);
+    this.entryListScrollProgress.set(maxScroll > 0 ? el.scrollTop / maxScroll : 0);
+  }
+
+  protected onEntryListScroll(event: Event): void {
+    const el = event.target as HTMLElement;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    this.entryListScrollProgress.set(maxScroll > 0 ? el.scrollTop / maxScroll : 0);
+  }
+
+  protected onEntryListScrollBarChange(progress: number): void {
+    const el = this.entryList().nativeElement;
+    el.scrollTop = progress * (el.scrollHeight - el.clientHeight);
+    this.entryListScrollProgress.set(progress);
+  }
 
   private readonly displayedMonth = signal<Date | null>(null);
 
@@ -384,7 +415,7 @@ export class CalendarPage {
   });
 
   protected readonly calendarDate = computed(
-    () => this.displayedMonth() ?? this.selectedEntry()?.date ?? new Date(),
+    () => this.displayedMonth() ?? this.selectedEntries()[0]?.date ?? new Date(),
   );
 
   protected readonly earliest = computed(() => {

@@ -8,12 +8,10 @@ function mood(id: number, name: string, moodGroupId: number, color: string): Moo
 
 export const MOOD = {
   radiant: mood(1, 'Radiant', 1, '#2ba597'),
-  proud: mood(2, 'Proud', 1, '#1f8a9c'),
-  good: mood(3, 'Good', 2, '#59d068'),
-  okay: mood(4, 'Okay', 3, '#61bec7'),
-  stressed: mood(5, 'Stressed', 4, '#ffad62'),
-  down: mood(6, 'Down', 4, '#e8924a'),
-  angry: mood(7, 'Angry', 5, '#e66442'),
+  good: mood(2, 'Good', 2, '#59d068'),
+  okay: mood(3, 'Okay', 3, '#61bec7'),
+  down: mood(4, 'Down', 4, '#ffad62'),
+  angry: mood(5, 'Angry', 5, '#e66442'),
 };
 
 export const MOODS: Mood[] = Object.values(MOOD);

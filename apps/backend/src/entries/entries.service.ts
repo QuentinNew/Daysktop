@@ -36,7 +36,7 @@ export class EntriesService {
           }),
       },
       include: ENTRY_INCLUDE,
-      orderBy: { localDate: 'desc' },
+      orderBy: [{ localDate: 'desc' }, { position: 'asc' }],
     });
   }
 

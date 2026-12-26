@@ -15,7 +15,7 @@ export class ExportService {
       this.prisma.entry.findMany({
         where: { userId },
         include: { activities: true },
-        orderBy: { localDate: 'asc' },
+        orderBy: [{ localDate: 'asc' }, { position: 'asc' }],
       }),
       this.prisma.media.findMany({
         where: { userId },
@@ -60,7 +60,8 @@ export class ExportService {
         month: e.localDate.getUTCMonth(),
         day: e.localDate.getUTCDate(),
         year: e.localDate.getUTCFullYear(),
-        datetime: e.localDate.getTime(),
+        // The time of day is not stored: the position keeps the order of the day.
+        datetime: e.localDate.getTime() + e.position,
         mood: e.moodId !== null ? moodExportId.get(e.moodId)! : 0,
         note: e.note ?? '',
         tags: e.activities.map((a) => activityExportId.get(a.id)!),

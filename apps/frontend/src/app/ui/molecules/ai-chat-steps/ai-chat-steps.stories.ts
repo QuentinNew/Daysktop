@@ -8,7 +8,7 @@ const meta: Meta<AiChatSteps> = {
   args: {
     steps: [
       { type: 'thought', text: 'The user asks about a day: I need its entry.' },
-      { type: 'tool', name: 'get_entry_by_date', arguments: '{"date":"2026-10-10"}' },
+      { type: 'tool', name: 'get_entries_by_date', arguments: '{"date":"2026-10-10"}' },
       { type: 'thought', text: 'The entry has a mood: I can answer.' },
     ],
   },

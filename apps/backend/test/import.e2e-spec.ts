@@ -242,15 +242,54 @@ describe('Daylio import (e2e)', () => {
     });
   });
 
-  it('keeps the earliest entry when two dayEntries fall on the same day', async () => {
-    const result = await importService.importDaylioBackupFile(fixture('daylio-collision.json'), userId);
+  describe('when several dayEntries fall on the same day', () => {
+    const readNotes = async () =>
+      (await prisma.entry.findMany({ orderBy: { position: 'asc' } })).map(({ note }) => note);
 
-    expect(result.entriesImported).toBe(1);
-    expect(result.entriesSkippedCollision).toBe(1);
+    it('keeps the 3 earliest, in order', async () => {
+      const result = await importService.importDaylioBackupFile(fixture('daylio-collision.json'), userId);
 
-    const entries = await prisma.entry.findMany();
-    expect(entries).toHaveLength(1);
-    expect(entries[0].note).toBe('Morning entry (earlier, should win)');
+      expect(result.entriesImported).toBe(3);
+      expect(result.entriesSkippedCollision).toBe(1);
+      expect(await readNotes()).toEqual(['Morning', 'Noon', 'Evening']);
+    });
+
+    it('skips the whole day when it already has an entry', async () => {
+      await prisma.entry.create({ data: { userId, localDate: new Date('2024-01-05'), note: 'Local' } });
+
+      const result = await importService.importDaylioBackupFile(fixture('daylio-collision.json'), userId);
+
+      expect(result).toMatchObject({ entriesImported: 0, entriesSkippedExisting: 3 });
+      expect(await readNotes()).toEqual(['Local']);
+    });
+
+    it('replaces the whole day with replaceEntries, even with fewer entries', async () => {
+      await importService.importDaylioBackupFile(fixture('daylio-collision.json'), userId);
+      const backup = JSON.parse(await readFile(fixture('daylio-collision.json'), 'utf8'));
+      backup.dayEntries = [{ ...backup.dayEntries[0], note: 'Only one' }];
+
+      await importService.importDaylioBackup(backup, userId, true);
+
+      expect(await readNotes()).toEqual(['Only one']);
+    });
+
+    it('never deletes a day added by another import after the check, without replaceEntries', async () => {
+      await prisma.entry.create({ data: { userId, localDate: new Date('2024-01-05'), note: 'Local' } });
+      const transaction = prisma.$transaction.bind(prisma) as (run: (tx: any) => unknown, options: object) => any;
+      const override = (target: any, key: string, value: unknown) =>
+        new Proxy(target, { get: (object, property) => (property === key ? value : object[property]) });
+      const spy = vi
+        .spyOn(prisma, '$transaction')
+        .mockImplementationOnce(((run: (tx: any) => unknown, options: object) =>
+          transaction((tx) => run(override(tx, 'entry', override(tx.entry, 'count', async () => 0))), options)) as any);
+
+      await expect(
+        importService.importDaylioBackupFile(fixture('daylio-collision.json'), userId),
+      ).rejects.toMatchObject({ code: 'P2002' });
+      spy.mockRestore();
+
+      expect(await readNotes()).toEqual(['Local']);
+    });
   });
 
   it('fails the whole import when a dayEntry references an unknown mood id', async () => {
