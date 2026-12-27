@@ -18,8 +18,8 @@ export interface ActivityWithGroup {
 export class ActivitiesService {
   private readonly http = inject(HttpClient);
 
-  list(): Observable<ActivityWithGroup[]> {
-    return this.http.get<ActivityWithGroup[]>('/api/activities');
+  list(params: { includeArchived?: boolean } = {}): Observable<ActivityWithGroup[]> {
+    return this.http.get<ActivityWithGroup[]>('/api/activities', { params });
   }
 
   update(id: number, changes: { name?: string; icon?: string }): Observable<ActivityWithGroup> {

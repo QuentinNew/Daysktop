@@ -1,0 +1,17 @@
+<div class="page">
+  <h1>{{ 'pages.wrapped' | translate }}</h1>
+
+  <div class="years">
+    @for (item of years(); track item.year) {
+      <a class="years__year" [routerLink]="['wrapped', item.year]">
+        <app-tile-with-title [title]="item.year.toString()" [width]="340">
+          <app-mood-counts [moods]="item.moods" />
+        </app-tile-with-title>
+      </a>
+    } @empty {
+      @if (entries()) {
+        <p>{{ 'entries.empty' | translate }}</p>
+      }
+    }
+  </div>
+</div>

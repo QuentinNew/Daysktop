@@ -1,0 +1,45 @@
+<div class="page">
+  <nav class="years">
+    @if (previousYear(); as previous) {
+      <a class="years__previous" [routerLink]="['/statistics/wrapped', previous]">
+        <app-icon name="arrow-left" />{{ previous }}
+      </a>
+    }
+    <h1>{{ year() }}</h1>
+    @if (nextYear(); as next) {
+      <a class="years__next" [routerLink]="['/statistics/wrapped', next]">
+        {{ next }}<app-icon name="arrow-right" />
+      </a>
+    }
+  </nav>
+
+  @if (yearEntries().length > 0) {
+    <div class="panels">
+      <app-tile-with-title [title]="'activities.moods' | translate" [width]="420">
+        <app-year-moods [year]="year()" [moods]="yearMoods()" [highlightedDays]="highlightedDays()" />
+        <app-mood-counts class="mood-counts" [moods]="moodCounts()" />
+      </app-tile-with-title>
+
+      <app-tile-with-title [title]="'pages.activities' | translate" [width]="446">
+        <div class="activity-count" aria-live="polite">
+          @if (selectedActivity(); as activity) {
+            <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
+            <strong>
+              {{ (activity.count === 1 ? 'wrapped.times.one' : 'wrapped.times.other') | translate: { count: activity.count } }}
+            </strong>
+          } @else {
+            {{ 'wrapped.selectActivity' | translate }}
+          }
+        </div>
+        <app-activity-picker
+          [groups]="activityGroups()"
+          [selected]="selectedActivity() ? [selectedActivity()!.id] : []"
+          maxHeight="664px"
+          (toggle)="toggleActivity($event)"
+        />
+      </app-tile-with-title>
+    </div>
+  } @else if (entries()) {
+    <p class="empty">{{ 'entries.empty' | translate }}</p>
+  }
+</div>

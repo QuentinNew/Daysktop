@@ -1,0 +1,6 @@
+@for (mood of moods(); track mood.id) {
+  <div class="mood-count">
+    <app-mood [face]="mood.face" [color]="mood.color" [label]="mood.name" />
+    <span>{{ mood.count }}</span>
+  </div>
+}

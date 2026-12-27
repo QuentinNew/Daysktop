@@ -1,0 +1,41 @@
+:host {
+  display: block;
+}
+
+.year-moods {
+  margin: 0 auto;
+  border-collapse: collapse;
+  color: var(--mat-sys-on-secondary);
+  font: var(--mat-sys-body-small);
+
+  th,
+  td {
+    width: 26px;
+    height: 20px;
+    padding: 0;
+    text-align: center;
+  }
+
+  thead th {
+    font-weight: 700;
+  }
+}
+
+.year-moods__day {
+  display: flex;
+  gap: 1px;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+  transition: opacity 0.15s ease;
+}
+
+.year-moods__day--dimmed {
+  opacity: 0.2;
+}
+
+.year-moods__mood {
+  flex: 1;
+}

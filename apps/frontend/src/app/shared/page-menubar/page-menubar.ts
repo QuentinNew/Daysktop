@@ -6,6 +6,7 @@ import { Menubar, MenubarItem } from '../../ui/molecules/menubar/menubar';
 
 const ROUTES: Partial<Record<MenubarItem, string>> = {
   entries: '/entries',
+  statistics: '/statistics',
   calendar: '/calendar',
   settings: '/settings',
   activities: '/activities',

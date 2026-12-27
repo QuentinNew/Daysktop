@@ -20,7 +20,8 @@
     "entries": "Entries",
     "search": "Search results",
     "settings": "Settings",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "wrapped": "Wrapped"
   },
   "activities": {
     "activityUpdated": "Activity updated",
@@ -189,5 +190,12 @@
     "replaceEntries": "Replace entries",
     "replaceEntriesWarning": "Existing entries on the days found in the file will be overwritten (note, mood, activities and favorite). Other days are not affected. This cannot be undone.",
     "userSettings": "User settings"
+  },
+  "wrapped": {
+    "selectActivity": "Select an activity",
+    "times": {
+      "one": "{{count}} time",
+      "other": "{{count}} times"
+    }
   }
 }

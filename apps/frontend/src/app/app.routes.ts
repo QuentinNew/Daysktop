@@ -28,5 +28,15 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./activities/activities-page/activities-page').then((m) => m.ActivitiesPage),
   },
+  {
+    path: 'statistics',
+    title: 'pages.statistics',
+    loadComponent: () => import('./statistics/statistics-page/statistics-page').then((m) => m.StatisticsPage),
+  },
+  {
+    path: 'statistics/wrapped/:year',
+    title: 'pages.wrapped',
+    loadComponent: () => import('./statistics/wrapped-page/wrapped-page').then((m) => m.WrappedPage),
+  },
   { path: '**', redirectTo: 'calendar' },
 ];

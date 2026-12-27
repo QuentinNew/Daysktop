@@ -20,7 +20,8 @@
     "entries": "Entrées",
     "search": "Résultats de recherche",
     "settings": "Paramètres",
-    "statistics": "Statistiques"
+    "statistics": "Statistiques",
+    "wrapped": "Rétrospective"
   },
   "activities": {
     "activityUpdated": "Activité mise à jour",
@@ -189,5 +190,12 @@
     "replaceEntries": "Remplacer les entrées",
     "replaceEntriesWarning": "Les entrées existantes aux jours présents dans le fichier seront écrasées (note, humeur, activités et favori). Les autres jours ne sont pas affectés. Cette action est irréversible.",
     "userSettings": "Paramètres utilisateur"
+  },
+  "wrapped": {
+    "selectActivity": "Sélectionner une activité",
+    "times": {
+      "one": "{{count}} fois",
+      "other": "{{count}} fois"
+    }
   }
 }
