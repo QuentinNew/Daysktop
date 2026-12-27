@@ -110,6 +110,29 @@ $grid-width: 4 * 120px + 3 * 16px;
   }
 }
 
+.media-picker-dialog__group {
+  position: relative;
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 3px solid var(--mat-sys-primary);
+      border-radius: 8px;
+    }
+  }
+}
+
 .media-picker-dialog__edit-panel {
   flex: 1;
   display: flex;

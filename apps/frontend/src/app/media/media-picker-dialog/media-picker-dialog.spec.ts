@@ -67,7 +67,7 @@ describe('MediaPickerDialog groups', () => {
   });
 
   it('opens a group to pick one of its media, and goes back', () => {
-    click('app-media-mosaic-card');
+    click('.media-picker-dialog__group');
     expect(names()).toEqual(['Persona 3', 'Persona The Movie']);
     const select = buttons('.media-picker-dialog__actions')[1];
     expect(select.disabled).toBe(true);
@@ -93,10 +93,14 @@ describe('MediaPickerDialog groups', () => {
     expect(names()).toEqual(['Tetris']);
 
     save().click();
+    fixture.detectChanges();
+    const main = page.querySelector<HTMLElement>('.media-picker-dialog__main')!;
+    expect(main.inert).toBe(true);
     const request = http.expectOne({ method: 'POST', url: '/api/media-groups' });
     expect(request.request.body).toEqual({ name: 'Puzzles', pattern: 'tetris' });
     request.flush({ id: 2, name: 'Puzzles', pattern: 'tetris' });
     fixture.detectChanges();
+    expect(main.inert).toBe(false);
     click('.media-picker-dialog__group-header button');
     expect(names()).toEqual(['Atlus', 'Puzzles']);
   });

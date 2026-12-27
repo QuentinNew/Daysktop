@@ -207,8 +207,8 @@ export class ImportService {
     }
 
     for (const { name, pattern } of mediaGroups) {
-      if (!isMediaPattern(pattern)) {
-        throw new DaylioImportError(`Invalid regex for media group "${name}"`);
+      if (typeof name !== 'string' || !name.trim() || !isMediaPattern(pattern)) {
+        throw new DaylioImportError(`Invalid media group "${name}"`);
       }
     }
 

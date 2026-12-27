@@ -91,12 +91,15 @@ describe('Media groups (e2e)', () => {
       expect(await groups()).toEqual([ZELDA]);
     });
 
-    it('refuses an invalid regex without changing anything', async () => {
+    it.each([
+      { name: 'Broken', pattern: '(' },
+      { name: ' ', pattern: 'broken' },
+    ])('refuses %j without changing anything', async (group) => {
       await prisma.mediaGroup.create({ data: { userId, ...ZELDA } });
       const backup = await app.get(ExportService).exportBackup(userId);
-      backup.mediaGroups = [{ name: 'Broken', pattern: '(' }];
+      backup.mediaGroups = [group];
 
-      await expect(app.get(ImportService).importDaylioBackup(backup, userId)).rejects.toThrow('Broken');
+      await expect(app.get(ImportService).importDaylioBackup(backup, userId)).rejects.toThrow(`Invalid media group "${group.name}"`);
       expect(await groups()).toEqual([ZELDA]);
     });
   });

@@ -1,7 +1,7 @@
 <div class="media-picker-dialog">
   <h2 class="media-picker-dialog__title">{{ 'media.title' | translate }}</h2>
 
-  <div class="media-picker-dialog__toolbar">
+  <div class="media-picker-dialog__toolbar" [inert]="busy()">
     <div class="media-picker-dialog__search">
       <app-tabs
         [labels]="[
@@ -41,7 +41,7 @@
     </div>
   </div>
 
-  <div class="media-picker-dialog__main">
+  <div class="media-picker-dialog__main" [inert]="busy()">
     <div class="media-picker-dialog__grid-wrapper">
       @if (openedGroup(); as group) {
         <div class="media-picker-dialog__group-header">
@@ -65,7 +65,9 @@
               (click)="select(media)"
             />
           } @else if (item.group; as group) {
-            <app-media-mosaic-card [name]="group.name" [pictures]="item.pictures" [size]="120" (click)="openGroup(group)" />
+            <button type="button" class="media-picker-dialog__group" (click)="openGroup(group)">
+              <app-media-mosaic-card [name]="group.name" [pictures]="item.pictures" [size]="120" />
+            </button>
           }
         }
       </div>
