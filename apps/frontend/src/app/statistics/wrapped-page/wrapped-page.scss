@@ -117,7 +117,34 @@
 }
 
 .highlights__month {
-  text-transform: capitalize;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  h2 {
+    margin: 0;
+  }
+
+  span {
+    text-transform: capitalize;
+  }
+}
+
+.highlights__moods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  h2 {
+    margin-bottom: 8px;
+  }
 }
 
 .empty {

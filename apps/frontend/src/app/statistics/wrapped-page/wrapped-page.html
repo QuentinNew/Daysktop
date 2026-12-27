@@ -39,7 +39,7 @@
         />
       </app-tile-with-title>
 
-      <app-tile-with-title [title]="'wrapped.highlights' | translate" [width]="300">
+      <app-tile-with-title [title]="'wrapped.highlights' | translate" [width]="330">
         <div class="highlights">
           <section class="highlights__top">
             <h2>{{ 'wrapped.topActivities' | translate }}</h2>
@@ -55,20 +55,24 @@
           </section>
 
           @if (bestMonth(); as month) {
-            <section>
+            <section class="highlights__month">
               <h2>{{ 'wrapped.bestMonth' | translate }}</h2>
-              <span class="highlights__month">{{ month }}</span>
+              <span>{{ month }}</span>
             </section>
           }
 
-          @for (item of moodActivities(); track item.titleKey) {
-            @if (item.activity; as activity) {
-              <section>
-                <h2>{{ item.titleKey | translate }}</h2>
-                <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
-              </section>
+          <div class="highlights__moods">
+            @for (item of moodActivities(); track item.titleKey) {
+              @if (item.activities.length > 0) {
+                <section>
+                  <h2>{{ item.titleKey | translate }}</h2>
+                  @for (activity of item.activities; track activity.id) {
+                    <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
+                  }
+                </section>
+              }
             }
-          }
+          </div>
         </div>
       </app-tile-with-title>
     </div>

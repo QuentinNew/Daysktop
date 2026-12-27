@@ -71,12 +71,20 @@ describe('year statistics', () => {
       ...repeat(10, '2026-01-01', ARCHIVED, [3]),
       ...repeat(9, '2026-01-01', SAD, [4]),
     ];
-    expect(bestAndWorstActivities(entries)).toEqual({ best: 2, worst: 3 });
+    expect(bestAndWorstActivities(entries)).toEqual({ best: [2, 1], worst: [3] });
   });
 
-  it('has no worst activity when all the averages are the same', () => {
+  it('keeps the 5 best activities', () => {
+    const entries = [
+      ...[1, 2, 3, 4, 5, 6].flatMap((id) => repeat(20 - id, '2026-01-01', GOOD, [id])),
+      ...repeat(10, '2026-01-01', SAD),
+    ];
+    expect(bestAndWorstActivities(entries)).toEqual({ best: [1, 2, 3, 4, 5], worst: [] });
+  });
+
+  it('has no best or worst activity when all the averages are the same', () => {
     const entries = repeat(10, '2026-01-01', GOOD, [1, 2]);
-    expect(bestAndWorstActivities(entries)).toEqual({ best: 1, worst: null });
-    expect(bestAndWorstActivities([])).toEqual({ best: null, worst: null });
+    expect(bestAndWorstActivities(entries)).toEqual({ best: [], worst: [] });
+    expect(bestAndWorstActivities([])).toEqual({ best: [], worst: [] });
   });
 });

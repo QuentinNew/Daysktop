@@ -100,9 +100,10 @@ export class WrappedPage {
   });
   protected readonly moodActivities = computed(() => {
     const { best, worst } = bestAndWorstActivities(this.yearEntries());
+    const activities = new Map(this.yearActivities().map((activity) => [activity.id, activity]));
     return [
-      { titleKey: 'wrapped.bestDays', activity: this.yearActivities().find(({ id }) => id === best) },
-      { titleKey: 'wrapped.worstDays', activity: this.yearActivities().find(({ id }) => id === worst) },
+      { titleKey: 'wrapped.bestDays', activities: best.flatMap((id) => activities.get(id) ?? []) },
+      { titleKey: 'wrapped.worstDays', activities: worst.flatMap((id) => activities.get(id) ?? []) },
     ];
   });
 

@@ -4,6 +4,7 @@ import { MoodCount } from '../ui/molecules/mood-counts/mood-counts';
 
 /** Below this number of entries, an average mood means little. */
 const MIN_ENTRIES = 10;
+const MOOD_ACTIVITIES = 5;
 
 function yearOf(entry: Entry): number {
   return Number(entry.localDate.slice(0, 4));
@@ -49,17 +50,27 @@ export function bestMonth(entries: Entry[]): number | null {
   return months.sort((a, b) => a.average - b.average)[0]?.month ?? null;
 }
 
-/** Ids of the activities with the best and worst average moods. The most logged one wins a tie. */
-export function bestAndWorstActivities(entries: Entry[]): { best: number | null; worst: number | null } {
+/**
+ * Ids of the activities whose average mood is the furthest above and below the one of all the entries.
+ * The most logged ones come first in a tie.
+ */
+export function bestAndWorstActivities(entries: Entry[]): { best: number[]; worst: number[] } {
+  const overall = averageMoodGroup(entries);
+  if (overall === null) {
+    return { best: [], worst: [] };
+  }
   const activities = [...countActivities(entries)]
     .sort(([, a], [, b]) => b - a)
     .flatMap(([id]) => {
       const average = averageMoodGroup(entries.filter((entry) => entry.activities.some((activity) => activity.id === id)));
       return average === null ? [] : { id, average };
     });
-  const best = [...activities].sort((a, b) => a.average - b.average)[0];
-  const worst = [...activities].sort((a, b) => b.average - a.average)[0];
-  return { best: best?.id ?? null, worst: worst?.average > best?.average ? worst.id : null };
+  const best = activities.filter(({ average }) => average < overall).sort((a, b) => a.average - b.average);
+  const worst = activities.filter(({ average }) => average > overall).sort((a, b) => b.average - a.average);
+  return {
+    best: best.slice(0, MOOD_ACTIVITIES).map(({ id }) => id),
+    worst: worst.slice(0, MOOD_ACTIVITIES).map(({ id }) => id),
+  };
 }
 
 /** Number of entries by activity id. */
