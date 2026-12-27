@@ -88,6 +88,10 @@ h1 {
   background: rgba(0, 0, 0, 0.96);
 }
 
+.cdk-overlay-pane.entry-preview-panel {
+  pointer-events: none;
+}
+
 .confirm-dialog-panel .mdc-dialog__surface {
   background-color: var(--mat-sys-secondary);
   color: #ffffff;

@@ -3,7 +3,7 @@ import { Component, ElementRef, computed, inject, signal, viewChild } from '@ang
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Subject, map, switchMap, timer } from 'rxjs';
+import { Subject, map, of, switchMap, timer } from 'rxjs';
 import { ActivitiesService } from '../../activities/activities.service';
 import { resolveActivityIcon } from '../../activities/daylio-icon-map';
 import { EntriesService } from '../../entries/entries.service';
@@ -26,9 +26,7 @@ import {
   entryYears,
 } from '../year-statistics';
 
-const PREVIEW_OPEN_DELAY_MS = 200;
-// Leaves the time to move the mouse from the circle to the preview.
-const PREVIEW_CLOSE_DELAY_MS = 300;
+const PREVIEW_DELAY_MS = 200;
 
 @Component({
   selector: 'app-wrapped-page',
@@ -79,9 +77,7 @@ export class WrappedPage {
   protected readonly hoveredDay$ = new Subject<HoveredDay | null>();
   protected readonly previewedDay = toSignal(
     this.hoveredDay$.pipe(
-      switchMap((hovered) =>
-        timer(hovered ? PREVIEW_OPEN_DELAY_MS : PREVIEW_CLOSE_DELAY_MS).pipe(map(() => hovered)),
-      ),
+      switchMap((hovered) => (hovered ? timer(PREVIEW_DELAY_MS).pipe(map(() => hovered)) : of(null))),
     ),
     { initialValue: null },
   );
@@ -90,6 +86,7 @@ export class WrappedPage {
       .filter(({ localDate }) => localDate.slice(0, 10) === this.previewedDay()?.day)
       .map(toEntryViewModel),
   );
+  private readonly entryPreview = viewChild<ElementRef<HTMLElement>>('entryPreview');
   // Above the circle, or below it without enough room.
   protected readonly previewPositions: ConnectedPosition[] = [
     { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom' },
@@ -152,6 +149,11 @@ export class WrappedPage {
         )
       : null;
   });
+
+  /** The mouse can't reach the preview: the wheel scrolls it from the circle. */
+  protected scrollPreview(event: WheelEvent): void {
+    this.entryPreview()?.nativeElement.scrollBy({ top: event.deltaY });
+  }
 
   protected onTopScroll(): void {
     const el = this.topList()!.nativeElement;
