@@ -10,6 +10,11 @@
       <div class="mood-graph__gridline" [style.top.%]="yOf($index + 1)"></div>
     }
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <linearGradient id="mood-graph-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
+        @for (level of levels(); track $index) {
+          <stop [attr.offset]="yOf($index + 1) + '%'" [style.stop-color]="level.color" />
+        }
+      </linearGradient>
       <path [attr.d]="path()" vector-effect="non-scaling-stroke" />
     </svg>
 
