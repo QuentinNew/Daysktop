@@ -1,0 +1,103 @@
+.songs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: var(--panel-height);
+
+  app-music-player {
+    width: auto;
+    // The disk sticks out of the player.
+    margin-left: 38px;
+  }
+}
+
+.songs__list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+
+  ol {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  app-scroll-bar {
+    position: absolute;
+    top: 0;
+    right: -12px;
+    height: 100%;
+  }
+}
+
+.songs__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  app-image-framer {
+    display: flex;
+    pointer-events: none;
+  }
+
+  app-icon {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.songs__month {
+  flex-shrink: 0;
+  width: 36px;
+}
+
+.songs__titles {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.songs__name,
+.songs__source {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.songs__name {
+  font-weight: 700;
+
+  .songs__row--current & {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.songs__source {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-outline);
+}

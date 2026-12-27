@@ -10,6 +10,7 @@ import { EntriesService } from '../../entries/entries.service';
 import { MOOD_GROUP_FACES, toEntryViewModel } from '../../entries/entry-view-model';
 import { MediaService } from '../../media/media.service';
 import { MoodsService } from '../../moods/moods.service';
+import { SongsService } from '../../songs/songs.service';
 import { Icon } from '../../ui/atoms/icon/icon';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { Tabs } from '../../ui/atoms/tabs/tabs';
@@ -22,6 +23,7 @@ import { MoodGraph } from '../../ui/organisms/mood-graph/mood-graph';
 import { HoveredDay, YearMood, YearMoods } from '../../ui/organisms/year-moods/year-moods';
 import { ChangesPanel } from '../changes-panel/changes-panel';
 import { MediaPanel } from '../media-panel/media-panel';
+import { SongsPanel } from '../songs-panel/songs-panel';
 import {
   bestAndWorstActivities,
   countActivities,
@@ -29,6 +31,7 @@ import {
   entriesOfYear,
   entryYears,
   mediaOfYear,
+  songsOfYear,
   weeklyMoods,
 } from '../year-statistics';
 
@@ -46,6 +49,7 @@ const PREVIEW_DELAY_MS = 200;
     ChangesPanel,
     MediaPanel,
     MoodGraph,
+    SongsPanel,
     TileWithTitle,
     ActivityLabel,
     MoodCounts,
@@ -64,6 +68,7 @@ export class WrappedPage {
   });
 
   private readonly media = toSignal(inject(MediaService).list(), { initialValue: [] });
+  private readonly allSongs = toSignal(inject(SongsService).list(), { initialValue: [] });
 
   protected readonly selectedTab = signal(0);
 
@@ -151,6 +156,7 @@ export class WrappedPage {
 
   protected readonly games = computed(() => mediaOfYear(this.media(), 'GAME', this.year()));
   protected readonly series = computed(() => mediaOfYear(this.media(), 'SERIE', this.year()));
+  protected readonly songs = computed(() => songsOfYear(this.allSongs(), this.year()));
 
   private readonly selectedActivityId = signal<number | null>(null);
   /** Null when the selected activity was not logged in the year. */

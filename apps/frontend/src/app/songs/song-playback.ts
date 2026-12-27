@@ -9,6 +9,8 @@ export const GAP_MS = 400;
 
 @Injectable({ providedIn: 'root' })
 export class SongPlayback {
+  /** Last song asked for, playing or not. */
+  readonly song = signal<Song | null>(null);
   readonly playing = signal(false);
   readonly currentTime = signal(0);
   readonly duration = signal(0);
@@ -30,6 +32,7 @@ export class SongPlayback {
   }
 
   async load(song: Song | null): Promise<void> {
+    this.song.set(song);
     const key = song?.hasAudio ? `${song.id}:${song.audioPath}` : null;
     if (key === this.currentKey) {
       return;

@@ -1,10 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideTranslations } from '../../i18n/translations';
+import { Song } from '../../songs/song.model';
+import { SongPlayback } from '../../songs/song-playback';
 import { WrappedPage } from './wrapped-page';
 
 const GOOD = { id: 1, name: 'Good', icon: null, color: '#59d068', moodGroupId: 2 };
@@ -17,16 +20,35 @@ function entry(id: number, day: string, mood: object, activities: object[]) {
   return { id, localDate: `${day}T00:00:00.000Z`, note: null, isFavorite: false, mood, activities };
 }
 
+function fakePlayback() {
+  const song = signal<Song | null>(null);
+  return {
+    song,
+    playing: signal(false),
+    currentTime: signal(0),
+    duration: signal(0),
+    load: vi.fn((loaded: Song) => song.set(loaded)),
+    toggle: vi.fn(),
+  };
+}
+
+function song(id: number, name: string, year: number, month: number) {
+  return { id, name, source: 'Game', picture: `${id}.png`, zoom: 1, focalX: 50, focalY: 50, hasAudio: true, months: [{ year, month }] };
+}
+
 describe('WrappedPage', () => {
   let harness: RouterTestingHarness;
   let page: HTMLElement;
+  let playback: ReturnType<typeof fakePlayback>;
 
   beforeEach(async () => {
+    playback = fakePlayback();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideTranslations(),
+        { provide: SongPlayback, useValue: playback },
         provideRouter([{ path: 'statistics/wrapped/:year', component: WrappedPage }]),
       ],
     });
@@ -46,6 +68,7 @@ describe('WrappedPage', () => {
       { id: 1, name: 'Tetris', picture: 'tetris.png', type: 'GAME', months: [{ year: 2026, month: 1 }, { year: 2026, month: 2 }] },
       { id: 2, name: 'Portal', picture: 'portal.png', type: 'GAME', months: [{ year: 2023, month: 6 }] },
     ]);
+    http.expectOne('/api/songs').flush([song(1, 'Curse', 2026, 3), song(2, 'Apex', 2026, 2), song(3, 'VOID', 2024, 6)]);
     harness.detectChanges();
   });
 
@@ -111,6 +134,26 @@ describe('WrappedPage', () => {
     harness.detectChanges();
     expect(page.querySelector('app-year-moods')).toBeNull();
     expect(texts('.media-panel__item')).toEqual(['Tetris2 months']);
+  });
+
+  it('plays the songs of the year only when asked', () => {
+    page.querySelectorAll<HTMLElement>('.tabs__tab')[1].click();
+    harness.detectChanges();
+    expect(texts('.songs__name')).toEqual(['Apex', 'Curse']);
+    expect(texts('.music-player__name')).toEqual(['Apex']);
+    expect(page.querySelector('.music-player__options')).toBeNull();
+    expect(playback.load).not.toHaveBeenCalled();
+
+    const curse = page.querySelectorAll<HTMLElement>('.songs__row')[1];
+    curse.click();
+    harness.detectChanges();
+    expect(playback.load.mock.calls.map(([{ id }]) => id)).toEqual([1]);
+    expect(playback.toggle).not.toHaveBeenCalled();
+    expect(texts('.music-player__name')).toEqual(['Curse']);
+
+    curse.click();
+    expect(playback.load).toHaveBeenCalledTimes(1);
+    expect(playback.toggle).toHaveBeenCalledTimes(1);
   });
 
   it('shows the most logged activities, and nothing to compare with after a year without entries', () => {

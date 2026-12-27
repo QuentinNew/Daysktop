@@ -33,6 +33,7 @@ export class MusicPlayer {
   readonly currentTime = input(0);
   readonly duration = input(0);
   readonly audioMissing = input(false);
+  readonly editable = input(true);
 
   readonly addClick = output<void>();
   readonly editClick = output<void>();

@@ -83,6 +83,9 @@
       @if (series().length > 0) {
         <app-media-panel [heading]="'media.filters.series' | translate" [media]="series()" [width]="232" />
       }
+      @if (songs().length > 0) {
+        <app-songs-panel [songs]="songs()" />
+      }
     </div>
   } @else if (yearEntries().length > 0) {
     <div class="panels">

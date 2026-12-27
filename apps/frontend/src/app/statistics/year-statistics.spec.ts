@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Entry, Mood } from '../entries/entry.model';
 import { Media, MediaType } from '../media/media.model';
+import { Song } from '../songs/song.model';
 import {
   bestAndWorstActivities,
   compareWithPreviousYear,
@@ -9,6 +10,7 @@ import {
   entriesOfYear,
   entryYears,
   mediaOfYear,
+  songsOfYear,
   weeklyMoods,
 } from './year-statistics';
 
@@ -114,6 +116,17 @@ describe('year statistics', () => {
     expect(mediaOfYear(list, 'GAME', 2026).map(({ media: { id }, months }) => [id, months])).toEqual([
       [2, 2],
       [1, 1],
+    ]);
+  });
+
+  it('lists the song of each month of the year, from January', () => {
+    const song = (id: number, ...months: [number, number][]) =>
+      ({ id, months: months.map(([year, month]) => ({ id: month, year, month })) }) as Song;
+    const songs = [song(1, [2026, 3], [2025, 1]), song(2, [2026, 1], [2026, 12]), song(3, [2025, 2])];
+    expect(songsOfYear(songs, 2026).map(({ song: { id }, month }) => [month, id])).toEqual([
+      [1, 2],
+      [3, 1],
+      [12, 2],
     ]);
   });
 

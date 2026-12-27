@@ -1,6 +1,7 @@
 import { Entry, Mood } from '../entries/entry.model';
 import { MOOD_GROUP_FACES, parseLocalDate } from '../entries/entry-view-model';
 import { Media, MediaType } from '../media/media.model';
+import { Song } from '../songs/song.model';
 import { MoodCount } from '../ui/molecules/mood-counts/mood-counts';
 import { MoodGraphPoint } from '../ui/organisms/mood-graph/mood-graph';
 
@@ -8,6 +9,11 @@ export interface YearMedia {
   media: Media;
   /** Number of months of the year it is assigned to. */
   months: number;
+}
+
+export interface YearSong {
+  song: Song;
+  month: number;
 }
 
 /** Below this number of entries, an average mood means little. */
@@ -130,4 +136,11 @@ export function compareWithPreviousYear(
   const current = countActivities(currentEntries.filter(inPeriod));
   const ids = new Set([...previous.keys(), ...current.keys()]);
   return new Map([...ids].map((id) => [id, { previous: previous.get(id) ?? 0, current: current.get(id) ?? 0 }]));
+}
+
+/** Songs chosen for the months of the year, from January. */
+export function songsOfYear(songs: Song[], year: number): YearSong[] {
+  return songs
+    .flatMap((song) => song.months.filter((month) => month.year === year).map(({ month }) => ({ song, month })))
+    .sort((a, b) => a.month - b.month);
 }
