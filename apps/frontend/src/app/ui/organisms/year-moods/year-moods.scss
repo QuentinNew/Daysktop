@@ -32,11 +32,13 @@
   margin: 0 auto;
   border-radius: 50%;
   overflow: hidden;
+  cursor: pointer;
   transition: opacity 0.15s ease;
 }
 
 .year-moods__day--dimmed {
   opacity: 0.2;
+  cursor: default;
 }
 
 .year-moods__mood {

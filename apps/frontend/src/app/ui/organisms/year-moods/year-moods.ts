@@ -36,7 +36,7 @@ export class YearMoods {
   readonly moods = input.required<YearMood[]>();
   /** Days as `yyyy-mm-dd`: the others are dimmed. */
   readonly highlightedDays = input<ReadonlySet<string> | null>(null);
-  /** Null when the mouse leaves the circle of a day. */
+  /** Null when the mouse leaves the circle of a day. Dimmed days are ignored. */
   readonly dayHover = output<HoveredDay | null>();
 
   protected readonly months = computed(() => {

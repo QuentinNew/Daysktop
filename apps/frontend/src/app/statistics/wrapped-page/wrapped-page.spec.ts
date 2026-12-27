@@ -102,6 +102,15 @@ describe('WrappedPage', () => {
     expect(moods()).toEqual([]);
   });
 
+  it('does not preview the days without the selected activity', async () => {
+    page.querySelector<HTMLElement>('app-activity')!.click();
+    harness.detectChanges();
+    page.querySelector('.year-moods__day--dimmed')!.dispatchEvent(new MouseEvent('mouseenter'));
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    harness.detectChanges();
+    expect(document.querySelector('.entry-preview')).toBeNull();
+  });
+
   it('links to the closest years with entries', async () => {
     expect(texts('.years a')).toEqual(['2023']);
 

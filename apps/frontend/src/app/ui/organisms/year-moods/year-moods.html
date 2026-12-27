@@ -20,7 +20,7 @@
                 [class.year-moods__day--dimmed]="cell.dimmed"
                 role="img"
                 [attr.aria-label]="cell.label"
-                (mouseenter)="dayHover.emit({ day: cell.key, circle })"
+                (mouseenter)="!cell.dimmed && dayHover.emit({ day: cell.key, circle })"
                 (mouseleave)="dayHover.emit(null)"
               >
                 @for (mood of cell.moods; track $index) {
