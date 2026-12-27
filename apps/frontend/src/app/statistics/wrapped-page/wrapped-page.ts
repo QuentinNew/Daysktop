@@ -2,7 +2,7 @@ import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, map, of, switchMap, timer } from 'rxjs';
 import { ActivitiesService } from '../../activities/activities.service';
 import { resolveActivityIcon } from '../../activities/daylio-icon-map';
@@ -24,7 +24,6 @@ import { ChangesPanel } from '../changes-panel/changes-panel';
 import { MediaPanel } from '../media-panel/media-panel';
 import {
   bestAndWorstActivities,
-  bestMonth,
   countActivities,
   countMoods,
   entriesOfYear,
@@ -58,8 +57,6 @@ const PREVIEW_DELAY_MS = 200;
   styleUrl: './wrapped-page.scss',
 })
 export class WrappedPage {
-  private readonly translate = inject(TranslateService);
-
   protected readonly entries = toSignal(inject(EntriesService).list());
   private readonly moods = toSignal(inject(MoodsService).list(), { initialValue: [] });
   protected readonly activities = toSignal(inject(ActivitiesService).list({ includeArchived: true }), {
@@ -135,10 +132,6 @@ export class WrappedPage {
   protected readonly topScrollProgress = signal(0);
   private readonly topList = viewChild<ElementRef<HTMLElement>>('topList');
 
-  protected readonly bestMonth = computed(() => {
-    const month = bestMonth(this.yearEntries());
-    return month && new Date(2000, month - 1, 1).toLocaleDateString(this.translate.currentLang()!, { month: 'long' });
-  });
   protected readonly moodActivities = computed(() => {
     const { best, worst } = bestAndWorstActivities(this.yearEntries());
     const activities = new Map(this.yearActivities().map((activity) => [activity.id, activity]));

@@ -59,15 +59,9 @@
           <app-mood-graph [year]="year()" [points]="weeklyMoods()" [levels]="moodLevels()" />
         </app-tile-with-title>
 
-        @if (bestMonth() || moodActivities().length > 0) {
+        @if (moodActivities().length > 0) {
           <app-tile-with-title [title]="'wrapped.highlights' | translate" [width]="null">
             <div class="highlights">
-              @if (bestMonth(); as month) {
-                <section class="highlights__month">
-                  <h2>{{ 'wrapped.bestMonth' | translate }}</h2>
-                  <span>{{ month }}</span>
-                </section>
-              }
               @for (item of moodActivities(); track item.titleKey) {
                 <section>
                   <h2>{{ item.titleKey | translate }}</h2>

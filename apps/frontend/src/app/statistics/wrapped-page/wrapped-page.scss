@@ -107,7 +107,7 @@
 
 .highlights {
   display: grid;
-  grid-template-columns: auto 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 16px;
   height: var(--highlights-height);
 
@@ -127,10 +127,6 @@
   app-activity-label {
     display: flex;
   }
-}
-
-.highlights__month span {
-  text-transform: capitalize;
 }
 
 .top-activities {

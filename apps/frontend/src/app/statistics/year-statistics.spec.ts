@@ -3,7 +3,6 @@ import { Entry, Mood } from '../entries/entry.model';
 import { Media, MediaType } from '../media/media.model';
 import {
   bestAndWorstActivities,
-  bestMonth,
   compareWithPreviousYear,
   countActivities,
   countMoods,
@@ -63,16 +62,6 @@ describe('year statistics', () => {
   it('counts the entries of each activity', () => {
     const entries = [entry('2026-01-01', GOOD, [1, 2]), entry('2026-01-01', GOOD, [1])];
     expect(countActivities(entries)).toEqual(new Map([[1, 2], [2, 1]]));
-  });
-
-  it('finds the month with the best average mood, among those with enough entries', () => {
-    const entries = [
-      ...repeat(9, '2026-01-01', GOOD),
-      ...repeat(10, '2026-02-01', SAD),
-      ...repeat(10, '2026-12-01', ARCHIVED),
-    ];
-    expect(bestMonth(entries)).toBe(12);
-    expect(bestMonth(repeat(9, '2026-01-01', GOOD))).toBeNull();
   });
 
   it('finds the activities with the best and worst average moods, among those with enough entries', () => {

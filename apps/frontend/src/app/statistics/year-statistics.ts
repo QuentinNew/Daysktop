@@ -67,15 +67,6 @@ export function weeklyMoods(entries: Entry[], year: number): MoodGraphPoint[] {
   }));
 }
 
-/** Month with the best average mood, from 1 to 12. */
-export function bestMonth(entries: Entry[]): number | null {
-  const months = Array.from({ length: 12 }, (_, i) => i + 1).flatMap((month) => {
-    const average = averageMoodGroup(entries.filter(({ localDate }) => Number(localDate.slice(5, 7)) === month));
-    return average === null ? [] : { month, average };
-  });
-  return months.sort((a, b) => a.average - b.average)[0]?.month ?? null;
-}
-
 /**
  * Ids of the activities whose average mood is the furthest above and below the one of all the entries.
  * The most logged ones come first in a tie.
