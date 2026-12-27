@@ -205,8 +205,8 @@
     "months": "{{count}} months",
     "selectActivity": "Select an activity",
     "tabs": {
-      "graph": "Mood graph",
-      "media": "Media and changes",
+      "activities": "Activities and changes",
+      "media": "Media",
       "moods": "Moods and activities"
     },
     "times": {

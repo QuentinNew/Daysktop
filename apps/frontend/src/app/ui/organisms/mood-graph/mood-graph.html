@@ -1,7 +1,7 @@
 <div class="mood-graph" aria-hidden="true">
   <div class="mood-graph__levels">
     @for (level of levels(); track $index) {
-      <app-mood [face]="level.face" [color]="level.color" [size]="28" [style.top.%]="yOf($index + 1)" />
+      <app-mood [face]="level.face" [color]="level.color" [size]="20" [style.top.%]="yOf($index + 1)" />
     }
   </div>
 

@@ -8,13 +8,13 @@
 
 .mood-graph {
   display: grid;
-  grid-template-columns: 28px 1fr;
+  grid-template-columns: 20px 1fr;
   grid-template-rows: 1fr auto;
-  gap: 24px 16px;
+  gap: 12px;
   box-sizing: border-box;
   height: 100%;
   // Room for the first face, centered on the top line.
-  padding-top: 14px;
+  padding-top: 10px;
 }
 
 .mood-graph__levels {
@@ -71,7 +71,7 @@
 
 .mood-graph__tooltip {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 8px;

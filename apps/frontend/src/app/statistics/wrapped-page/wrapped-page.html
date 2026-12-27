@@ -16,7 +16,7 @@
   @if (yearEntries().length > 0) {
     <app-tabs
       class="tabs"
-      [labels]="['wrapped.tabs.moods' | translate, 'wrapped.tabs.media' | translate, 'wrapped.tabs.graph' | translate]"
+      [labels]="['wrapped.tabs.moods' | translate, 'wrapped.tabs.media' | translate, 'wrapped.tabs.activities' | translate]"
       [selected]="selectedTab()"
       (selectedChange)="selectTab($event)"
     />
@@ -35,7 +35,7 @@
         <app-mood-counts class="mood-counts" [moods]="moodCounts()" />
       </app-tile-with-title>
 
-      <app-tile-with-title [title]="'pages.activities' | translate" [width]="446">
+      <app-tile-with-title [title]="'pages.activities' | translate" [width]="340">
         <div class="activity-count" aria-live="polite">
           @if (selectedActivity(); as activity) {
             <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
@@ -54,31 +54,21 @@
         />
       </app-tile-with-title>
 
-      <app-tile-with-title [title]="'wrapped.highlights' | translate" [width]="330">
-        <div class="highlights">
-          <section class="highlights__top">
-            <h2>{{ 'wrapped.topActivities' | translate }}</h2>
-            <ol #topList (scroll)="onTopScroll()">
-              @for (activity of topActivities(); track activity.id) {
-                <li>
-                  <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
-                  <strong>{{ activity.count }}</strong>
-                </li>
+      <div class="overview">
+        <app-tile-with-title [title]="'wrapped.graph' | translate" [width]="null">
+          <app-mood-graph [year]="year()" [points]="weeklyMoods()" [levels]="moodLevels()" />
+        </app-tile-with-title>
+
+        @if (bestMonth() || moodActivities().length > 0) {
+          <app-tile-with-title [title]="'wrapped.highlights' | translate" [width]="null">
+            <div class="highlights">
+              @if (bestMonth(); as month) {
+                <section class="highlights__month">
+                  <h2>{{ 'wrapped.bestMonth' | translate }}</h2>
+                  <span>{{ month }}</span>
+                </section>
               }
-            </ol>
-            <app-scroll-bar [progress]="topScrollProgress()" (progressChange)="onTopScrollBarChange($event)" />
-          </section>
-
-          @if (bestMonth(); as month) {
-            <section class="highlights__month">
-              <h2>{{ 'wrapped.bestMonth' | translate }}</h2>
-              <span>{{ month }}</span>
-            </section>
-          }
-
-          <div class="highlights__moods">
-            @for (item of moodActivities(); track item.titleKey) {
-              @if (item.activities.length > 0) {
+              @for (item of moodActivities(); track item.titleKey) {
                 <section>
                   <h2>{{ item.titleKey | translate }}</h2>
                   @for (activity of item.activities; track activity.id) {
@@ -86,10 +76,10 @@
                   }
                 </section>
               }
-            }
-          </div>
-        </div>
-      </app-tile-with-title>
+            </div>
+          </app-tile-with-title>
+        }
+      </div>
     </div>
   } @else if (yearEntries().length > 0 && selectedTab() === 1) {
     <div class="panels">
@@ -99,12 +89,24 @@
       @if (series().length > 0) {
         <app-media-panel [heading]="'media.filters.series' | translate" [media]="series()" [width]="232" />
       }
-      <app-changes-panel [year]="year()" [entries]="entries()!" [activities]="activities()" />
     </div>
   } @else if (yearEntries().length > 0) {
-    <app-tile-with-title class="graph" [title]="'wrapped.graph' | translate" [width]="null">
-      <app-mood-graph [year]="year()" [points]="weeklyMoods()" [levels]="moodLevels()" />
-    </app-tile-with-title>
+    <div class="panels">
+      <app-tile-with-title [title]="'wrapped.topActivities' | translate" [width]="330">
+        <div class="top-activities">
+          <ol #topList (scroll)="onTopScroll()">
+            @for (activity of topActivities(); track activity.id) {
+              <li>
+                <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
+                <strong>{{ activity.count }}</strong>
+              </li>
+            }
+          </ol>
+          <app-scroll-bar [progress]="topScrollProgress()" (progressChange)="onTopScrollBarChange($event)" />
+        </div>
+      </app-tile-with-title>
+      <app-changes-panel [year]="year()" [entries]="entries()!" [activities]="activities()" />
+    </div>
   } @else if (entries()) {
     <p class="empty">{{ 'entries.empty' | translate }}</p>
   }

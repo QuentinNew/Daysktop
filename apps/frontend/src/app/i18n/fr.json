@@ -205,15 +205,15 @@
     "months": "{{count}} mois",
     "selectActivity": "Sélectionner une activité",
     "tabs": {
-      "graph": "Graphique",
-      "media": "Médias et évolution",
+      "activities": "Activités et évolution",
+      "media": "Médias",
       "moods": "Humeurs et activités"
     },
     "times": {
       "one": "{{count}} fois",
       "other": "{{count}} fois"
     },
-    "topActivities": "Activités les plus fréquentes",
+    "topActivities": "Les plus fréquentes",
     "worstDays": "Les pires jours"
   }
 }

@@ -69,8 +69,14 @@
   gap: 3rem 2rem;
 }
 
-.graph {
-  display: block;
+// The graph takes the height left by the highlights, when there are some.
+.overview {
+  --highlights-height: 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  flex: 1;
+  min-width: 420px;
 
   ::ng-deep app-text-tile {
     display: block;
@@ -78,6 +84,10 @@
 
   app-mood-graph {
     height: var(--panel-height);
+  }
+
+  &:has(.highlights) app-mood-graph {
+    height: calc(var(--panel-height) - var(--highlights-height) - 84px);
   }
 }
 
@@ -96,29 +106,42 @@
 }
 
 .highlights {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  height: var(--panel-height);
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 16px;
+  height: var(--highlights-height);
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
 
   h2 {
-    margin: 0 0 12px;
+    margin: 0 0 4px;
     font-weight: 700;
     font-size: 1.1em;
   }
+
+  app-activity-label {
+    display: flex;
+  }
 }
 
-.highlights__top {
+.highlights__month span {
+  text-transform: capitalize;
+}
+
+.top-activities {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
+  height: var(--panel-height);
 
   ol {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    height: 100%;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -141,37 +164,6 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-  }
-}
-
-.highlights__month {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-
-  h2 {
-    margin: 0;
-  }
-
-  span {
-    text-transform: capitalize;
-  }
-}
-
-.highlights__moods {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-
-  section {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-  }
-
-  h2 {
-    margin-bottom: 8px;
   }
 }
 

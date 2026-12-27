@@ -145,7 +145,7 @@ export class WrappedPage {
     return [
       { titleKey: 'wrapped.bestDays', activities: best.flatMap((id) => activities.get(id) ?? []) },
       { titleKey: 'wrapped.worstDays', activities: worst.flatMap((id) => activities.get(id) ?? []) },
-    ];
+    ].filter(({ activities }) => activities.length > 0);
   });
 
   protected readonly weeklyMoods = computed(() => weeklyMoods(this.yearEntries(), this.year()));

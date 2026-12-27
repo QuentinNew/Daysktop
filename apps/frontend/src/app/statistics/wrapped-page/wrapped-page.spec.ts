@@ -77,9 +77,8 @@ describe('WrappedPage', () => {
     expect(dimmed()).toBe(0);
   });
 
-  it('shows the most logged activities, and no average without enough entries', () => {
-    expect(texts('.highlights__top li')).toEqual(['Running3']);
-    expect(texts('.highlights h2')).toEqual(['Most logged activities']);
+  it('shows no highlights without enough entries', () => {
+    expect(page.querySelector('.highlights')).toBeNull();
   });
 
   it('previews all the entries of a day while the mouse stays on its circle', async () => {
@@ -107,17 +106,21 @@ describe('WrappedPage', () => {
     expect(document.querySelector('.entry-preview')).toBeNull();
   });
 
-  it('shows the games of the year and has nothing to compare with after a year without entries', () => {
+  it('shows the games of the year', () => {
     page.querySelectorAll<HTMLElement>('.tabs__tab')[1].click();
     harness.detectChanges();
     expect(page.querySelector('app-year-moods')).toBeNull();
     expect(texts('.media-panel__item')).toEqual(['Tetris2 months']);
+  });
+
+  it('shows the most logged activities, and nothing to compare with after a year without entries', () => {
+    page.querySelectorAll<HTMLElement>('.tabs__tab')[2].click();
+    harness.detectChanges();
+    expect(texts('.top-activities li')).toEqual(['Running3']);
     expect(texts('.changes')).toEqual(['There is nothing to compare with in 2025.']);
   });
 
   it('draws the mood of each week, cut where there are no entries', () => {
-    page.querySelectorAll<HTMLElement>('.tabs__tab')[2].click();
-    harness.detectChanges();
     expect(page.querySelector('.mood-graph path')!.getAttribute('d')!.match(/M/g)).toHaveLength(2);
     expect(texts('.mood-graph__table td')).toEqual(['4.0 / 5', '3.3 / 5']);
   });

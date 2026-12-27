@@ -32,7 +32,7 @@ export class MoodGraph {
   readonly levels = input.required<MoodGraphLevel[]>();
 
   protected readonly months = computed(() => {
-    const formatter = new Intl.DateTimeFormat(this.translate.currentLang()!, { month: 'short' });
+    const formatter = new Intl.DateTimeFormat(this.translate.currentLang()!, { month: 'narrow' });
     return Array.from({ length: 12 }, (_, month) => ({
       label: formatter.format(new Date(this.year(), month, 1)),
       x: this.xOf(new Date(this.year(), month, 15)),
