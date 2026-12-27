@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -8,6 +8,7 @@ import { resolveActivityIcon } from '../../activities/daylio-icon-map';
 import { EntriesService } from '../../entries/entries.service';
 import { MoodsService } from '../../moods/moods.service';
 import { Icon } from '../../ui/atoms/icon/icon';
+import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { TileWithTitle } from '../../ui/layout/tile-with-title/tile-with-title';
 import { ActivityLabel } from '../../ui/molecules/activity-label/activity-label';
 import { MoodCounts } from '../../ui/molecules/mood-counts/mood-counts';
@@ -22,13 +23,12 @@ import {
   entryYears,
 } from '../year-statistics';
 
-const TOP_ACTIVITIES = 5;
-
 @Component({
   selector: 'app-wrapped-page',
   imports: [
     RouterLink,
     Icon,
+    ScrollBar,
     TileWithTitle,
     ActivityLabel,
     MoodCounts,
@@ -89,8 +89,11 @@ export class WrappedPage {
   );
 
   protected readonly topActivities = computed(() =>
-    [...this.yearActivities()].sort((a, b) => b.count - a.count).slice(0, TOP_ACTIVITIES),
+    [...this.yearActivities()].sort((a, b) => b.count - a.count),
   );
+  protected readonly topScrollProgress = signal(0);
+  private readonly topList = viewChild<ElementRef<HTMLElement>>('topList');
+
   protected readonly bestMonth = computed(() => {
     const month = bestMonth(this.yearEntries());
     return month && new Date(2000, month - 1, 1).toLocaleDateString(this.translate.currentLang()!, { month: 'long' });
@@ -119,6 +122,18 @@ export class WrappedPage {
         )
       : null;
   });
+
+  protected onTopScroll(): void {
+    const el = this.topList()!.nativeElement;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    this.topScrollProgress.set(maxScroll > 0 ? el.scrollTop / maxScroll : 0);
+  }
+
+  protected onTopScrollBarChange(progress: number): void {
+    const el = this.topList()!.nativeElement;
+    el.scrollTop = progress * (el.scrollHeight - el.clientHeight);
+    this.topScrollProgress.set(progress);
+  }
 
   protected toggleActivity(id: number): void {
     this.selectedActivityId.update((selected) => (selected === id ? null : id));

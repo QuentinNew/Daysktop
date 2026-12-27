@@ -15,7 +15,7 @@
 
   @if (yearEntries().length > 0) {
     <div class="panels">
-      <app-tile-with-title [title]="'activities.moods' | translate" [width]="420">
+      <app-tile-with-title [title]="'activities.moods' | translate" [width]="380">
         <app-year-moods [year]="year()" [moods]="yearMoods()" [highlightedDays]="highlightedDays()" />
         <app-mood-counts class="mood-counts" [moods]="moodCounts()" />
       </app-tile-with-title>
@@ -34,16 +34,16 @@
         <app-activity-picker
           [groups]="activityGroups()"
           [selected]="selectedActivity() ? [selectedActivity()!.id] : []"
-          maxHeight="664px"
+          maxHeight="calc(var(--panel-height) - 61px)"
           (toggle)="toggleActivity($event)"
         />
       </app-tile-with-title>
 
       <app-tile-with-title [title]="'wrapped.highlights' | translate" [width]="300">
         <div class="highlights">
-          <section>
+          <section class="highlights__top">
             <h2>{{ 'wrapped.topActivities' | translate }}</h2>
-            <ol class="highlights__top">
+            <ol #topList (scroll)="onTopScroll()">
               @for (activity of topActivities(); track activity.id) {
                 <li>
                   <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
@@ -51,6 +51,7 @@
                 </li>
               }
             </ol>
+            <app-scroll-bar [progress]="topScrollProgress()" (progressChange)="onTopScrollBarChange($event)" />
           </section>
 
           @if (bestMonth(); as month) {

@@ -3,6 +3,9 @@
   margin: 0 auto;
   padding: 1rem 1.5rem 6rem;
   color: #ffffff;
+  // The mood grid shrinks for the page to fit the window. The other panels have the height of the moods one.
+  --year-moods-row: min(20px, calc((100vh - 304px) / 32));
+  --panel-height: calc(32 * var(--year-moods-row) + 84px);
 }
 
 .years {
@@ -68,6 +71,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  height: var(--panel-height);
 
   h2 {
     margin: 0 0 12px;
@@ -77,12 +81,33 @@
 }
 
 .highlights__top {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  flex: 1;
+  min-height: 0;
+
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  app-scroll-bar {
+    position: absolute;
+    top: 0;
+    right: -12px;
+    height: 100%;
+  }
 
   li {
     display: flex;

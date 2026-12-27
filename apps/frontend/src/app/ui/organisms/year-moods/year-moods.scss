@@ -1,5 +1,6 @@
 :host {
   display: block;
+  --row: var(--year-moods-row, 20px);
 }
 
 .year-moods {
@@ -7,11 +8,13 @@
   border-collapse: collapse;
   color: var(--mat-sys-on-secondary);
   font: var(--mat-sys-body-small);
+  font-size: min(12px, calc(var(--row) * 0.85));
+  line-height: 1;
 
   th,
   td {
     width: 26px;
-    height: 20px;
+    height: var(--row);
     padding: 0;
     text-align: center;
   }
@@ -24,8 +27,8 @@
 .year-moods__day {
   display: flex;
   gap: 1px;
-  width: 16px;
-  height: 16px;
+  width: calc(var(--row) * 0.8);
+  height: calc(var(--row) * 0.8);
   margin: 0 auto;
   border-radius: 50%;
   overflow: hidden;
