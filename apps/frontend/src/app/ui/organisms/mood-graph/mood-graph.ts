@@ -67,7 +67,7 @@ export class MoodGraph {
       .join(''),
   );
 
-  private readonly hoveredIndex = signal<number | null>(null);
+  protected readonly hoveredIndex = signal<number | null>(null);
   protected readonly hovered = computed(() => this.marks().find(({ index }) => index === this.hoveredIndex()) ?? null);
 
   protected yOf(level: number): number {
@@ -81,8 +81,16 @@ export class MoodGraph {
     this.hoveredIndex.set(closest?.index ?? null);
   }
 
-  protected onPointerLeave(): void {
-    this.hoveredIndex.set(null);
+  protected onFocus(): void {
+    if (!this.hovered()) {
+      this.moveHover(1);
+    }
+  }
+
+  protected moveHover(step: number): void {
+    const marks = this.marks();
+    const position = marks.findIndex(({ index }) => index === this.hoveredIndex()) + step;
+    this.hoveredIndex.set(marks[Math.min(Math.max(position, 0), marks.length - 1)]?.index ?? null);
   }
 
   /** Middle of the day, in percentage of the year. */

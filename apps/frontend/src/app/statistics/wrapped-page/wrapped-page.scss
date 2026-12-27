@@ -4,8 +4,9 @@
   margin: 0 auto;
   padding: 1rem 1.5rem 5.5rem;
   color: #ffffff;
-  // The mood grid shrinks for the page to fit the window. The other panels have the height of the moods one.
-  --year-moods-row: min(20px, calc((100vh - 312px) / 32));
+  // The mood grid shrinks for the page to fit the window, down to the height the graph needs.
+  // The other panels have the height of the moods one.
+  --year-moods-row: clamp(8.5px, calc((100vh - 312px) / 32), 20px);
   --panel-height: calc(32 * var(--year-moods-row) + 84px);
 }
 

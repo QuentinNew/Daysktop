@@ -24,6 +24,7 @@ function fakePlayback() {
   const song = signal<Song | null>(null);
   return {
     song,
+    loading: signal(false),
     playing: signal(false),
     currentTime: signal(0),
     duration: signal(0),
@@ -42,6 +43,7 @@ describe('WrappedPage', () => {
   let playback: ReturnType<typeof fakePlayback>;
 
   beforeEach(async () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
     playback = fakePlayback();
     TestBed.configureTestingModule({
       providers: [
@@ -120,6 +122,34 @@ describe('WrappedPage', () => {
     expect(moods()).toEqual([]);
   });
 
+  it('closes the preview when the selected activity dims its day', async () => {
+    page.querySelectorAll('.year-moods tbody tr')[1].querySelector('.year-moods__day')!.dispatchEvent(new MouseEvent('mouseenter'));
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    harness.detectChanges();
+    expect(document.querySelector('.entry-preview')).not.toBeNull();
+
+    page.querySelector<HTMLElement>('app-activity')!.click();
+    harness.detectChanges();
+    expect(document.querySelector('.entry-preview')).toBeNull();
+  });
+
+  it('previews the days with the keyboard, from a single tab stop', async () => {
+    document.body.append(harness.fixture.nativeElement);
+    const stops = page.querySelectorAll<HTMLElement>('.year-moods__day[tabindex="0"]');
+    expect([...stops].map((el) => el.dataset['day'])).toEqual(['2026-01-02']);
+
+    stops[0].focus();
+    stops[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    expect((document.activeElement as HTMLElement).dataset['day']).toBe('2026-01-31');
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    harness.detectChanges();
+    expect(document.querySelectorAll('.entry-preview app-entry')).toHaveLength(2);
+
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    harness.detectChanges();
+    expect(document.querySelector('.entry-preview')).toBeNull();
+  });
+
   it('does not preview the days without the selected activity', async () => {
     page.querySelector<HTMLElement>('app-activity')!.click();
     harness.detectChanges();
@@ -151,6 +181,14 @@ describe('WrappedPage', () => {
     expect(playback.toggle).not.toHaveBeenCalled();
     expect(texts('.music-player__name')).toEqual(['Curse']);
 
+    playback.playing.set(true);
+    playback.loading.set(true);
+    harness.detectChanges();
+    expect(curse.getAttribute('aria-pressed')).toBe('false');
+    playback.loading.set(false);
+    harness.detectChanges();
+    expect(curse.getAttribute('aria-pressed')).toBe('true');
+
     curse.click();
     expect(playback.load).toHaveBeenCalledTimes(1);
     expect(playback.toggle).toHaveBeenCalledTimes(1);
@@ -166,6 +204,14 @@ describe('WrappedPage', () => {
   it('draws the mood of each week, cut where there are no entries', () => {
     expect(page.querySelector('.mood-graph path')!.getAttribute('d')!.match(/M/g)).toHaveLength(2);
     expect(texts('.mood-graph__table td')).toEqual(['4.0 / 5', '3.3 / 5']);
+
+    const plot = page.querySelector('.mood-graph__plot')!;
+    plot.dispatchEvent(new FocusEvent('focus'));
+    harness.detectChanges();
+    expect(texts('.mood-graph__tooltip strong')).toEqual(['4.0 / 5']);
+    plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    harness.detectChanges();
+    expect(texts('.mood-graph__tooltip strong')).toEqual(['3.3 / 5']);
   });
 
   it('links to the closest years with entries', async () => {

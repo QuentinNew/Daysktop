@@ -11,6 +11,8 @@ export const GAP_MS = 400;
 export class SongPlayback {
   /** Last song asked for, playing or not. */
   readonly song = signal<Song | null>(null);
+  /** Until the song asked for replaces the one that fades out. */
+  readonly loading = signal(false);
   readonly playing = signal(false);
   readonly currentTime = signal(0);
   readonly duration = signal(0);
@@ -38,6 +40,7 @@ export class SongPlayback {
       return;
     }
     this.currentKey = key;
+    this.loading.set(true);
     const generation = ++this.generation;
 
     await this.fadeTo(0, FADE_OUT_MS, generation);
@@ -51,6 +54,7 @@ export class SongPlayback {
     if (!song || key === null) {
       this.audio.removeAttribute('src');
       this.loadedKey = null;
+      this.loading.set(false);
       return;
     }
 
@@ -63,6 +67,7 @@ export class SongPlayback {
     this.loadedKey = key;
     this.audio.currentTime = song.startTime;
     this.currentTime.set(song.startTime);
+    this.loading.set(false);
     if (this.settings.musicAutoplay) {
       if (this.suspended) {
         this.resumeOnRelease = true;

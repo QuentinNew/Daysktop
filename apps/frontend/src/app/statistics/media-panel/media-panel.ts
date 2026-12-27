@@ -21,12 +21,20 @@ export class MediaPanel {
   private readonly grid = viewChild.required<ElementRef<HTMLElement>>('grid');
 
   constructor() {
-    afterRenderEffect(() => {
+    afterRenderEffect((onCleanup) => {
       this.media();
       const el = this.grid().nativeElement;
       el.scrollTop = 0;
-      this.scrollProgress.set(0);
-      this.overflows.set(el.scrollHeight > el.clientHeight);
+
+      const update = () => {
+        this.overflows.set(el.scrollHeight > el.clientHeight);
+        this.onScroll();
+      };
+      update();
+
+      const observer = new ResizeObserver(update);
+      observer.observe(el);
+      onCleanup(() => observer.disconnect());
     });
   }
 

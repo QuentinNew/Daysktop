@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
 export interface YearMood {
@@ -21,8 +21,20 @@ interface DayCell {
   dimmed: boolean;
 }
 
+/** Rows and columns to move by. */
+const ARROWS: Record<string, [number, number] | undefined> = {
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1],
+};
+
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
+
+function isPreviewable({ moods, dimmed }: DayCell): boolean {
+  return moods.length > 0 && !dimmed;
+}
 
 @Component({
   selector: 'app-year-moods',
@@ -36,7 +48,7 @@ export class YearMoods {
   readonly moods = input.required<YearMood[]>();
   /** Days as `yyyy-mm-dd`: the others are dimmed. */
   readonly highlightedDays = input<ReadonlySet<string> | null>(null);
-  /** Null when the mouse leaves the circle of a day. Dimmed days are ignored. */
+  /** Null when the mouse or the focus leaves the circle of a day. Dimmed days are ignored. */
   readonly dayHover = output<HoveredDay | null>();
 
   protected readonly months = computed(() => {
@@ -71,4 +83,34 @@ export class YearMoods {
       }),
     }));
   });
+
+  protected readonly focusedDay = signal<string | null>(null);
+  /** The tab key reaches a single day, and the arrows move to the others. */
+  protected readonly tabStop = computed(() => {
+    const days = this.rows()
+      .flatMap(({ cells }) => cells.filter(isPreviewable))
+      .map(({ key }) => key)
+      .sort();
+    return days.find((day) => day === this.focusedDay()) ?? days[0];
+  });
+
+  protected onKeydown(event: KeyboardEvent, row: number, column: number): void {
+    const arrow = ARROWS[event.key];
+    if (!arrow) {
+      return;
+    }
+    event.preventDefault();
+    const rows = this.rows();
+    let next: DayCell | undefined;
+    do {
+      row += arrow[0];
+      column += arrow[1];
+      next = rows[row]?.cells[column];
+    } while (next && !isPreviewable(next));
+
+    if (next) {
+      const table = (event.currentTarget as HTMLElement).closest('table')!;
+      table.querySelector<HTMLElement>(`[data-day="${next.key}"]`)!.focus();
+    }
+  }
 }

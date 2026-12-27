@@ -39,19 +39,29 @@ export class SongsPanel {
       ? loaded
       : this.songs()[0].song;
   });
-  protected readonly shownSongLoaded = computed(() => this.shownSong().id === this.playback.song()?.id);
+  protected readonly shownSongLoaded = computed(
+    () => this.shownSong().id === this.playback.song()?.id && !this.playback.loading(),
+  );
 
   protected readonly scrollProgress = signal(0);
   protected readonly overflows = signal(false);
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
 
   constructor() {
-    afterRenderEffect(() => {
+    afterRenderEffect((onCleanup) => {
       this.songs();
       const el = this.list().nativeElement;
       el.scrollTop = 0;
-      this.scrollProgress.set(0);
-      this.overflows.set(el.scrollHeight > el.clientHeight);
+
+      const update = () => {
+        this.overflows.set(el.scrollHeight > el.clientHeight);
+        this.onScroll();
+      };
+      update();
+
+      const observer = new ResizeObserver(update);
+      observer.observe(el);
+      onCleanup(() => observer.disconnect());
     });
   }
 

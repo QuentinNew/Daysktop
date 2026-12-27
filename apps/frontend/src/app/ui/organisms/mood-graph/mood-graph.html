@@ -1,11 +1,22 @@
-<div class="mood-graph" aria-hidden="true">
-  <div class="mood-graph__levels">
+<div class="mood-graph">
+  <div class="mood-graph__levels" aria-hidden="true">
     @for (level of levels(); track $index) {
       <app-mood [face]="level.face" [color]="level.color" [size]="20" [style.top.%]="yOf($index + 1)" />
     }
   </div>
 
-  <div class="mood-graph__plot" (pointermove)="onPointerMove($event)" (pointerleave)="onPointerLeave()">
+  <div
+    class="mood-graph__plot"
+    role="img"
+    tabindex="0"
+    [attr.aria-label]="'wrapped.graph' | translate"
+    (pointermove)="onPointerMove($event)"
+    (pointerleave)="hoveredIndex.set(null)"
+    (focus)="onFocus()"
+    (blur)="hoveredIndex.set(null)"
+    (keydown.arrowLeft)="moveHover(-1); $event.preventDefault()"
+    (keydown.arrowRight)="moveHover(1); $event.preventDefault()"
+  >
     @for (level of levels(); track $index) {
       <div class="mood-graph__gridline" [style.top.%]="yOf($index + 1)"></div>
     }
@@ -36,7 +47,7 @@
     }
   </div>
 
-  <div class="mood-graph__months">
+  <div class="mood-graph__months" aria-hidden="true">
     @for (month of months(); track month.x) {
       <span [style.left.%]="month.x">{{ month.label }}</span>
     }

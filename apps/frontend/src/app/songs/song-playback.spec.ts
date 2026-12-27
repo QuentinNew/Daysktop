@@ -71,6 +71,16 @@ describe('SongPlayback', () => {
     expectSaved(true);
   });
 
+  it('is loading until the new song replaces the previous one', async () => {
+    await open(true);
+    expect(playback.loading()).toBe(false);
+
+    const loaded = playback.load({ ...SONG, id: 2 });
+    expect(playback.loading()).toBe(true);
+    await loaded;
+    expect(playback.loading()).toBe(false);
+  });
+
   it('saves nothing when the song picker pauses the music', async () => {
     await open(true);
 

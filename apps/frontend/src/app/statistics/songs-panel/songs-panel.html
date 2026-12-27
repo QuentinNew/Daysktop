@@ -14,8 +14,8 @@
     <div class="songs__list">
       <ol #list (scroll)="onScroll()">
         @for (row of rows(); track row.month) {
-          @let current = shownSongLoaded() && row.song.id === shownSong().id;
-          @let playing = current && playback.playing();
+          @let current = row.song.id === playback.song()?.id;
+          @let playing = current && shownSongLoaded() && playback.playing();
           <li>
             <button
               type="button"

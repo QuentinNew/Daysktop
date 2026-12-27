@@ -1,5 +1,5 @@
 import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
-import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -175,14 +175,28 @@ export class WrappedPage {
       : null;
   });
 
+  /** These can remove or dim the circle without the mouse leaving it. */
+  private readonly closePreview = effect(() => {
+    this.year();
+    this.selectedTab();
+    this.highlightedDays();
+    this.hoveredDay$.next(null);
+  });
+
   protected selectTab(tab: number): void {
-    this.selectedTab.set(tab);
-    this.topScrollProgress.set(0);
+    if (tab !== this.selectedTab()) {
+      this.selectedTab.set(tab);
+      this.topScrollProgress.set(0);
+    }
   }
 
   /** The mouse can't reach the preview: the wheel scrolls it from the circle. */
   protected scrollPreview(event: WheelEvent): void {
-    this.entryPreview()?.nativeElement.scrollBy({ top: event.deltaY });
+    const el = this.entryPreview()?.nativeElement;
+    if (el && el.scrollHeight > el.clientHeight) {
+      event.preventDefault();
+      el.scrollBy({ top: event.deltaY });
+    }
   }
 
   protected onTopScroll(): void {
