@@ -8,15 +8,19 @@ import { ActivitiesService } from '../../activities/activities.service';
 import { resolveActivityIcon } from '../../activities/daylio-icon-map';
 import { EntriesService } from '../../entries/entries.service';
 import { toEntryViewModel } from '../../entries/entry-view-model';
+import { MediaService } from '../../media/media.service';
 import { MoodsService } from '../../moods/moods.service';
 import { Icon } from '../../ui/atoms/icon/icon';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
+import { Tabs } from '../../ui/atoms/tabs/tabs';
 import { TileWithTitle } from '../../ui/layout/tile-with-title/tile-with-title';
 import { ActivityLabel } from '../../ui/molecules/activity-label/activity-label';
 import { MoodCounts } from '../../ui/molecules/mood-counts/mood-counts';
 import { ActivityPicker, ActivityPickerGroup } from '../../ui/organisms/activity-picker/activity-picker';
 import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
 import { HoveredDay, YearMood, YearMoods } from '../../ui/organisms/year-moods/year-moods';
+import { ChangesPanel } from '../changes-panel/changes-panel';
+import { MediaPanel } from '../media-panel/media-panel';
 import {
   bestAndWorstActivities,
   bestMonth,
@@ -24,6 +28,7 @@ import {
   countMoods,
   entriesOfYear,
   entryYears,
+  mediaOfYear,
 } from '../year-statistics';
 
 const PREVIEW_DELAY_MS = 200;
@@ -36,6 +41,9 @@ const PREVIEW_DELAY_MS = 200;
     EntryOrganism,
     Icon,
     ScrollBar,
+    Tabs,
+    ChangesPanel,
+    MediaPanel,
     TileWithTitle,
     ActivityLabel,
     MoodCounts,
@@ -51,9 +59,13 @@ export class WrappedPage {
 
   protected readonly entries = toSignal(inject(EntriesService).list());
   private readonly moods = toSignal(inject(MoodsService).list(), { initialValue: [] });
-  private readonly activities = toSignal(inject(ActivitiesService).list({ includeArchived: true }), {
+  protected readonly activities = toSignal(inject(ActivitiesService).list({ includeArchived: true }), {
     initialValue: [],
   });
+
+  private readonly media = toSignal(inject(MediaService).list(), { initialValue: [] });
+
+  protected readonly selectedTab = signal(0);
 
   protected readonly year = toSignal(
     inject(ActivatedRoute).paramMap.pipe(map((params) => Number(params.get('year')))),
@@ -133,6 +145,9 @@ export class WrappedPage {
     ];
   });
 
+  protected readonly games = computed(() => mediaOfYear(this.media(), 'GAME', this.year()));
+  protected readonly series = computed(() => mediaOfYear(this.media(), 'SERIE', this.year()));
+
   private readonly selectedActivityId = signal<number | null>(null);
   /** Null when the selected activity was not logged in the year. */
   protected readonly selectedActivity = computed(
@@ -149,6 +164,11 @@ export class WrappedPage {
         )
       : null;
   });
+
+  protected selectTab(tab: number): void {
+    this.selectedTab.set(tab);
+    this.topScrollProgress.set(0);
+  }
 
   /** The mouse can't reach the preview: the wheel scrolls it from the circle. */
   protected scrollPreview(event: WheelEvent): void {

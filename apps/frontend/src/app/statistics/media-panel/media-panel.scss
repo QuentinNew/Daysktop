@@ -1,0 +1,36 @@
+.media-panel {
+  position: relative;
+  height: var(--panel-height);
+
+  app-scroll-bar {
+    position: absolute;
+    top: 0;
+    right: -12px;
+    height: 100%;
+  }
+}
+
+.media-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  align-content: start;
+  gap: 16px;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.media-panel__item {
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.media-panel__months {
+  color: var(--mat-sys-primary);
+  font-weight: 700;
+}

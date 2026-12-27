@@ -194,8 +194,20 @@
   "wrapped": {
     "bestDays": "On your best days",
     "bestMonth": "Best month",
+    "changes": {
+      "less": "Less often",
+      "more": "More often",
+      "none": "There is nothing to compare with in {{year}}.",
+      "period": "Compared with the same period of {{year}}: {{period}}",
+      "title": "What changed"
+    },
     "highlights": "Highlights",
+    "months": "{{count}} months",
     "selectActivity": "Select an activity",
+    "tabs": {
+      "media": "Media and changes",
+      "moods": "Moods and activities"
+    },
     "times": {
       "one": "{{count}} time",
       "other": "{{count}} times"

@@ -1,0 +1,39 @@
+.changes {
+  height: var(--panel-height);
+
+  p {
+    margin: 0 0 16px;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    font-weight: 700;
+    font-size: 1.1em;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}
+
+.changes__lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.changes__counts {
+  white-space: nowrap;
+}

@@ -1,6 +1,13 @@
 import { Entry, Mood } from '../entries/entry.model';
 import { MOOD_GROUP_FACES } from '../entries/entry-view-model';
+import { Media, MediaType } from '../media/media.model';
 import { MoodCount } from '../ui/molecules/mood-counts/mood-counts';
+
+export interface YearMedia {
+  media: Media;
+  /** Number of months of the year it is assigned to. */
+  months: number;
+}
 
 /** Below this number of entries, an average mood means little. */
 const MIN_ENTRIES = 10;
@@ -80,4 +87,46 @@ export function countActivities(entries: Entry[]): Map<number, number> {
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
   return counts;
+}
+
+/** Media assigned to the most months of the year first. */
+export function mediaOfYear(media: Media[], type: MediaType, year: number): YearMedia[] {
+  return media
+    .filter((item) => item.type === type)
+    .map((item) => ({ media: item, months: item.months.filter((month) => month.year === year).length }))
+    .filter(({ months }) => months > 0)
+    .sort((a, b) => b.months - a.months);
+}
+
+export interface YearComparison {
+  /** First and last days compared, as `mm-dd`. */
+  from: string;
+  to: string;
+  /** Number of entries by activity id. */
+  counts: Map<number, { previous: number; current: number }>;
+}
+
+/**
+ * Compares the activities with the year before, over the part of the year covered by both:
+ * the first year may start late, and the last one is not over. Null when there is none.
+ */
+export function compareWithPreviousYear(entries: Entry[], year: number): YearComparison | null {
+  const dayOf = ({ localDate }: Entry) => localDate.slice(5, 10);
+  const previousEntries = entriesOfYear(entries, year - 1);
+  const currentEntries = entriesOfYear(entries, year);
+  const from = previousEntries.map(dayOf).sort()[0];
+  const to = currentEntries.map(dayOf).sort().at(-1);
+  if (!from || !to || from > to) {
+    return null;
+  }
+
+  const inPeriod = (entry: Entry) => dayOf(entry) >= from && dayOf(entry) <= to;
+  const previous = countActivities(previousEntries.filter(inPeriod));
+  const current = countActivities(currentEntries.filter(inPeriod));
+  const ids = new Set([...previous.keys(), ...current.keys()]);
+  return {
+    from,
+    to,
+    counts: new Map([...ids].map((id) => [id, { previous: previous.get(id) ?? 0, current: current.get(id) ?? 0 }])),
+  };
 }

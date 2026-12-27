@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { Entry, Mood } from '../entries/entry.model';
-import { bestAndWorstActivities, bestMonth, countActivities, countMoods, entriesOfYear, entryYears } from './year-statistics';
+import { Media, MediaType } from '../media/media.model';
+import {
+  bestAndWorstActivities,
+  bestMonth,
+  compareWithPreviousYear,
+  countActivities,
+  countMoods,
+  entriesOfYear,
+  entryYears,
+  mediaOfYear,
+} from './year-statistics';
 
 const GOOD: Mood = { id: 1, name: 'Good', icon: null, color: '#59d068', moodGroupId: 2 };
 const SAD: Mood = { id: 2, name: 'Sad', icon: null, color: '#ffad62', moodGroupId: 4 };
@@ -72,6 +82,40 @@ describe('year statistics', () => {
       ...repeat(9, '2026-01-01', SAD, [4]),
     ];
     expect(bestAndWorstActivities(entries)).toEqual({ best: [2, 1], worst: [3] });
+  });
+
+  it('compares the activities over the part of the year covered by both years', () => {
+    const entries = [
+      entry('2025-02-01', GOOD, [1]),
+      entry('2025-03-10', GOOD, [1, 2]),
+      entry('2025-03-11', GOOD, [1]),
+      entry('2026-01-31', GOOD, [3]),
+      entry('2026-03-10', GOOD, [1, 3]),
+    ];
+    expect(compareWithPreviousYear(entries, 2026)).toEqual({
+      from: '02-01',
+      to: '03-10',
+      counts: new Map([
+        [1, { previous: 2, current: 1 }],
+        [2, { previous: 1, current: 0 }],
+        [3, { previous: 0, current: 1 }],
+      ]),
+    });
+  });
+
+  it('has nothing to compare without a common period in the year before', () => {
+    expect(compareWithPreviousYear([entry('2024-01-01', GOOD), entry('2026-01-01', GOOD)], 2026)).toBeNull();
+    expect(compareWithPreviousYear([entry('2025-10-01', GOOD), entry('2026-01-01', GOOD)], 2026)).toBeNull();
+  });
+
+  it('lists the media of a type in the year, the most played first', () => {
+    const media = (id: number, type: MediaType, ...years: number[]) =>
+      ({ id, type, months: years.map((year, i) => ({ id: i, year, month: i + 1, position: 0 })) }) as Media;
+    const list = [media(1, 'GAME', 2026), media(2, 'GAME', 2026, 2026), media(3, 'GAME', 2025), media(4, 'SERIE', 2026)];
+    expect(mediaOfYear(list, 'GAME', 2026).map(({ media: { id }, months }) => [id, months])).toEqual([
+      [2, 2],
+      [1, 1],
+    ]);
   });
 
   it('keeps the 5 best activities', () => {

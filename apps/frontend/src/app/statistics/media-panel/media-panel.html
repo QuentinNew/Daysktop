@@ -1,0 +1,24 @@
+<app-tile-with-title [title]="heading()" [width]="width()">
+  <div class="media-panel">
+    <div class="media-panel__grid" #grid (scroll)="onScroll()">
+      @for (item of media(); track item.media.id) {
+        <div class="media-panel__item">
+          <app-media-card
+            [image]="item.media.picture"
+            [name]="item.media.name"
+            [size]="null"
+            [zoom]="item.media.zoom"
+            [focalX]="item.media.focalX"
+            [focalY]="item.media.focalY"
+          />
+          @if (item.months > 1) {
+            <span class="media-panel__months">{{ 'wrapped.months' | translate: { count: item.months } }}</span>
+          }
+        </div>
+      }
+    </div>
+    @if (overflows()) {
+      <app-scroll-bar [progress]="scrollProgress()" (progressChange)="onScrollBarChange($event)" />
+    }
+  </div>
+</app-tile-with-title>

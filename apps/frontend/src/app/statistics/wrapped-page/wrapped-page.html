@@ -14,6 +14,15 @@
   </nav>
 
   @if (yearEntries().length > 0) {
+    <app-tabs
+      class="tabs"
+      [labels]="['wrapped.tabs.moods' | translate, 'wrapped.tabs.media' | translate]"
+      [selected]="selectedTab()"
+      (selectedChange)="selectTab($event)"
+    />
+  }
+
+  @if (yearEntries().length > 0 && selectedTab() === 0) {
     <div class="panels">
       <app-tile-with-title [title]="'activities.moods' | translate" [width]="380">
         <app-year-moods
@@ -81,6 +90,16 @@
           </div>
         </div>
       </app-tile-with-title>
+    </div>
+  } @else if (yearEntries().length > 0) {
+    <div class="panels">
+      @if (games().length > 0) {
+        <app-media-panel [heading]="'media.filters.games' | translate" [media]="games()" [width]="420" />
+      }
+      @if (series().length > 0) {
+        <app-media-panel [heading]="'media.filters.series' | translate" [media]="series()" [width]="232" />
+      }
+      <app-changes-panel [year]="year()" [entries]="entries()!" [activities]="activities()" />
     </div>
   } @else if (entries()) {
     <p class="empty">{{ 'entries.empty' | translate }}</p>

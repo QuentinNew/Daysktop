@@ -42,6 +42,10 @@ describe('WrappedPage', () => {
     ]);
     http.expectOne('/api/moods').flush([GOOD, SAD]);
     http.expectOne('/api/activities?includeArchived=true').flush([RUNNING, SCHOOL]);
+    http.expectOne('/api/media').flush([
+      { id: 1, name: 'Tetris', picture: 'tetris.png', type: 'GAME', months: [{ year: 2026, month: 1 }, { year: 2026, month: 2 }] },
+      { id: 2, name: 'Portal', picture: 'portal.png', type: 'GAME', months: [{ year: 2023, month: 6 }] },
+    ]);
     harness.detectChanges();
   });
 
@@ -101,6 +105,14 @@ describe('WrappedPage', () => {
     await new Promise((resolve) => setTimeout(resolve, 350));
     harness.detectChanges();
     expect(document.querySelector('.entry-preview')).toBeNull();
+  });
+
+  it('shows the games of the year and has nothing to compare with after a year without entries', () => {
+    page.querySelectorAll<HTMLElement>('.tabs__tab')[1].click();
+    harness.detectChanges();
+    expect(page.querySelector('app-year-moods')).toBeNull();
+    expect(texts('.media-panel__item')).toEqual(['Tetris2 months']);
+    expect(texts('.changes')).toEqual(['There is nothing to compare with in 2025.']);
   });
 
   it('links to the closest years with entries', async () => {
