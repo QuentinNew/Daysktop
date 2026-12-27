@@ -1,0 +1,135 @@
+<div class="page">
+  <nav class="years">
+    @if (previousYear(); as previous) {
+      <a class="years__previous" [routerLink]="['/statistics/wrapped', previous]">
+        <app-icon name="arrow-left" />{{ previous }}
+      </a>
+    }
+    <h1>{{ year() }}</h1>
+    @if (nextYear(); as next) {
+      <a class="years__next" [routerLink]="['/statistics/wrapped', next]">
+        {{ next }}<app-icon name="arrow-right" />
+      </a>
+    }
+  </nav>
+
+  @if (yearEntries().length > 0) {
+    <app-tabs
+      class="tabs"
+      [labels]="['wrapped.tabs.moods' | translate, 'wrapped.tabs.media' | translate, 'wrapped.tabs.activities' | translate]"
+      [selected]="selectedTab()"
+      (selectedChange)="selectTab($event)"
+    />
+  }
+
+  @if (yearEntries().length > 0 && selectedTab() === 0) {
+    <div class="panels">
+      <app-tile-with-title [title]="'activities.moods' | translate" [width]="380">
+        <app-year-moods
+          [year]="year()"
+          [moods]="yearMoods()"
+          [highlightedDays]="highlightedDays()"
+          (dayHover)="hoveredDay$.next($event)"
+          (wheel)="scrollPreview($event)"
+        />
+        <app-mood-counts class="mood-counts" [moods]="moodCounts()" />
+      </app-tile-with-title>
+
+      <app-tile-with-title [title]="'pages.activities' | translate" [width]="340">
+        <div class="activity-count" aria-live="polite">
+          @if (selectedActivity(); as activity) {
+            <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
+            <strong>
+              {{ (activity.count === 1 ? 'wrapped.times.one' : 'wrapped.times.other') | translate: { count: activity.count } }}
+            </strong>
+          } @else {
+            {{ 'wrapped.selectActivity' | translate }}
+          }
+        </div>
+        <app-activity-picker
+          [groups]="activityGroups()"
+          [selected]="selectedActivity() ? [selectedActivity()!.id] : []"
+          maxHeight="calc(var(--panel-height) - 61px)"
+          (toggle)="toggleActivity($event)"
+        />
+      </app-tile-with-title>
+
+      <div class="overview">
+        <app-tile-with-title [title]="'wrapped.graph' | translate" [width]="null">
+          <app-mood-graph [year]="year()" [points]="weeklyMoods()" [levels]="moodLevels()" />
+        </app-tile-with-title>
+
+        @if (moodActivities().length > 0) {
+          <app-tile-with-title [title]="'wrapped.highlights' | translate" [width]="null">
+            <div class="highlights">
+              @for (item of moodActivities(); track item.titleKey) {
+                <section>
+                  <h2>{{ item.titleKey | translate }}</h2>
+                  @for (activity of item.activities; track activity.id) {
+                    <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
+                  }
+                </section>
+              }
+            </div>
+          </app-tile-with-title>
+        }
+      </div>
+    </div>
+  } @else if (yearEntries().length > 0 && selectedTab() === 1) {
+    <div class="panels">
+      @if (games().length > 0) {
+        <app-media-panel [heading]="'media.filters.games' | translate" [media]="games()" [width]="420" />
+      }
+      @if (series().length > 0) {
+        <app-media-panel [heading]="'media.filters.series' | translate" [media]="series()" [width]="232" />
+      }
+      @if (songs().length > 0) {
+        <app-songs-panel [songs]="songs()" />
+      }
+    </div>
+  } @else if (yearEntries().length > 0) {
+    <div class="panels">
+      <app-tile-with-title [title]="'wrapped.topActivities' | translate" [width]="330">
+        <div class="top-activities">
+          <ol #topList (scroll)="onTopScroll()">
+            @for (activity of topActivities(); track activity.id) {
+              <li>
+                <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
+                <strong>{{ activity.count }}</strong>
+              </li>
+            }
+          </ol>
+          <app-scroll-bar [progress]="topScrollProgress()" (progressChange)="onTopScrollBarChange($event)" />
+        </div>
+      </app-tile-with-title>
+      <app-changes-panel [year]="year()" [entries]="entries()!" [activities]="activities()" />
+    </div>
+  } @else if (entries()) {
+    <p class="empty">{{ 'entries.empty' | translate }}</p>
+  }
+
+  @if (previewedDay(); as previewed) {
+    <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayOrigin]="previewed.circle"
+      [cdkConnectedOverlayOpen]="true"
+      [cdkConnectedOverlayPositions]="previewPositions"
+      [cdkConnectedOverlayPush]="true"
+      cdkConnectedOverlayPanelClass="entry-preview-panel"
+    >
+      <div class="entry-preview" #entryPreview>
+        @for (entry of previewedEntries(); track entry.id) {
+          <app-entry
+            [width]="480"
+            [date]="entry.date"
+            [moodFace]="entry.moodFace"
+            [moodColor]="entry.moodColor"
+            [moodName]="entry.moodName"
+            [activities]="entry.activities"
+            [note]="entry.note"
+          />
+        }
+      </div>
+    </ng-template>
+  }
+</div>

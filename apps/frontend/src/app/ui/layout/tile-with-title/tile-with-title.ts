@@ -11,5 +11,6 @@ import { Tile } from '../tile/tile';
 })
 export class TileWithTitle {
   readonly title = input.required<string>();
-  readonly width = input(420);
+  /** In pixels, or null to let the parent size the tile. */
+  readonly width = input<number | null>(420);
 }

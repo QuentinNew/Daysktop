@@ -1,0 +1,42 @@
+<table class="year-moods">
+  <thead>
+    <tr>
+      <td></td>
+      @for (month of months(); track month.name) {
+        <th scope="col" [attr.aria-label]="month.name">{{ month.letter }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows(); track row.day) {
+      <tr>
+        <th scope="row">{{ row.day }}</th>
+        @for (cell of row.cells; track $index; let column = $index) {
+          <td>
+            @if (cell.moods.length > 0) {
+              <div
+                #circle
+                class="year-moods__day"
+                [class.year-moods__day--dimmed]="cell.dimmed"
+                role="img"
+                [attr.aria-label]="cell.label"
+                (mouseenter)="!cell.dimmed && dayHover.emit({ day: cell.key, circle })"
+                (mouseleave)="dayHover.emit(null)"
+                [attr.data-day]="cell.key"
+                [attr.tabindex]="cell.dimmed ? null : cell.key === tabStop() ? 0 : -1"
+                (focus)="focusedDay.set(cell.key); dayHover.emit({ day: cell.key, circle })"
+                (blur)="dayHover.emit(null)"
+                (keydown.escape)="dayHover.emit(null)"
+                (keydown)="onKeydown($event, row.day - 1, column)"
+              >
+                @for (mood of cell.moods; track $index) {
+                  <span class="year-moods__mood" [style.background-color]="mood.color"></span>
+                }
+              </div>
+            }
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>

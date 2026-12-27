@@ -1,0 +1,52 @@
+<app-tile-with-title [title]="'music.title' | translate" [width]="400">
+  <div class="songs">
+    <app-music-player
+      [song]="shownSong()"
+      [editable]="false"
+      [audioMissing]="!shownSong().hasAudio"
+      [playing]="shownSongLoaded() && playback.playing()"
+      [currentTime]="shownSongLoaded() ? playback.currentTime() : 0"
+      [duration]="shownSongLoaded() ? playback.duration() : 0"
+      (playToggle)="playOrPause(shownSong())"
+      (seek)="shownSongLoaded() && playback.seek($event)"
+    />
+
+    <div class="songs__list">
+      <ol #list (scroll)="onScroll()">
+        @for (row of rows(); track row.month) {
+          @let current = row.song.id === playback.song()?.id;
+          @let playing = current && shownSongLoaded() && playback.playing();
+          <li>
+            <button
+              type="button"
+              class="songs__row"
+              [class.songs__row--current]="current"
+              [disabled]="!row.song.hasAudio"
+              [attr.aria-pressed]="playing"
+              (click)="playOrPause(row.song)"
+            >
+              <span class="songs__month">{{ row.monthLabel }}</span>
+              <app-image-framer
+                [image]="row.song.picture"
+                [size]="40"
+                [zoom]="row.song.zoom"
+                [focalX]="row.song.focalX"
+                [focalY]="row.song.focalY"
+                [round]="true"
+                [interactive]="false"
+              />
+              <span class="songs__titles">
+                <span class="songs__name">{{ row.song.name }}</span>
+                <span class="songs__source">{{ row.song.source }}</span>
+              </span>
+              <app-icon [name]="playing ? 'player-pause' : 'player-play'" [size]="16" />
+            </button>
+          </li>
+        }
+      </ol>
+      @if (overflows()) {
+        <app-scroll-bar [progress]="scrollProgress()" (progressChange)="onScrollBarChange($event)" />
+      }
+    </div>
+  </div>
+</app-tile-with-title>

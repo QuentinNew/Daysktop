@@ -20,7 +20,8 @@
     "entries": "Entrées",
     "search": "Résultats de recherche",
     "settings": "Paramètres",
-    "statistics": "Statistiques"
+    "statistics": "Statistiques",
+    "wrapped": "Rétrospective"
   },
   "activities": {
     "activityUpdated": "Activité mise à jour",
@@ -189,5 +190,29 @@
     "replaceEntries": "Remplacer les entrées",
     "replaceEntriesWarning": "Les entrées existantes aux jours présents dans le fichier seront écrasées (note, humeur, activités et favori). Les autres jours ne sont pas affectés. Cette action est irréversible.",
     "userSettings": "Paramètres utilisateur"
+  },
+  "wrapped": {
+    "bestDays": "Les meilleurs jours",
+    "changes": {
+      "less": "Moins souvent",
+      "more": "Plus souvent",
+      "none": "Il n'y a rien à comparer en {{year}}.",
+      "title": "Ce qui a changé"
+    },
+    "graph": "Humeur par semaine",
+    "highlights": "Temps forts",
+    "months": "{{count}} mois",
+    "selectActivity": "Sélectionner une activité",
+    "tabs": {
+      "activities": "Activités et évolution",
+      "media": "Médias",
+      "moods": "Humeurs et activités"
+    },
+    "times": {
+      "one": "{{count}} fois",
+      "other": "{{count}} fois"
+    },
+    "topActivities": "Les plus fréquentes",
+    "worstDays": "Les pires jours"
   }
 }

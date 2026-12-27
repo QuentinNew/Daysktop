@@ -1,0 +1,65 @@
+<div class="mood-graph">
+  <div class="mood-graph__levels" aria-hidden="true">
+    @for (level of levels(); track $index) {
+      <app-mood [face]="level.face" [color]="level.color" [size]="20" [style.top.%]="yOf($index + 1)" />
+    }
+  </div>
+
+  <div
+    class="mood-graph__plot"
+    role="img"
+    tabindex="0"
+    [attr.aria-label]="'wrapped.graph' | translate"
+    (pointermove)="onPointerMove($event)"
+    (pointerleave)="hoveredIndex.set(null)"
+    (focus)="onFocus()"
+    (blur)="hoveredIndex.set(null)"
+    (keydown.arrowLeft)="moveHover(-1); $event.preventDefault()"
+    (keydown.arrowRight)="moveHover(1); $event.preventDefault()"
+  >
+    @for (level of levels(); track $index) {
+      <div class="mood-graph__gridline" [style.top.%]="yOf($index + 1)"></div>
+    }
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <linearGradient id="mood-graph-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
+        @for (level of levels(); track $index) {
+          <stop [attr.offset]="yOf($index + 1) + '%'" [style.stop-color]="level.color" />
+        }
+      </linearGradient>
+      <path [attr.d]="path()" vector-effect="non-scaling-stroke" />
+    </svg>
+
+    @if (hovered(); as mark) {
+      <div class="mood-graph__crosshair" [style.left.%]="mark.x"></div>
+      <div class="mood-graph__dot" [style.left.%]="mark.x" [style.top.%]="mark.y"></div>
+      <div
+        class="mood-graph__tooltip"
+        [class.mood-graph__tooltip--left]="mark.x > 50"
+        [style.left.%]="mark.x"
+        [style.top.%]="mark.y"
+      >
+        <app-mood [face]="mark.level.face" [color]="mark.level.color" [size]="28" />
+        <div>
+          <strong>{{ mark.score }} / {{ levels().length }}</strong>
+          <div>{{ mark.period }}</div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="mood-graph__months" aria-hidden="true">
+    @for (month of months(); track month.x) {
+      <span [style.left.%]="month.x">{{ month.label }}</span>
+    }
+  </div>
+</div>
+
+<table class="mood-graph__table">
+  <caption>{{ 'wrapped.graph' | translate }}</caption>
+  @for (mark of marks(); track mark.index) {
+    <tr>
+      <th scope="row">{{ mark.period }}</th>
+      <td>{{ mark.score }} / {{ levels().length }}</td>
+    </tr>
+  }
+</table>

@@ -1,0 +1,22 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 6rem;
+  color: #ffffff;
+}
+
+.years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3rem 2rem;
+  padding-top: 20px;
+}
+
+.years__year {
+  text-decoration: none;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: scale(1.03);
+  }
+}

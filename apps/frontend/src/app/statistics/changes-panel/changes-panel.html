@@ -1,0 +1,23 @@
+<app-tile-with-title [title]="'wrapped.changes.title' | translate" [width]="500">
+  <div class="changes">
+    @if (comparison()) {
+      <div class="changes__lists">
+        @for (list of changes(); track list.titleKey) {
+          <section>
+            <h2>{{ list.titleKey | translate }}</h2>
+            <ul>
+              @for (activity of list.activities; track activity.id) {
+                <li>
+                  <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
+                  <span class="changes__counts">{{ activity.previous }} → <strong>{{ activity.current }}</strong></span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    } @else {
+      <p>{{ 'wrapped.changes.none' | translate: { year: year() - 1 } }}</p>
+    }
+  </div>
+</app-tile-with-title>

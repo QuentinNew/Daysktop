@@ -20,7 +20,8 @@
     "entries": "Entries",
     "search": "Search results",
     "settings": "Settings",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "wrapped": "Wrapped"
   },
   "activities": {
     "activityUpdated": "Activity updated",
@@ -189,5 +190,29 @@
     "replaceEntries": "Replace entries",
     "replaceEntriesWarning": "Existing entries on the days found in the file will be overwritten (note, mood, activities and favorite). Other days are not affected. This cannot be undone.",
     "userSettings": "User settings"
+  },
+  "wrapped": {
+    "bestDays": "On your best days",
+    "changes": {
+      "less": "Less often",
+      "more": "More often",
+      "none": "There is nothing to compare with in {{year}}.",
+      "title": "What changed"
+    },
+    "graph": "Weekly mood",
+    "highlights": "Highlights",
+    "months": "{{count}} months",
+    "selectActivity": "Select an activity",
+    "tabs": {
+      "activities": "Activities and changes",
+      "media": "Media",
+      "moods": "Moods and activities"
+    },
+    "times": {
+      "one": "{{count}} time",
+      "other": "{{count}} times"
+    },
+    "topActivities": "Most logged activities",
+    "worstDays": "On your worst days"
   }
 }
