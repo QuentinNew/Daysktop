@@ -6,6 +6,7 @@ import { SettingsService } from './settings.service.js';
 interface UpdateSettingsBody {
   language?: unknown;
   musicAutoplay?: unknown;
+  extendCalendarToPictures?: unknown;
 }
 
 @Controller('settings')
@@ -18,14 +19,17 @@ export class SettingsController {
   }
 
   @Patch()
-  async update(@Body() { language, musicAutoplay }: UpdateSettingsBody) {
+  async update(@Body() { language, musicAutoplay, extendCalendarToPictures }: UpdateSettingsBody) {
     if (language !== undefined && !isLanguage(language)) {
       throw new BadRequestException('Invalid language');
     }
     if (musicAutoplay !== undefined && typeof musicAutoplay !== 'boolean') {
       throw new BadRequestException('Invalid musicAutoplay');
     }
-    return this.settingsService.update({ language, musicAutoplay });
+    if (extendCalendarToPictures !== undefined && typeof extendCalendarToPictures !== 'boolean') {
+      throw new BadRequestException('Invalid extendCalendarToPictures');
+    }
+    return this.settingsService.update({ language, musicAutoplay, extendCalendarToPictures });
   }
 
   @Get('llm')

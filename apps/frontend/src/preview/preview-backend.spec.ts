@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { Entry } from '../app/entries/entry.model';
 import { provideTranslations } from '../app/i18n/translations';
+import { Picture } from '../app/pictures/picture.model';
+import { pictureFileUrl } from './picture-file-url';
 import { PreviewBackend } from './preview-backend';
 
 describe('PreviewBackend', () => {
@@ -58,6 +60,12 @@ describe('PreviewBackend', () => {
     expect(found.map(({ localDate }) => localDate.slice(0, 10))).toEqual(['2026-11-14']);
   });
 
+  it('draws every picture', async () => {
+    const pictures = await firstValueFrom(http.get<Picture[]>('/api/pictures'));
+
+    expect(new Set(pictures.map(pictureFileUrl)).size).toBe(pictures.length);
+  });
+
   it('refuses modifications with a notification', async () => {
     await expect(firstValueFrom(http.delete('/api/media/1'))).rejects.toMatchObject({ status: 403 });
     expect(await notification()).toContain('No modification can be done in preview mode');
@@ -71,6 +79,6 @@ describe('PreviewBackend', () => {
   it('keeps the language until reload', async () => {
     await firstValueFrom(http.patch('/api/settings', { language: 'fr' }));
 
-    expect(await firstValueFrom(http.get('/api/settings'))).toEqual({ language: 'fr', musicAutoplay: true });
+    expect(await firstValueFrom(http.get('/api/settings'))).toMatchObject({ language: 'fr', musicAutoplay: true });
   });
 });

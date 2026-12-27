@@ -1,7 +1,7 @@
 import { Component, computed, inject, model, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Params, Router } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ActivitiesService } from '../../activities/activities.service';
 import { resolveActivityIcon } from '../../activities/daylio-icon-map';
 import { ActivityPicker, ActivityPickerGroup } from '../../ui/organisms/activity-picker/activity-picker';
@@ -9,10 +9,14 @@ import { SearchBar } from '../../ui/atoms/search-bar/search-bar';
 import { Button } from '../../ui/atoms/button/button';
 import { Icon } from '../../ui/atoms/icon/icon';
 
-export function toSearchQueryParams(keyword: string, activityIds: number[]): Params {
+// The ids of the activities are positive.
+const WITH_PICTURES_ID = -1;
+
+export function toSearchQueryParams(keyword: string, activityIds: number[], withPictures: boolean): Params {
   return {
     keyword: keyword.trim() || undefined,
     activities: activityIds.join(',') || undefined,
+    pictures: withPictures || undefined,
   };
 }
 
@@ -25,11 +29,13 @@ export function toSearchQueryParams(keyword: string, activityIds: number[]): Par
 export class EntrySearchPanel {
   private readonly router = inject(Router);
   private readonly activitiesService = inject(ActivitiesService);
+  private readonly translate = inject(TranslateService);
 
   /** Height limit of the activity list. */
   readonly maxHeight = input('480px');
   readonly keyword = model('');
   readonly activityIds = model<number[]>([]);
+  readonly withPictures = model(false);
 
   private readonly activities = toSignal(this.activitiesService.list(), { initialValue: [] });
 
@@ -47,16 +53,28 @@ export class EntrySearchPanel {
       group.activities.push({ id: activity.id, name: activity.name, icon: resolveActivityIcon(activity.icon) });
     }
 
+    groups.push({
+      name: this.translate.instant('entries.otherFilters'),
+      activities: [{ id: WITH_PICTURES_ID, name: this.translate.instant('entries.withPictures'), icon: 'photo' }],
+    });
     return groups;
   });
 
-  protected toggleActivity(activityId: number): void {
-    this.activityIds.update((ids) =>
-      ids.includes(activityId) ? ids.filter((id) => id !== activityId) : [...ids, activityId],
-    );
+  protected readonly selectedIds = computed(() =>
+    this.withPictures() ? [...this.activityIds(), WITH_PICTURES_ID] : this.activityIds(),
+  );
+
+  protected toggle(id: number): void {
+    if (id === WITH_PICTURES_ID) {
+      this.withPictures.update((withPictures) => !withPictures);
+      return;
+    }
+    this.activityIds.update((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
   }
 
   protected search(): void {
-    this.router.navigate(['/search'], { queryParams: toSearchQueryParams(this.keyword(), this.activityIds()) });
+    this.router.navigate(['/search'], {
+      queryParams: toSearchQueryParams(this.keyword(), this.activityIds(), this.withPictures()),
+    });
   }
 }

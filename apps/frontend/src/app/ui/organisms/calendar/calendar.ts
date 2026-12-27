@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MonthPicker } from '../../molecules/month-picker/month-picker';
 import { MoodButton, MoodSlice } from '../../molecules/mood-button/mood-button';
 import { TextTile } from '../../layout/text-tile/text-tile';
@@ -17,9 +17,10 @@ interface DayCell {
   moods: MoodSlice[];
   dimmed: boolean;
   selected: boolean;
+  pictureCount: number;
 }
 
-function dateKey(date: Date): string {
+export function dateKey(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
@@ -31,7 +32,7 @@ const WEEKS_PER_GRID = 6;
 
 @Component({
   selector: 'app-calendar',
-  imports: [MonthPicker, MoodButton, TextTile],
+  imports: [MonthPicker, MoodButton, TextTile, TranslatePipe],
   templateUrl: './calendar.html',
   styleUrl: './calendar.scss',
 })
@@ -44,6 +45,8 @@ export class Calendar {
   readonly entries = input<CalendarEntry[]>([]);
   readonly highlightedDates = input<ReadonlySet<string> | null>(null);
   readonly selectedDate = input<Date | null>(null);
+  /** Number of pictures by day, as `yyyy-mm-dd`. */
+  readonly pictureCounts = input<ReadonlyMap<string, number>>(new Map());
   readonly width = input(420);
 
   readonly dateChange = output<Date>();
@@ -76,9 +79,10 @@ export class Calendar {
       const moods = this.entries()
         .filter((e) => this.isSameDay(e.date, cellDate))
         .map((e) => ({ face: e.moodFace, color: e.moodColor }));
-      const dimmed = highlightedDates !== null && !highlightedDates.has(dateKey(cellDate));
+      const key = dateKey(cellDate);
+      const dimmed = highlightedDates !== null && !highlightedDates.has(key);
       const selected = selectedDate !== null && this.isSameDay(selectedDate, cellDate);
-      cells.push({ date: cellDate, day, moods, dimmed, selected });
+      cells.push({ date: cellDate, day, moods, dimmed, selected, pictureCount: this.pictureCounts().get(key) ?? 0 });
     }
 
     while (cells.length < DAYS_PER_WEEK * WEEKS_PER_GRID) {

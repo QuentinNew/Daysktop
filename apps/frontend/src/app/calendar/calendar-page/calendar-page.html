@@ -6,7 +6,7 @@
       <div class="calendar-page__entry">
         <div
           class="calendar-page__entry-list"
-          [class.calendar-page__entry-list--stacked]="selectedEntries().length > 1"
+          [class.calendar-page__entry-list--stacked]="entryListStacked()"
           #entryList
           (scroll)="onEntryListScroll($event)"
         >
@@ -18,6 +18,13 @@
               [moodName]="entry.moodName"
               [activities]="entry.activities"
               [note]="entry.note"
+            />
+          }
+          @if (selectedPictures().length > 0) {
+            <app-picture-grid
+              [pictures]="selectedPictures()"
+              [date]="selectedEntries().length === 0 ? selectedDay() : null"
+              (pictureSelect)="openPicture($event)"
             />
           }
         </div>
@@ -32,7 +39,8 @@
           [latest]="latest()"
           [entries]="calendarEntries()"
           [highlightedDates]="highlightedDates()"
-          [selectedDate]="selectedEntries()[0]?.date ?? null"
+          [selectedDate]="selectedDay()"
+          [pictureCounts]="pictureCounts()"
           (dateChange)="changeMonth($event)"
           (daySelect)="selectDay($event)"
         />
@@ -94,7 +102,12 @@
         }
 
         @if (selectedMediaTab() === 1) {
-          <app-entry-search-panel [(keyword)]="searchKeyword" [(activityIds)]="selectedActivityIds" maxHeight="none" />
+          <app-entry-search-panel
+            [(keyword)]="searchKeyword"
+            [(activityIds)]="selectedActivityIds"
+            [(withPictures)]="searchWithPictures"
+            maxHeight="none"
+          />
         }
 
         @if (selectedMediaTab() === 2) {

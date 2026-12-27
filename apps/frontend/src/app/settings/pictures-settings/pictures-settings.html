@@ -1,0 +1,33 @@
+<div class="pictures-settings">
+  <app-text-field
+    variant="filled"
+    [label]="'settings.pictures.folder' | translate"
+    placeholder="D:\Photos"
+    [value]="folder()"
+    (valueChange)="folder.set($event)"
+  />
+  <app-checkbox
+    [label]="'settings.pictures.extendCalendar' | translate"
+    [checked]="extendCalendar()"
+    (checkedChange)="changeExtendCalendar($event)"
+  />
+  <div class="pictures-settings__actions">
+    @if (scanning()) {
+      <span class="pictures-settings__status">{{ 'settings.pictures.scanning' | translate }}</span>
+    } @else if (saved(); as saved) {
+      @if (saved.folder !== null) {
+        <span class="pictures-settings__status">
+          {{ (saved.count === 1 ? 'settings.pictures.found.one' : 'settings.pictures.found.other') | translate: { count: saved.count } }}
+        </span>
+      }
+    }
+    <app-button
+      variant="outlined"
+      [disabled]="saved().folder === null || scanning()"
+      (click)="saved().folder !== null && !scanning() && rescan()"
+    >
+      {{ 'settings.pictures.rescan' | translate }}
+    </app-button>
+    <app-button [disabled]="scanning()" (click)="!scanning() && save()">{{ 'common.save' | translate }}</app-button>
+  </div>
+</div>

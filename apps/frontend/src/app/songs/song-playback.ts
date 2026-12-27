@@ -93,11 +93,12 @@ export class SongPlayback {
   }
 
   async resume(): Promise<void> {
+    const { resumeOnRelease } = this;
     this.suspended = false;
-    if (this.resumeOnRelease && this.currentKey && this.loadedKey === this.currentKey) {
+    this.resumeOnRelease = false;
+    if (resumeOnRelease && this.currentKey && this.loadedKey === this.currentKey) {
       await this.play(this.generation);
     }
-    this.resumeOnRelease = false;
   }
 
   seek(seconds: number): void {

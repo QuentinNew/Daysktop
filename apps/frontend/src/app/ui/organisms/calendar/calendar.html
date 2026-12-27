@@ -18,15 +18,33 @@
       @for (cell of week; track $index) {
         <div class="calendar__cell" [class.calendar__cell--dimmed]="cell?.dimmed">
           @if (cell) {
-            @if (cell.moods.length > 0) {
-              <app-mood-button
-                [moods]="cell.moods"
-                [selected]="cell.selected"
-                (click)="selectDay(cell.date)"
-              />
-            } @else {
-              <div class="calendar__empty-mood"></div>
-            }
+            <div class="calendar__mood">
+              @if (cell.moods.length > 0) {
+                <app-mood-button
+                  [moods]="cell.moods"
+                  [selected]="cell.selected"
+                  (click)="selectDay(cell.date)"
+                />
+              } @else if (cell.pictureCount > 0) {
+                <button
+                  type="button"
+                  class="calendar__empty-mood calendar__empty-mood--button"
+                  [class.selected]="cell.selected"
+                  [attr.aria-label]="'calendar.showPictures' | translate: { day: cell.day }"
+                  (click)="selectDay(cell.date)"
+                ></button>
+              } @else {
+                <div class="calendar__empty-mood"></div>
+              }
+              @if (cell.pictureCount > 0) {
+                <img
+                  class="calendar__pictures"
+                  [class.calendar__pictures--selected]="cell.selected"
+                  [src]="cell.pictureCount === 1 ? 'picture-single.svg' : 'pictures-stack.svg'"
+                  [alt]="'calendar.hasPictures' | translate"
+                />
+              }
+            </div>
             <span class="calendar__day-number">{{ cell.day }}</span>
           }
         </div>

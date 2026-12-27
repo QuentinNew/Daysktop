@@ -78,6 +78,16 @@ h1 {
   color: var(--mat-sys-on-secondary);
 }
 
+.picture-viewer-dialog-panel {
+  --mat-dialog-container-color: transparent;
+  --mat-dialog-container-elevation-shadow: none;
+  --mat-dialog-container-shape: 0;
+}
+
+.picture-viewer-dialog-backdrop {
+  background: rgba(0, 0, 0, 0.96);
+}
+
 .confirm-dialog-panel .mdc-dialog__surface {
   background-color: var(--mat-sys-secondary);
   color: #ffffff;

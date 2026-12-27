@@ -64,6 +64,10 @@
                 {
                   "replace": "src/app/songs/song-audio-url.ts",
                   "with": "src/preview/song-audio-url.ts"
+                },
+                {
+                  "replace": "src/app/pictures/picture-file-url.ts",
+                  "with": "src/preview/picture-file-url.ts"
                 }
               ]
             }

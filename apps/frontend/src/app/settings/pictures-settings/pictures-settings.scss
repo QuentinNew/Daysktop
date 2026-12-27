@@ -1,0 +1,17 @@
+.pictures-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.pictures-settings__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.pictures-settings__status {
+  margin-right: auto;
+}
