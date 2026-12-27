@@ -86,6 +86,14 @@
       "other": "Other",
       "series": "Series"
     },
+    "groups": {
+      "back": "Back to all the media",
+      "deleteTitle": "Delete group",
+      "deleteWarning": "Delete the group \"{{name}}\"? Its media are kept.",
+      "invalidPattern": "This regex is not valid.",
+      "new": "New Group",
+      "pattern": "Regex on the name of the media"
+    },
     "newGame": "New Game",
     "newOther": "New Other",
     "newSeries": "New Series",

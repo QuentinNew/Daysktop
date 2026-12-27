@@ -30,13 +30,14 @@ model User {
   picturesFolder           String? @map("pictures_folder")
   extendCalendarToPictures Boolean @default(false) @map("extend_calendar_to_pictures")
 
-  entries    Entry[]
-  activities Activity[]
-  groups     Group[]
-  media      Media[]
-  songs      Song[]
-  songMonths SongMonth[]
-  pictures   Picture[]
+  entries     Entry[]
+  activities  Activity[]
+  groups      Group[]
+  media       Media[]
+  mediaGroups MediaGroup[]
+  songs       Song[]
+  songMonths  SongMonth[]
+  pictures    Picture[]
 
   @@map("users")
 }
@@ -142,6 +143,18 @@ model MediaMonth {
 
   @@unique([mediaId, year, month])
   @@map("media_months")
+}
+
+model MediaGroup {
+  id      Int    @id @default(autoincrement())
+  userId  Int    @map("user_id")
+  name    String
+  /// Regex: the media whose name matches it are the ones of the group.
+  pattern String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("media_groups")
 }
 
 model Song {

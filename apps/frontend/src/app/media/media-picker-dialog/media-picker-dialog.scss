@@ -73,6 +73,8 @@ $grid-width: 4 * 120px + 3 * 16px;
 .media-picker-dialog__grid-wrapper {
   position: relative;
   display: flex;
+  flex-direction: column;
+  gap: 8px;
   width: $grid-width;
   padding-right: 32px;
 }
@@ -84,8 +86,16 @@ $grid-width: 4 * 120px + 3 * 16px;
   height: 100%;
 }
 
+.media-picker-dialog__group-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--mat-sys-title-medium);
+}
+
 .media-picker-dialog__grid {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
@@ -147,6 +157,11 @@ $grid-width: 4 * 120px + 3 * 16px;
   gap: 2px;
   font: var(--mat-sys-body-small);
   color: var(--mat-sys-outline);
+}
+
+.media-picker-dialog__error {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-error);
 }
 
 .media-picker-dialog__form-actions {

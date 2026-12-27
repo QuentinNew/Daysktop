@@ -8,6 +8,7 @@ import { ActivitiesService } from '../../activities/activities.service';
 import { resolveActivityIcon } from '../../activities/daylio-icon-map';
 import { EntriesService } from '../../entries/entries.service';
 import { MOOD_GROUP_FACES, toEntryViewModel } from '../../entries/entry-view-model';
+import { MediaGroupsService } from '../../media/media-groups.service';
 import { MediaService } from '../../media/media.service';
 import { MoodsService } from '../../moods/moods.service';
 import { SongsService } from '../../songs/songs.service';
@@ -68,6 +69,7 @@ export class WrappedPage {
   });
 
   private readonly media = toSignal(inject(MediaService).list(), { initialValue: [] });
+  private readonly mediaGroups = toSignal(inject(MediaGroupsService).list(), { initialValue: [] });
   private readonly allSongs = toSignal(inject(SongsService).list(), { initialValue: [] });
 
   protected readonly selectedTab = signal(0);
@@ -154,8 +156,8 @@ export class WrappedPage {
     })),
   );
 
-  protected readonly games = computed(() => mediaOfYear(this.media(), 'GAME', this.year()));
-  protected readonly series = computed(() => mediaOfYear(this.media(), 'SERIE', this.year()));
+  protected readonly games = computed(() => mediaOfYear(this.media(), this.mediaGroups(), 'GAME', this.year()));
+  protected readonly series = computed(() => mediaOfYear(this.media(), this.mediaGroups(), 'SERIE', this.year()));
   protected readonly songs = computed(() => songsOfYear(this.allSongs(), this.year()));
 
   private readonly selectedActivityId = signal<number | null>(null);

@@ -6,12 +6,14 @@ import type {
   DaylioBackup,
   DaylioDayEntry,
   ExportedMedia,
+  ExportedMediaGroup,
   ExportedSettings,
   ExportedSong,
 } from './daylio-backup.types.js';
 import { parseBackupBuffer } from './daylio-archive.js';
 import { DaylioImportError } from './import.errors.js';
 import { isSafeAudioPath } from '../songs/songs.storage.js';
+import { isMediaPattern } from '../media/media-pattern.js';
 import { isLanguage } from '../settings/language.js';
 
 type PrismaTx = Prisma.TransactionClient;
@@ -136,6 +138,7 @@ export class ImportService {
         }
 
         const mediaImported = await this.importMedia(tx, backup.media, userId);
+        await this.importMediaGroups(tx, backup.mediaGroups, userId);
         const songsImported = await this.importSongs(tx, backup.songs, userId);
         await this.importSettings(tx, backup.settings, userId);
 
@@ -192,6 +195,27 @@ export class ImportService {
     }
 
     return media.length;
+  }
+
+  private async importMediaGroups(
+    tx: PrismaTx,
+    mediaGroups: ExportedMediaGroup[] | undefined,
+    userId: number,
+  ): Promise<void> {
+    if (!mediaGroups) {
+      return;
+    }
+
+    for (const { name, pattern } of mediaGroups) {
+      if (!isMediaPattern(pattern)) {
+        throw new DaylioImportError(`Invalid regex for media group "${name}"`);
+      }
+    }
+
+    await tx.mediaGroup.deleteMany({ where: { userId } });
+    await tx.mediaGroup.createMany({
+      data: mediaGroups.map(({ name, pattern }) => ({ userId, name, pattern })),
+    });
   }
 
   private async importSongs(

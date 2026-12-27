@@ -23,17 +23,6 @@
   border-radius: 8px;
 }
 
-.media-card__image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.media-card__image--hidden {
-  visibility: hidden;
-}
-
 .media-card__name {
   display: -webkit-box;
   -webkit-box-orient: vertical;

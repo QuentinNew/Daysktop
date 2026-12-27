@@ -55,6 +55,11 @@ export interface ExportedMedia {
   months: ExportedMediaMonth[];
 }
 
+export interface ExportedMediaGroup {
+  name: string;
+  pattern: string;
+}
+
 export interface ExportedSong {
   id: number;
   name: string;
@@ -79,6 +84,7 @@ export interface DaylioBackup {
   customMoods: DaylioCustomMood[];
   dayEntries: DaylioDayEntry[];
   media?: ExportedMedia[];
+  mediaGroups?: ExportedMediaGroup[];
   songs?: ExportedSong[];
   settings?: ExportedSettings;
 }

@@ -1,15 +1,12 @@
 <div class="media-card" [class.media-card--selected]="selected()" [class.media-card--fluid]="size() === null">
   <app-tile [width]="size()" [height]="size()" color="var(--mat-sys-surface-variant)">
     <div class="media-card__frame">
-      <img
-        class="media-card__image"
-        [class.media-card__image--hidden]="!ready()"
-        [src]="image()"
+      <app-media-picture
+        [image]="image()"
         [alt]="name()"
-        [style.width.%]="framing().widthPercent"
-        [style.height.%]="framing().heightPercent"
-        [style.transform]="'translate(' + framing().translateXPercent + '%, ' + framing().translateYPercent + '%)'"
-        (load)="onImageLoad($event)"
+        [zoom]="zoom()"
+        [focalX]="focalX()"
+        [focalY]="focalY()"
       />
     </div>
   </app-tile>

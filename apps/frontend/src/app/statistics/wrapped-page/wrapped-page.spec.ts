@@ -69,7 +69,10 @@ describe('WrappedPage', () => {
     http.expectOne('/api/media').flush([
       { id: 1, name: 'Tetris', picture: 'tetris.png', type: 'GAME', months: [{ year: 2026, month: 1 }, { year: 2026, month: 2 }] },
       { id: 2, name: 'Portal', picture: 'portal.png', type: 'GAME', months: [{ year: 2023, month: 6 }] },
+      { id: 3, name: 'Persona 3', picture: 'p3.png', type: 'GAME', months: [{ year: 2026, month: 1 }, { year: 2026, month: 2 }] },
+      { id: 4, name: 'Persona 5', picture: 'p5.png', type: 'GAME', months: [{ year: 2026, month: 3 }] },
     ]);
+    http.expectOne('/api/media-groups').flush([{ id: 1, name: 'Atlus', pattern: 'persona' }]);
     http.expectOne('/api/songs').flush([song(1, 'Curse', 2026, 3), song(2, 'Apex', 2026, 2), song(3, 'VOID', 2024, 6)]);
     harness.detectChanges();
   });
@@ -159,11 +162,12 @@ describe('WrappedPage', () => {
     expect(document.querySelector('.entry-preview')).toBeNull();
   });
 
-  it('shows the games of the year', () => {
+  it('shows the games of the year, a group in place of its games', () => {
     page.querySelectorAll<HTMLElement>('.tabs__tab')[1].click();
     harness.detectChanges();
     expect(page.querySelector('app-year-moods')).toBeNull();
-    expect(texts('.media-panel__item')).toEqual(['Tetris2 months']);
+    expect(texts('.media-panel__item')).toEqual(['Atlus3 months', 'Tetris2 months']);
+    expect([...page.querySelectorAll('.media-panel__item img')].map((img) => img.getAttribute('src'))).toEqual(['p5.png', 'p3.png', 'tetris.png']);
   });
 
   it('plays the songs of the year only when asked', () => {

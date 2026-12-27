@@ -109,14 +109,49 @@ describe('year statistics', () => {
     expect(compareWithPreviousYear([entry('2025-10-01', GOOD), entry('2026-01-01', GOOD)], 2026)).toBeNull();
   });
 
-  it('lists the media of a type in the year, the most played first', () => {
-    const media = (id: number, type: MediaType, ...years: number[]) =>
-      ({ id, type, months: years.map((year, i) => ({ id: i, year, month: i + 1, position: 0 })) }) as Media;
-    const list = [media(1, 'GAME', 2026), media(2, 'GAME', 2026, 2026), media(3, 'GAME', 2025), media(4, 'SERIE', 2026)];
-    expect(mediaOfYear(list, 'GAME', 2026).map(({ media: { id }, months }) => [id, months])).toEqual([
-      [2, 2],
-      [1, 1],
-    ]);
+  describe('media of the year', () => {
+    const media = (id: number, name: string, type: MediaType, ...months: [number, number][]) =>
+      ({ id, name, type, months: months.map(([year, month]) => ({ id: month, year, month, position: 0 })) }) as Media;
+    const summary = (...args: Parameters<typeof mediaOfYear>) =>
+      mediaOfYear(...args).map(({ name, media, months }) => [name, media.map(({ id }) => id), months]);
+
+    const LIST = [
+      media(1, 'Tetris', 'GAME', [2026, 1]),
+      media(2, 'Persona 3', 'GAME', [2026, 1], [2026, 2]),
+      media(3, 'Persona 5', 'GAME', [2026, 2], [2026, 3], [2025, 4]),
+      media(4, 'Persona The Movie', 'SERIE', [2026, 5]),
+      media(5, 'Portal', 'GAME', [2025, 1]),
+    ];
+
+    it('lists the ones of a type, the most played first', () => {
+      expect(summary(LIST, [], 'GAME', 2026)).toEqual([
+        ['Persona 3', [2], 2],
+        ['Persona 5', [3], 2],
+        ['Tetris', [1], 1],
+      ]);
+    });
+
+    it('replaces the media of a group, counting the months they share once', () => {
+      const groups = [{ id: 1, name: 'Persona', pattern: 'persona' }];
+      expect(summary(LIST, groups, 'GAME', 2026)).toEqual([
+        ['Persona', [2, 3], 3],
+        ['Tetris', [1], 1],
+      ]);
+      expect(summary(LIST, groups, 'SERIE', 2026)).toEqual([['Persona', [4], 1]]);
+    });
+
+    it('counts a media in every group it matches, and leaves out the groups without media in the year', () => {
+      const groups = [
+        { id: 1, name: 'Persona', pattern: 'persona' },
+        { id: 2, name: 'Third ones', pattern: '3$' },
+        { id: 3, name: 'Valve', pattern: 'portal' },
+      ];
+      expect(summary(LIST, groups, 'GAME', 2026)).toEqual([
+        ['Persona', [2, 3], 3],
+        ['Third ones', [2], 2],
+        ['Tetris', [1], 1],
+      ]);
+    });
   });
 
   it('lists the song of each month of the year, from January', () => {

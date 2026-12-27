@@ -15,7 +15,7 @@ import { Settings } from '../app/settings/settings.service';
 import { ACTIVITIES, MOODS } from './data/categories';
 import { CHAT_REPLY } from './data/chat-reply';
 import { ENTRIES } from './data/entries';
-import { MEDIA } from './data/media';
+import { MEDIA, MEDIA_GROUPS } from './data/media';
 import { PICTURES } from './data/pictures';
 import { SONGS } from './data/songs';
 import { PreviewNotifier } from './preview-notifier';
@@ -44,6 +44,8 @@ export class PreviewBackend implements HttpBackend {
         return this.reply(ACTIVITIES);
       case 'GET /api/media':
         return this.reply(MEDIA);
+      case 'GET /api/media-groups':
+        return this.reply(MEDIA_GROUPS);
       case 'GET /api/songs':
         return this.reply(SONGS);
       case 'GET /api/pictures':

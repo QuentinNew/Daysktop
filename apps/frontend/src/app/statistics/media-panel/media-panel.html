@@ -1,16 +1,9 @@
 <app-tile-with-title [title]="heading()" [width]="width()">
   <div class="media-panel">
     <div class="media-panel__grid" #grid (scroll)="onScroll()">
-      @for (item of media(); track item.media.id) {
+      @for (item of media(); track $index) {
         <div class="media-panel__item">
-          <app-media-card
-            [image]="item.media.picture"
-            [name]="item.media.name"
-            [size]="null"
-            [zoom]="item.media.zoom"
-            [focalX]="item.media.focalX"
-            [focalY]="item.media.focalY"
-          />
+          <app-media-mosaic-card [name]="item.name" [pictures]="mosaicMedia(item.media)" [size]="null" />
           @if (item.months > 1) {
             <span class="media-panel__months">{{ 'wrapped.months' | translate: { count: item.months } }}</span>
           }
