@@ -186,9 +186,7 @@
     flex-shrink: 0;
     max-height: none;
     border-radius: 8px;
-    box-shadow:
-      0 0 0 1px var(--mat-sys-outline),
-      0 4px 16px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
   }
 }
 
