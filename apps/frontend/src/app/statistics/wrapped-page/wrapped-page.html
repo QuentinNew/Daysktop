@@ -38,6 +38,38 @@
           (toggle)="toggleActivity($event)"
         />
       </app-tile-with-title>
+
+      <app-tile-with-title [title]="'wrapped.highlights' | translate" [width]="300">
+        <div class="highlights">
+          <section>
+            <h2>{{ 'wrapped.topActivities' | translate }}</h2>
+            <ol class="highlights__top">
+              @for (activity of topActivities(); track activity.id) {
+                <li>
+                  <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
+                  <strong>{{ activity.count }}</strong>
+                </li>
+              }
+            </ol>
+          </section>
+
+          @if (bestMonth(); as month) {
+            <section>
+              <h2>{{ 'wrapped.bestMonth' | translate }}</h2>
+              <span class="highlights__month">{{ month }}</span>
+            </section>
+          }
+
+          @for (item of moodActivities(); track item.titleKey) {
+            @if (item.activity; as activity) {
+              <section>
+                <h2>{{ item.titleKey | translate }}</h2>
+                <app-activity-label [icon]="activity.icon" [label]="activity.name" [size]="24" />
+              </section>
+            }
+          }
+        </div>
+      </app-tile-with-title>
     </div>
   } @else if (entries()) {
     <p class="empty">{{ 'entries.empty' | translate }}</p>

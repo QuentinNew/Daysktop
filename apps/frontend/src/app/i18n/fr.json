@@ -192,10 +192,15 @@
     "userSettings": "Paramètres utilisateur"
   },
   "wrapped": {
+    "bestDays": "Les meilleurs jours",
+    "bestMonth": "Meilleur mois",
+    "highlights": "Temps forts",
     "selectActivity": "Sélectionner une activité",
     "times": {
       "one": "{{count}} fois",
       "other": "{{count}} fois"
-    }
+    },
+    "topActivities": "Activités les plus fréquentes",
+    "worstDays": "Les pires jours"
   }
 }

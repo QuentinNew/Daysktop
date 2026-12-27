@@ -73,6 +73,11 @@ describe('WrappedPage', () => {
     expect(dimmed()).toBe(0);
   });
 
+  it('shows the most logged activities, and no average without enough entries', () => {
+    expect(texts('.highlights__top li')).toEqual(['Running3']);
+    expect(texts('.highlights h2')).toEqual(['Most logged activities']);
+  });
+
   it('links to the closest years with entries', async () => {
     expect(texts('.years a')).toEqual(['2023']);
 

@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map } from 'rxjs';
 import { ActivitiesService } from '../../activities/activities.service';
 import { resolveActivityIcon } from '../../activities/daylio-icon-map';
@@ -13,7 +13,16 @@ import { ActivityLabel } from '../../ui/molecules/activity-label/activity-label'
 import { MoodCounts } from '../../ui/molecules/mood-counts/mood-counts';
 import { ActivityPicker, ActivityPickerGroup } from '../../ui/organisms/activity-picker/activity-picker';
 import { YearMood, YearMoods } from '../../ui/organisms/year-moods/year-moods';
-import { countActivities, countMoods, entriesOfYear, entryYears } from '../year-statistics';
+import {
+  bestAndWorstActivities,
+  bestMonth,
+  countActivities,
+  countMoods,
+  entriesOfYear,
+  entryYears,
+} from '../year-statistics';
+
+const TOP_ACTIVITIES = 5;
 
 @Component({
   selector: 'app-wrapped-page',
@@ -31,6 +40,8 @@ import { countActivities, countMoods, entriesOfYear, entryYears } from '../year-
   styleUrl: './wrapped-page.scss',
 })
 export class WrappedPage {
+  private readonly translate = inject(TranslateService);
+
   protected readonly entries = toSignal(inject(EntriesService).list());
   private readonly moods = toSignal(inject(MoodsService).list(), { initialValue: [] });
   private readonly activities = toSignal(inject(ActivitiesService).list({ includeArchived: true }), {
@@ -71,14 +82,32 @@ export class WrappedPage {
     return [...groups.values()];
   });
 
+  private readonly yearActivities = computed(() =>
+    this.activityGroups()
+      .flatMap(({ activities }) => activities)
+      .map((activity) => ({ ...activity, count: this.activityCounts().get(activity.id)! })),
+  );
+
+  protected readonly topActivities = computed(() =>
+    [...this.yearActivities()].sort((a, b) => b.count - a.count).slice(0, TOP_ACTIVITIES),
+  );
+  protected readonly bestMonth = computed(() => {
+    const month = bestMonth(this.yearEntries());
+    return month && new Date(2000, month - 1, 1).toLocaleDateString(this.translate.currentLang()!, { month: 'long' });
+  });
+  protected readonly moodActivities = computed(() => {
+    const { best, worst } = bestAndWorstActivities(this.yearEntries());
+    return [
+      { titleKey: 'wrapped.bestDays', activity: this.yearActivities().find(({ id }) => id === best) },
+      { titleKey: 'wrapped.worstDays', activity: this.yearActivities().find(({ id }) => id === worst) },
+    ];
+  });
+
   private readonly selectedActivityId = signal<number | null>(null);
   /** Null when the selected activity was not logged in the year. */
-  protected readonly selectedActivity = computed(() => {
-    const activity = this.activityGroups()
-      .flatMap(({ activities }) => activities)
-      .find(({ id }) => id === this.selectedActivityId());
-    return activity ? { ...activity, count: this.activityCounts().get(activity.id)! } : null;
-  });
+  protected readonly selectedActivity = computed(
+    () => this.yearActivities().find(({ id }) => id === this.selectedActivityId()) ?? null,
+  );
 
   protected readonly highlightedDays = computed(() => {
     const selected = this.selectedActivity();

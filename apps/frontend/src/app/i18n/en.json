@@ -192,10 +192,15 @@
     "userSettings": "User settings"
   },
   "wrapped": {
+    "bestDays": "On your best days",
+    "bestMonth": "Best month",
+    "highlights": "Highlights",
     "selectActivity": "Select an activity",
     "times": {
       "one": "{{count}} time",
       "other": "{{count}} times"
-    }
+    },
+    "topActivities": "Most logged activities",
+    "worstDays": "On your worst days"
   }
 }

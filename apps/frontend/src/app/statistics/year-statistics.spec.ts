@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Entry, Mood } from '../entries/entry.model';
-import { countActivities, countMoods, entriesOfYear, entryYears } from './year-statistics';
+import { bestAndWorstActivities, bestMonth, countActivities, countMoods, entriesOfYear, entryYears } from './year-statistics';
 
 const GOOD: Mood = { id: 1, name: 'Good', icon: null, color: '#59d068', moodGroupId: 2 };
 const SAD: Mood = { id: 2, name: 'Sad', icon: null, color: '#ffad62', moodGroupId: 4 };
@@ -15,6 +15,10 @@ function entry(localDate: string, mood: Mood | null, activityIds: number[] = [])
     mood,
     activities: activityIds.map((id) => ({ id, name: '', icon: null })),
   };
+}
+
+function repeat(count: number, ...args: Parameters<typeof entry>): Entry[] {
+  return Array.from({ length: count }, () => entry(...args));
 }
 
 describe('year statistics', () => {
@@ -48,5 +52,31 @@ describe('year statistics', () => {
   it('counts the entries of each activity', () => {
     const entries = [entry('2026-01-01', GOOD, [1, 2]), entry('2026-01-01', GOOD, [1])];
     expect(countActivities(entries)).toEqual(new Map([[1, 2], [2, 1]]));
+  });
+
+  it('finds the month with the best average mood, among those with enough entries', () => {
+    const entries = [
+      ...repeat(9, '2026-01-01', GOOD),
+      ...repeat(10, '2026-02-01', SAD),
+      ...repeat(10, '2026-12-01', ARCHIVED),
+    ];
+    expect(bestMonth(entries)).toBe(12);
+    expect(bestMonth(repeat(9, '2026-01-01', GOOD))).toBeNull();
+  });
+
+  it('finds the activities with the best and worst average moods, among those with enough entries', () => {
+    const entries = [
+      ...repeat(10, '2026-01-01', GOOD, [1]),
+      ...repeat(11, '2026-01-01', GOOD, [2]),
+      ...repeat(10, '2026-01-01', ARCHIVED, [3]),
+      ...repeat(9, '2026-01-01', SAD, [4]),
+    ];
+    expect(bestAndWorstActivities(entries)).toEqual({ best: 2, worst: 3 });
+  });
+
+  it('has no worst activity when all the averages are the same', () => {
+    const entries = repeat(10, '2026-01-01', GOOD, [1, 2]);
+    expect(bestAndWorstActivities(entries)).toEqual({ best: 1, worst: null });
+    expect(bestAndWorstActivities([])).toEqual({ best: null, worst: null });
   });
 });

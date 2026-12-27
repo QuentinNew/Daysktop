@@ -1,5 +1,5 @@
 .page {
-  max-width: 1200px;
+  max-width: 1300px;
   margin: 0 auto;
   padding: 1rem 1.5rem 6rem;
   color: #ffffff;
@@ -62,6 +62,37 @@
   padding-bottom: 12px;
   margin-bottom: 16px;
   border-bottom: 1px solid var(--mat-sys-outline);
+}
+
+.highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  h2 {
+    margin: 0 0 12px;
+    font-weight: 700;
+    font-size: 1.1em;
+  }
+}
+
+.highlights__top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.highlights__month {
+  text-transform: capitalize;
 }
 
 .empty {
