@@ -90,9 +90,10 @@ export class WrappedPage {
       .filter(({ localDate }) => localDate.slice(0, 10) === this.previewedDay()?.day)
       .map(toEntryViewModel),
   );
-  // Beside the table, to not hide the circles.
+  // Above the circle, or below it without enough room.
   protected readonly previewPositions: ConnectedPosition[] = [
-    { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center' },
+    { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom' },
+    { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top' },
   ];
 
   private readonly activityCounts = computed(() => countActivities(this.yearEntries()));

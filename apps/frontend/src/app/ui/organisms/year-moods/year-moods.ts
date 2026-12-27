@@ -11,8 +11,7 @@ export interface YearMood {
 export interface HoveredDay {
   /** As `yyyy-mm-dd`. */
   day: string;
-  /** Row of the day in the table. */
-  row: HTMLElement;
+  circle: HTMLElement;
 }
 
 interface DayCell {
