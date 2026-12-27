@@ -30,6 +30,7 @@ export type IconName =
   | 'dots-circle-horizontal'
   | 'device-floppy'
   | 'info-circle'
+  | 'archive'
   | 'x';
 
 export type ActivityIconName =

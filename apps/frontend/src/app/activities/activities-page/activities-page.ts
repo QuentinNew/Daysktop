@@ -1,5 +1,6 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MoodsService } from '../../moods/moods.service';
 import { Mood } from '../../entries/entry.model';
@@ -10,6 +11,7 @@ import { TileWithTitle } from '../../ui/layout/tile-with-title/tile-with-title';
 import { TextField } from '../../ui/atoms/text-field/text-field';
 import { ColorPicker } from '../../ui/atoms/color-picker/color-picker';
 import { Button } from '../../ui/atoms/button/button';
+import { Checkbox } from '../../ui/atoms/checkbox/checkbox';
 import { ActivityPicker, ActivityPickerGroup } from '../../ui/organisms/activity-picker/activity-picker';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { ActivitiesService, ActivityWithGroup } from '../activities.service';
@@ -31,10 +33,12 @@ interface EditNotification {
     TextField,
     ColorPicker,
     Button,
+    Checkbox,
     ActivityPicker,
     ScrollBar,
     Icon,
     Notification,
+    MatTooltipModule,
     TranslatePipe,
   ],
   templateUrl: './activities-page.html',
@@ -49,13 +53,19 @@ export class ActivitiesPage {
 
   protected readonly moods = toSignal(this.moodsService.list(), { initialValue: [] });
 
-  private readonly activities = toSignal(this.activitiesService.list(), { initialValue: [] });
+  private readonly activities = toSignal(this.activitiesService.list({ includeArchived: true }), { initialValue: [] });
+
+  protected readonly hasArchived = computed(() => this.activities().some(({ archived }) => archived));
+  protected readonly showArchived = signal(false);
 
   protected readonly activityGroups = computed<ActivityPickerGroup[]>(() => {
     const groups: ActivityPickerGroup[] = [];
     const groupsById = new Map<number, ActivityPickerGroup>();
 
     for (const activity of this.activities()) {
+      if (activity.archived && !this.showArchived()) {
+        continue;
+      }
       let group = groupsById.get(activity.group.id);
       if (!group) {
         group = { name: activity.group.name, activities: [] };
@@ -66,6 +76,7 @@ export class ActivitiesPage {
         id: activity.id,
         name: this.activityName(activity),
         icon: this.activityIcon(activity),
+        archived: activity.archived,
       });
     }
 
@@ -224,7 +235,14 @@ export class ActivitiesPage {
     return this.savedNames().get(activity.id) ?? activity.name;
   }
 
-  protected selectActivity(activityId: number): void {
+  protected onShowArchivedChange(showArchived: boolean): void {
+    this.showArchived.set(showArchived);
+    if (!showArchived && this.selectedActivity()?.archived) {
+      this.selectActivity(null);
+    }
+  }
+
+  protected selectActivity(activityId: number | null): void {
     this.selectedActivityId.set(activityId);
     this.editedIcon.set(null);
     this.editedName.set(null);

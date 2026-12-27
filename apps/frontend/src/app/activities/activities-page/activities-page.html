@@ -45,15 +45,28 @@
         [groups]="activityGroups()"
         [selected]="selectedActivity() ? [selectedActivity()!.id] : []"
         (toggle)="selectActivity($event)"
-      />
+      >
+        @if (hasArchived()) {
+          <app-checkbox
+            [label]="'common.showArchived' | translate"
+            [checked]="showArchived()"
+            (checkedChange)="onShowArchivedChange($event)"
+          />
+        }
+      </app-activity-picker>
     </app-tile-with-title>
 
     @if (selectedActivity(); as activity) {
       <div class="activity-edit">
         <div class="activity-edit__preview">
-          <app-tile color="#000000" [width]="90" [height]="90">
-            <app-icon [name]="selectedActivityIcon()" folder="activity" [size]="48" />
-          </app-tile>
+          <div class="activity-edit__tile">
+            <app-tile color="#000000" [width]="90" [height]="90">
+              <app-icon [name]="selectedActivityIcon()" folder="activity" [size]="48" />
+            </app-tile>
+            @if (activity.archived) {
+              <app-icon class="activity-edit__archived" name="archive" [size]="18" [matTooltip]="'activities.archived' | translate" />
+            }
+          </div>
           <app-text-field [label]="'common.name' | translate" [value]="selectedActivityName()" (valueChange)="onActivityNameChange($event)" />
         </div>
 

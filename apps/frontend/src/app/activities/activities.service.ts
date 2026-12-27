@@ -11,6 +11,7 @@ export interface ActivityWithGroup {
   id: number;
   name: string;
   icon: string | null;
+  archived: boolean;
   group: ActivityGroup;
 }
 

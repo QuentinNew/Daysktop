@@ -1,6 +1,9 @@
 <button type="button" class="activity" [class.selected]="selected()">
   <span class="activity__circle">
     <app-icon [name]="icon()" folder="activity" [size]="24" />
+    @if (archived()) {
+      <app-icon class="activity__archived" role="img" name="archive" [size]="14" [attr.aria-label]="'activities.archived' | translate" />
+    }
   </span>
   <span class="activity__label">{{ label() }}</span>
 </button>

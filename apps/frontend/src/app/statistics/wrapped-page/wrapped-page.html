@@ -51,7 +51,15 @@
           [selected]="selectedActivity() ? [selectedActivity()!.id] : []"
           maxHeight="calc(var(--panel-height) - 61px)"
           (toggle)="toggleActivity($event)"
-        />
+        >
+          @if (hasArchived()) {
+            <app-checkbox
+              [label]="'common.showArchived' | translate"
+              [checked]="showArchived()"
+              (checkedChange)="onShowArchivedChange($event)"
+            />
+          }
+        </app-activity-picker>
       </app-tile-with-title>
 
       <div class="overview">
