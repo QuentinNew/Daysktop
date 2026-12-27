@@ -76,13 +76,11 @@ describe('year statistics', () => {
     expect(bestAndWorstActivities(entries)).toEqual({ best: [2, 1], worst: [3] });
   });
 
-  it('compares the activities over the part of the year covered by both years', () => {
+  it('compares the activities over the whole years, even without a day covered by both', () => {
     const entries = [
-      entry('2025-02-01', GOOD, [1]),
-      entry('2025-03-10', GOOD, [1, 2]),
-      entry('2025-03-11', GOOD, [1]),
-      entry('2026-01-31', GOOD, [3]),
-      entry('2026-03-10', GOOD, [1, 3]),
+      entry('2025-10-01', GOOD, [1, 2]),
+      entry('2025-12-31', GOOD, [1]),
+      entry('2026-01-01', GOOD, [1, 3]),
     ];
     expect(compareWithPreviousYear(entries, 2026)).toEqual(
       new Map([
@@ -104,9 +102,8 @@ describe('year statistics', () => {
     expect(weeks[51]).toEqual({ from: new Date(2024, 11, 23), to: new Date(2024, 11, 31), level: 3 });
   });
 
-  it('has nothing to compare without a common period in the year before', () => {
+  it('has nothing to compare without entries in the year before', () => {
     expect(compareWithPreviousYear([entry('2024-01-01', GOOD), entry('2026-01-01', GOOD)], 2026)).toBeNull();
-    expect(compareWithPreviousYear([entry('2025-10-01', GOOD), entry('2026-01-01', GOOD)], 2026)).toBeNull();
   });
 
   describe('media of the year', () => {
