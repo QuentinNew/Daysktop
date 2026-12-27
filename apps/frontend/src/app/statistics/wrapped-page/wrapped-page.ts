@@ -12,6 +12,7 @@ import { MediaGroupsService } from '../../media/media-groups.service';
 import { MediaService } from '../../media/media.service';
 import { MoodsService } from '../../moods/moods.service';
 import { SongsService } from '../../songs/songs.service';
+import { Checkbox } from '../../ui/atoms/checkbox/checkbox';
 import { Icon } from '../../ui/atoms/icon/icon';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { Tabs } from '../../ui/atoms/tabs/tabs';
@@ -44,6 +45,7 @@ const PREVIEW_DELAY_MS = 200;
     CdkConnectedOverlay,
     RouterLink,
     EntryOrganism,
+    Checkbox,
     Icon,
     ScrollBar,
     Tabs,
@@ -113,25 +115,31 @@ export class WrappedPage {
   ];
 
   private readonly activityCounts = computed(() => countActivities(this.yearEntries()));
+  private readonly yearActivities = computed(() =>
+    this.activities()
+      .filter(({ id }) => this.activityCounts().has(id))
+      .map((activity) => ({
+        ...activity,
+        icon: resolveActivityIcon(activity.icon),
+        count: this.activityCounts().get(activity.id)!,
+      })),
+  );
+
+  protected readonly hasArchived = computed(() => this.yearActivities().some(({ archived }) => archived));
+  protected readonly showArchived = signal(false);
   protected readonly activityGroups = computed<ActivityPickerGroup[]>(() => {
     const groups = new Map<number, ActivityPickerGroup>();
-    for (const { id, name, icon, group } of this.activities()) {
-      if (!this.activityCounts().has(id)) {
+    for (const { id, name, icon, archived, group } of this.yearActivities()) {
+      if (archived && !this.showArchived()) {
         continue;
       }
       if (!groups.has(group.id)) {
         groups.set(group.id, { name: group.name, activities: [] });
       }
-      groups.get(group.id)!.activities.push({ id, name, icon: resolveActivityIcon(icon) });
+      groups.get(group.id)!.activities.push({ id, name, icon });
     }
     return [...groups.values()];
   });
-
-  private readonly yearActivities = computed(() =>
-    this.activityGroups()
-      .flatMap(({ activities }) => activities)
-      .map((activity) => ({ ...activity, count: this.activityCounts().get(activity.id)! })),
-  );
 
   protected readonly topActivities = computed(() =>
     [...this.yearActivities()].sort((a, b) => b.count - a.count),
@@ -211,6 +219,13 @@ export class WrappedPage {
     const el = this.topList()!.nativeElement;
     el.scrollTop = progress * (el.scrollHeight - el.clientHeight);
     this.topScrollProgress.set(progress);
+  }
+
+  protected onShowArchivedChange(showArchived: boolean): void {
+    this.showArchived.set(showArchived);
+    if (!showArchived && this.activities().find(({ id }) => id === this.selectedActivityId())?.archived) {
+      this.selectedActivityId.set(null);
+    }
   }
 
   protected toggleActivity(id: number): void {

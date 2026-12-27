@@ -12,7 +12,8 @@
     "save": "Enregistrer",
     "search": "Rechercher",
     "select": "Sélectionner",
-    "deleteWarning": "Supprimer « {{name}} » ? Cette action est irréversible."
+    "deleteWarning": "Supprimer « {{name}} » ? Cette action est irréversible.",
+    "showArchived": "Afficher les archivées"
   },
   "pages": {
     "activities": "Activités",
@@ -26,6 +27,7 @@
   "activities": {
     "activityUpdated": "Activité mise à jour",
     "activityUpdateFailed": "Échec de la mise à jour de l'activité",
+    "archived": "Archivée",
     "color": "Couleur",
     "face": "Visage",
     "id": "ID",

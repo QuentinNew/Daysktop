@@ -12,11 +12,13 @@ const meta: Meta<Activity> = {
       options: ACTIVITY_ICON_NAMES,
     },
     selected: { control: 'boolean' },
+    archived: { control: 'boolean' },
   },
   args: {
     icon: 'run',
     label: 'Color',
     selected: false,
+    archived: false,
   },
 };
 
@@ -27,4 +29,8 @@ export const Default: Story = {};
 
 export const Selected: Story = {
   args: { selected: true },
+};
+
+export const Archived: Story = {
+  args: { archived: true },
 };

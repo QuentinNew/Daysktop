@@ -17,12 +17,14 @@
               [icon]="activity.icon"
               [label]="activity.name"
               [selected]="isSelected(activity.id)"
+              [archived]="activity.archived ?? false"
               (click)="toggle.emit(activity.id)"
             />
           }
         </div>
       </div>
     }
+    <ng-content />
   </div>
 
   <app-scroll-bar [progress]="scrollProgress()" (progressChange)="onScrollBarChange($event)" />

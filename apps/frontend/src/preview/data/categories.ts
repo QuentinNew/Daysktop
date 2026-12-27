@@ -21,13 +21,13 @@ let nextActivityId = 1;
 function group<Key extends string>(
   id: number,
   name: string,
-  activities: Record<Key, [name: string, icon: ActivityIconName]>,
+  activities: Record<Key, [name: string, icon: ActivityIconName, archived?: boolean]>,
 ): Record<Key, ActivityWithGroup> {
-  const entries = Object.entries<[string, ActivityIconName]>(activities);
+  const entries = Object.entries<[string, ActivityIconName, boolean?]>(activities);
   return Object.fromEntries(
-    entries.map(([key, [activityName, icon]]) => [
+    entries.map(([key, [activityName, icon, archived = false]]) => [
       key,
-      { id: nextActivityId++, name: activityName, icon, group: { id, name } },
+      { id: nextActivityId++, name: activityName, icon, archived, group: { id, name } },
     ]),
   ) as Record<Key, ActivityWithGroup>;
 }
@@ -48,7 +48,7 @@ export const ACTIVITY = {
     gifts: ['Gifts', 'balloon'],
   }),
   ...group(3, 'Home', {
-    moving: ['Moving out', 'home'],
+    moving: ['Moving out', 'home', true],
     decorating: ['Decorating', 'palette'],
     plants: ['Plants', 'leaf-maple'],
     diy: ['DIY', 'hammer'],

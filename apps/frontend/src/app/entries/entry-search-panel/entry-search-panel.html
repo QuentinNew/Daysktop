@@ -17,5 +17,13 @@
     [multiple]="true"
     [maxHeight]="maxHeight()"
     (toggle)="toggle($event)"
-  />
+  >
+    @if (archivedIds().size > 0) {
+      <app-checkbox
+        [label]="'common.showArchived' | translate"
+        [checked]="showArchived()"
+        (checkedChange)="onShowArchivedChange($event)"
+      />
+    }
+  </app-activity-picker>
 </div>

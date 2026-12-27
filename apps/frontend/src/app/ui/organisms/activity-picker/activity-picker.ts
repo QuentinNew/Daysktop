@@ -7,6 +7,7 @@ export interface ActivityPickerActivity {
   id: number;
   name: string;
   icon: ActivityIconName;
+  archived?: boolean;
 }
 
 export interface ActivityPickerGroup {

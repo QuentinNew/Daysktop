@@ -12,7 +12,8 @@
     "save": "Save",
     "search": "Search",
     "select": "Select",
-    "deleteWarning": "Delete \"{{name}}\"? This cannot be undone."
+    "deleteWarning": "Delete \"{{name}}\"? This cannot be undone.",
+    "showArchived": "Show archived"
   },
   "pages": {
     "activities": "Activities",
@@ -26,6 +27,7 @@
   "activities": {
     "activityUpdated": "Activity updated",
     "activityUpdateFailed": "Failed to update activity",
+    "archived": "Archived",
     "color": "Color",
     "face": "Face",
     "id": "ID",

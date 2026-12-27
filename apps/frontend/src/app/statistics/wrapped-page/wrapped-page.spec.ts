@@ -13,8 +13,9 @@ import { WrappedPage } from './wrapped-page';
 const GOOD = { id: 1, name: 'Good', icon: null, color: '#59d068', moodGroupId: 2 };
 const SAD = { id: 2, name: 'Sad', icon: null, color: '#ffad62', moodGroupId: 4 };
 const GROUP = { id: 1, name: 'Hobbies' };
-const RUNNING = { id: 1, name: 'Running', icon: 'run', group: GROUP };
-const SCHOOL = { id: 2, name: 'School', icon: 'book', group: GROUP };
+const RUNNING = { id: 1, name: 'Running', icon: 'run', archived: false, group: GROUP };
+const SCHOOL = { id: 2, name: 'School', icon: 'book', archived: false, group: GROUP };
+const EXAM = { id: 3, name: 'Exam', icon: 'book', archived: true, group: GROUP };
 
 function entry(id: number, day: string, mood: object, activities: object[]) {
   return { id, localDate: `${day}T00:00:00.000Z`, note: null, isFavorite: false, mood, activities };
@@ -62,10 +63,10 @@ describe('WrappedPage', () => {
       entry(2, '2026-01-31', GOOD, [RUNNING]),
       entry(3, '2026-01-31', SAD, [RUNNING]),
       entry(5, '2026-01-02', GOOD, []),
-      entry(1, '2023-06-15', SAD, [SCHOOL]),
+      entry(1, '2023-06-15', SAD, [SCHOOL, EXAM]),
     ]);
     http.expectOne('/api/moods').flush([GOOD, SAD]);
-    http.expectOne('/api/activities?includeArchived=true').flush([RUNNING, SCHOOL]);
+    http.expectOne('/api/activities?includeArchived=true').flush([RUNNING, SCHOOL, EXAM]);
     http.expectOne('/api/media').flush([
       { id: 1, name: 'Tetris', picture: 'tetris.png', type: 'GAME', months: [{ year: 2026, month: 1 }, { year: 2026, month: 2 }] },
       { id: 2, name: 'Portal', picture: 'portal.png', type: 'GAME', months: [{ year: 2023, month: 6 }] },
@@ -103,6 +104,30 @@ describe('WrappedPage', () => {
     harness.detectChanges();
     expect(page.querySelector('.activity-count strong')).toBeNull();
     expect(dimmed()).toBe(0);
+  });
+
+  it('shows the archived activities of the year only while the checkbox is checked', async () => {
+    const checkbox = () => page.querySelector<HTMLInputElement>('app-activity-picker input[type=checkbox]');
+    const click = (element: HTMLElement) => {
+      element.click();
+      harness.detectChanges();
+    };
+    expect(checkbox()).toBeNull();
+
+    await harness.navigateByUrl('/statistics/wrapped/2023');
+    expect(texts('.activity__label')).toEqual(['School']);
+
+    click(checkbox()!);
+    expect(texts('.activity__label')).toEqual(['School', 'Exam']);
+    click(page.querySelectorAll<HTMLElement>('app-activity')[1]);
+    expect(page.querySelector('.activity-count strong')).not.toBeNull();
+
+    click(checkbox()!);
+    expect(texts('.activity__label')).toEqual(['School']);
+    expect(page.querySelector('.activity-count strong')).toBeNull();
+
+    click(page.querySelectorAll<HTMLElement>('.tabs__tab')[2]);
+    expect(texts('.top-activities li')).toEqual(['School1', 'Exam1']);
   });
 
   it('shows no highlights without enough entries', () => {

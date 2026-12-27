@@ -94,6 +94,16 @@
   gap: 16px;
 }
 
+.activity-edit__tile {
+  position: relative;
+}
+
+.activity-edit__archived {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+}
+
 .activity-edit__icons-wrapper {
   position: relative;
 }
