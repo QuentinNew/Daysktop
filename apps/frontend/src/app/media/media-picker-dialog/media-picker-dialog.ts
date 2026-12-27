@@ -2,13 +2,16 @@ import { Component, ElementRef, computed, effect, inject, signal, viewChild } fr
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { finalize, switchMap } from 'rxjs';
+import { finalize, forkJoin, switchMap } from 'rxjs';
 import { MediaService } from '../media.service';
 import { Media, MediaType } from '../media.model';
+import { MediaGroup, groupMedia, mediaMatching, mosaicMedia, parsePattern } from '../media-groups';
+import { MediaGroupsService } from '../media-groups.service';
 import { MediaSort, MediaSortCriterion, nextMediaSort, sortMedia } from '../media-sort';
 import { Tabs } from '../../ui/atoms/tabs/tabs';
 import { SearchBar } from '../../ui/atoms/search-bar/search-bar';
 import { MediaCard } from '../../ui/atoms/media-card/media-card';
+import { MediaMosaicCard } from '../../ui/atoms/media-mosaic-card/media-mosaic-card';
 import { Button } from '../../ui/atoms/button/button';
 import { Icon, IconName } from '../../ui/atoms/icon/icon';
 import { TextField } from '../../ui/atoms/text-field/text-field';
@@ -36,6 +39,8 @@ interface EditingMedia {
   updatedAt: string | null;
 }
 
+type EditingGroup = Omit<MediaGroup, 'id'> & { id: number | null };
+
 const FILTER_TYPES: (MediaType | null)[] = [null, 'GAME', 'SERIE', 'OTHER'];
 
 const SORT_BUTTONS: { criterion: MediaSortCriterion; icon: IconName }[] = [
@@ -46,7 +51,7 @@ const SORT_BUTTONS: { criterion: MediaSortCriterion; icon: IconName }[] = [
 
 @Component({
   selector: 'app-media-picker-dialog',
-  imports: [Tabs, SearchBar, MediaCard, Button, TextField, Tile, ImageFramer, ScrollBar, Select, Icon, MatTooltipModule, TranslatePipe],
+  imports: [Tabs, SearchBar, MediaCard, MediaMosaicCard, Button, TextField, Tile, ImageFramer, ScrollBar, Select, Icon, MatTooltipModule, TranslatePipe],
   templateUrl: './media-picker-dialog.html',
   styleUrl: './media-picker-dialog.scss',
 })
@@ -54,6 +59,7 @@ export class MediaPickerDialog {
   private readonly data = inject<MediaPickerDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef = inject(MatDialogRef<MediaPickerDialog, Media | undefined>);
   private readonly mediaService = inject(MediaService);
+  private readonly mediaGroupsService = inject(MediaGroupsService);
   private readonly dialog = inject(MatDialog);
   private readonly translate = inject(TranslateService);
 
@@ -62,7 +68,10 @@ export class MediaPickerDialog {
   protected readonly sortButtons = SORT_BUTTONS;
   protected readonly sort = signal<MediaSort | null>(null);
   protected readonly media = signal<Media[]>([]);
+  private readonly groups = signal<MediaGroup[]>([]);
   protected readonly editing = signal<EditingMedia | null>(null);
+  /** The group whose media are listed. */
+  protected readonly openedGroup = signal<EditingGroup | null>(null);
   protected readonly busy = signal(false);
 
   protected readonly editingValid = computed(() => {
@@ -70,13 +79,48 @@ export class MediaPickerDialog {
     return !!editing && editing.name.trim().length > 0 && editing.picture.trim().length > 0;
   });
 
-  protected readonly filteredMedia = computed(() => {
+  protected readonly patternValid = computed(() => parsePattern(this.openedGroup()?.pattern ?? '') !== null);
+  protected readonly openedGroupValid = computed(() => this.patternValid() && !!this.openedGroup()?.name.trim());
+
+  /** The groups replace their media, except in a search, a group or the media of a type. */
+  protected readonly gridItems = computed(() => {
     const type = FILTER_TYPES[this.selectedFilter()];
     const search = this.search().trim().toLowerCase();
-    const filtered = this.media().filter(
-      (item) => (type === null || item.type === type) && item.name.toLowerCase().includes(search),
-    );
-    return sortMedia(filtered, this.sort());
+    const openedGroup = this.openedGroup();
+    const matchesSearch = ({ name }: { name: string }) => name.toLowerCase().includes(search);
+
+    const { grouped, ungrouped } = groupMedia(this.media(), this.groups());
+    const groups =
+      type === null && !openedGroup
+        ? grouped.filter(({ group }) => matchesSearch(group)).map(({ group, media }) => ({
+            key: `group-${group.id}`,
+            name: group.name,
+            createdAt: media.map(({ createdAt }) => createdAt).sort().at(-1) ?? null,
+            months: media.flatMap(({ months }) => months),
+            group,
+            pictures: mosaicMedia(media),
+            media: null,
+          }))
+        : [];
+
+    const listed = openedGroup
+      ? mediaMatching(this.media(), openedGroup.pattern)
+      : type === null && !search
+        ? ungrouped
+        : this.media().filter((item) => type === null || item.type === type);
+    const media = listed.filter(matchesSearch).map((item) => ({
+      key: `media-${item.id}`,
+      name: item.name,
+      createdAt: item.createdAt,
+      months: item.months,
+      group: null,
+      pictures: null,
+      media: item,
+    }));
+
+    return search
+      ? [...sortMedia(groups, this.sort()), ...sortMedia(media, this.sort())]
+      : sortMedia([...groups, ...media], this.sort());
   });
 
   protected readonly gridScrollProgress = signal(0);
@@ -87,10 +131,13 @@ export class MediaPickerDialog {
     if (this.data.media) {
       this.select(this.data.media);
     }
-    this.mediaService.list().subscribe((media) => this.media.set(media));
+    forkJoin([this.mediaService.list(), this.mediaGroupsService.list()]).subscribe(([media, groups]) => {
+      this.media.set(media);
+      this.groups.set(groups);
+    });
 
     effect((onCleanup) => {
-      this.filteredMedia();
+      this.gridItems();
       const el = this.gridContainer()?.nativeElement;
       if (!el) {
         this.gridOverflows.set(false);
@@ -123,6 +170,72 @@ export class MediaPickerDialog {
 
   protected toggleSort(criterion: MediaSortCriterion): void {
     this.sort.update((sort) => nextMediaSort(sort, criterion));
+  }
+
+  protected selectFilter(filter: number): void {
+    this.selectedFilter.set(filter);
+    this.openedGroup.set(null);
+  }
+
+  protected openGroup(group: EditingGroup): void {
+    this.openedGroup.set({ ...group });
+    this.editing.set(null);
+    this.search.set('');
+    this.gridContainer()?.nativeElement.scrollTo({ top: 0 });
+  }
+
+  protected startNewGroup(): void {
+    this.selectedFilter.set(0);
+    this.openGroup({ id: null, name: '', pattern: '' });
+  }
+
+  protected closeGroup(): void {
+    this.openedGroup.set(null);
+    this.editing.set(null);
+    this.search.set('');
+    this.gridContainer()?.nativeElement.scrollTo({ top: 0 });
+  }
+
+  protected updateGroup(changes: Partial<EditingGroup>): void {
+    this.openedGroup.update((group) => group && { ...group, ...changes });
+  }
+
+  protected saveGroup(): void {
+    const group = this.openedGroup();
+    if (!group || !this.openedGroupValid() || this.busy()) {
+      return;
+    }
+    const input = { name: group.name, pattern: group.pattern };
+    this.busy.set(true);
+    (group.id === null ? this.mediaGroupsService.create(input) : this.mediaGroupsService.update(group.id, input))
+      .pipe(finalize(() => this.busy.set(false)))
+      .subscribe((saved) => {
+        this.openedGroup.set(saved);
+        this.groups.update((groups) =>
+          group.id === null ? [...groups, saved] : groups.map((item) => (item.id === saved.id ? saved : item)),
+        );
+      });
+  }
+
+  protected deleteGroup(id: number, name: string): void {
+    openConfirmDialog(this.dialog, {
+      title: this.translate.instant('media.groups.deleteTitle'),
+      message: this.translate.instant('media.groups.deleteWarning', { name }),
+      confirmLabel: this.translate.instant('common.delete'),
+      confirmColor: 'error',
+    }).subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+      this.busy.set(true);
+      this.mediaGroupsService
+        .remove(id)
+        .pipe(finalize(() => this.busy.set(false)))
+        .subscribe(() => {
+          this.groups.update((groups) => groups.filter((group) => group.id !== id));
+          this.closeGroup();
+        });
+    });
   }
 
   protected select(media: Media): void {

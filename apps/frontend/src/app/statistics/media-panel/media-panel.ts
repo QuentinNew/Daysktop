@@ -1,13 +1,14 @@
 import { Component, ElementRef, afterRenderEffect, input, signal, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { MediaCard } from '../../ui/atoms/media-card/media-card';
+import { mosaicMedia } from '../../media/media-groups';
+import { MediaMosaicCard } from '../../ui/atoms/media-mosaic-card/media-mosaic-card';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
 import { TileWithTitle } from '../../ui/layout/tile-with-title/tile-with-title';
 import { YearMedia } from '../year-statistics';
 
 @Component({
   selector: 'app-media-panel',
-  imports: [MediaCard, ScrollBar, TileWithTitle, TranslatePipe],
+  imports: [MediaMosaicCard, ScrollBar, TileWithTitle, TranslatePipe],
   templateUrl: './media-panel.html',
   styleUrl: './media-panel.scss',
 })
@@ -15,6 +16,8 @@ export class MediaPanel {
   readonly heading = input.required<string>();
   readonly media = input.required<YearMedia[]>();
   readonly width = input.required<number>();
+
+  protected readonly mosaicMedia = mosaicMedia;
 
   protected readonly scrollProgress = signal(0);
   protected readonly overflows = signal(false);

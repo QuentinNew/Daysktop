@@ -21,24 +21,25 @@ export function nextMediaSort(current: MediaSort | null, criterion: MediaSortCri
   return current.direction === first ? { criterion, direction: first === 'asc' ? 'desc' : 'asc' } : null;
 }
 
-function lastMonth(media: Media): number {
-  return Math.max(...media.months.map(({ year, month }) => year * 12 + month));
+export type SortableMedia = Pick<Media, 'name' | 'months'> & { createdAt: string | null };
+
+export function lastMonth({ months }: SortableMedia): number | null {
+  return months.length > 0 ? Math.max(...months.map(({ year, month }) => year * 12 + month)) : null;
 }
 
-export function sortMedia(media: Media[], sort: MediaSort | null): Media[] {
+/** The media without a date or month come last in both directions. */
+export function sortMedia<T extends SortableMedia>(media: T[], sort: MediaSort | null): T[] {
   if (!sort) {
     return media;
   }
   const sign = sort.direction === 'asc' ? 1 : -1;
-  switch (sort.criterion) {
-    case 'name':
-      return [...media].sort((a, b) => sign * a.name.localeCompare(b.name, undefined, { numeric: true }));
-    case 'dateAdded':
-      return [...media].sort((a, b) => sign * (Date.parse(a.createdAt) - Date.parse(b.createdAt)));
-    case 'lastMonth':
-      return [
-        ...media.filter((item) => item.months.length > 0).sort((a, b) => sign * (lastMonth(a) - lastMonth(b))),
-        ...media.filter((item) => item.months.length === 0),
-      ];
+  if (sort.criterion === 'name') {
+    return [...media].sort((a, b) => sign * a.name.localeCompare(b.name, undefined, { numeric: true }));
   }
+  const valueOf = (item: T) =>
+    sort.criterion === 'lastMonth' ? lastMonth(item) : item.createdAt && Date.parse(item.createdAt);
+  return [
+    ...media.filter((item) => valueOf(item) !== null).sort((a, b) => sign * (Number(valueOf(a)) - Number(valueOf(b)))),
+    ...media.filter((item) => valueOf(item) === null),
+  ];
 }

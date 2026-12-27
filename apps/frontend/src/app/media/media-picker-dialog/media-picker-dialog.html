@@ -1,7 +1,7 @@
 <div class="media-picker-dialog">
   <h2 class="media-picker-dialog__title">{{ 'media.title' | translate }}</h2>
 
-  <div class="media-picker-dialog__toolbar">
+  <div class="media-picker-dialog__toolbar" [inert]="busy()">
     <div class="media-picker-dialog__search">
       <app-tabs
         [labels]="[
@@ -12,7 +12,7 @@
         ]"
         [icons]="[null, 'device-gamepad-2', 'device-tv', 'dots-circle-horizontal']"
         [selected]="selectedFilter()"
-        (selectedChange)="selectedFilter.set($event)"
+        (selectedChange)="selectFilter($event)"
       />
 
       <app-search-bar
@@ -41,20 +41,34 @@
     </div>
   </div>
 
-  <div class="media-picker-dialog__main">
+  <div class="media-picker-dialog__main" [inert]="busy()">
     <div class="media-picker-dialog__grid-wrapper">
+      @if (openedGroup(); as group) {
+        <div class="media-picker-dialog__group-header">
+          <app-button variant="text" [iconOnly]="true" [matTooltip]="'media.groups.back' | translate" (click)="closeGroup()">
+            <app-icon name="arrow-left" />
+          </app-button>
+          <span>{{ group.name || ('media.groups.new' | translate) }}</span>
+        </div>
+      }
       <div class="media-picker-dialog__grid" #gridContainer (scroll)="onGridScroll($event)">
-        @for (item of filteredMedia(); track item.id) {
-          <app-media-card
-            [image]="item.picture"
-            [name]="item.name"
-            [size]="120"
-            [zoom]="item.zoom"
-            [focalX]="item.focalX"
-            [focalY]="item.focalY"
-            [selected]="editing()?.id === item.id"
-            (click)="select(item)"
-          />
+        @for (item of gridItems(); track item.key) {
+          @if (item.media; as media) {
+            <app-media-card
+              [image]="media.picture"
+              [name]="media.name"
+              [size]="120"
+              [zoom]="media.zoom"
+              [focalX]="media.focalX"
+              [focalY]="media.focalY"
+              [selected]="editing()?.id === media.id"
+              (click)="select(media)"
+            />
+          } @else if (item.group; as group) {
+            <button type="button" class="media-picker-dialog__group" (click)="openGroup(group)">
+              <app-media-mosaic-card [name]="group.name" [pictures]="item.pictures" [size]="120" />
+            </button>
+          }
         }
       </div>
       @if (gridOverflows()) {
@@ -111,11 +125,31 @@
             <app-icon name="device-floppy" />
           </app-button>
         </div>
+      } @else if (openedGroup(); as group) {
+        <div class="media-picker-dialog__form">
+          <app-text-field [label]="'common.name' | translate" [value]="group.name" (valueChange)="updateGroup({ name: $event })" />
+          <app-text-field [label]="'media.groups.pattern' | translate" [value]="group.pattern" (valueChange)="updateGroup({ pattern: $event })" />
+          @if (group.pattern && !patternValid()) {
+            <span class="media-picker-dialog__error" role="alert">{{ 'media.groups.invalidPattern' | translate }}</span>
+          }
+        </div>
+
+        <div class="media-picker-dialog__form-actions">
+          @if (group.id; as id) {
+            <app-button variant="text" color="error" [iconOnly]="true" [matTooltip]="'common.delete' | translate" [disabled]="busy()" (click)="deleteGroup(id, group.name)">
+              <app-icon name="trash" />
+            </app-button>
+          }
+          <app-button variant="text" [iconOnly]="true" [matTooltip]="'common.save' | translate" [disabled]="!openedGroupValid() || busy()" (click)="saveGroup()">
+            <app-icon name="device-floppy" />
+          </app-button>
+        </div>
       } @else {
         <div class="media-picker-dialog__new-buttons">
           <app-button variant="filled" (click)="startNew('GAME')">{{ 'media.newGame' | translate }}</app-button>
           <app-button variant="filled" (click)="startNew('SERIE')">{{ 'media.newSeries' | translate }}</app-button>
           <app-button variant="filled" (click)="startNew('OTHER')">{{ 'media.newOther' | translate }}</app-button>
+          <app-button variant="outlined" (click)="startNewGroup()">{{ 'media.groups.new' | translate }}</app-button>
         </div>
       }
     </div>

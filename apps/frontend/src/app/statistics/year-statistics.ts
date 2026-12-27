@@ -1,12 +1,15 @@
 import { Entry, Mood } from '../entries/entry.model';
 import { MOOD_GROUP_FACES, parseLocalDate } from '../entries/entry-view-model';
+import { MediaGroup, groupMedia } from '../media/media-groups';
 import { Media, MediaType } from '../media/media.model';
 import { Song } from '../songs/song.model';
 import { MoodCount } from '../ui/molecules/mood-counts/mood-counts';
 import { MoodGraphPoint } from '../ui/organisms/mood-graph/mood-graph';
 
+/** A media, or a group with its media of the year. */
 export interface YearMedia {
-  media: Media;
+  name: string;
+  media: Media[];
   /** Number of months of the year it is assigned to. */
   months: number;
 }
@@ -105,13 +108,24 @@ export function countActivities(entries: Entry[]): Map<number, number> {
   return counts;
 }
 
-/** Media assigned to the most months of the year first. */
-export function mediaOfYear(media: Media[], type: MediaType, year: number): YearMedia[] {
-  return media
+/** Media and groups assigned to the most months of the year first. The media of a group are only in the group. */
+export function mediaOfYear(media: Media[], groups: MediaGroup[], type: MediaType, year: number): YearMedia[] {
+  const yearMedia = media
     .filter((item) => item.type === type)
-    .map((item) => ({ media: item, months: item.months.filter((month) => month.year === year).length }))
-    .filter(({ months }) => months > 0)
-    .sort((a, b) => b.months - a.months);
+    .map((item) => ({ ...item, months: item.months.filter((month) => month.year === year) }))
+    .filter(({ months }) => months.length > 0);
+  const { grouped, ungrouped } = groupMedia(yearMedia, groups);
+
+  return [
+    ...grouped
+      .filter((group) => group.media.length > 0)
+      .map((group) => ({
+        name: group.group.name,
+        media: group.media,
+        months: new Set(group.media.flatMap(({ months }) => months.map(({ month }) => month))).size,
+      })),
+    ...ungrouped.map((item) => ({ name: item.name, media: [item], months: item.months.length })),
+  ].sort((a, b) => b.months - a.months);
 }
 
 /**

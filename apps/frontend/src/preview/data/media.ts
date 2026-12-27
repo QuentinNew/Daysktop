@@ -1,3 +1,4 @@
+import { MediaGroup } from '../../app/media/media-groups';
 import { Media, MediaType } from '../../app/media/media.model';
 
 const MONTHS = {
@@ -46,3 +47,5 @@ export const MEDIA: Media[] = [
   media(10, 'Blue Eye Samurai', 'SERIE', 'https://upload.wikimedia.org/wikipedia/en/9/93/Blue_Eye_Samurai_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', '2027-01-13', ['january'], 0),
   media(11, 'Baldur\'s Gate 3', 'GAME', 'https://upload.wikimedia.org/wikipedia/en/1/12/Baldur%27s_Gate_3_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original', '2027-01-17', ['january'], 0),
 ];
+
+export const MEDIA_GROUPS: MediaGroup[] = [{ id: 1, name: 'Platformers', pattern: 'celeste|silksong' }];

@@ -1,0 +1,20 @@
+<div [class.media-mosaic-card--fluid]="size() === null">
+  <app-tile [width]="size()" [height]="size()" color="var(--mat-sys-surface-variant)">
+    <div class="media-mosaic-card__mosaic">
+      @for (item of pictures(); track $index) {
+        <app-media-picture
+          [class.media-mosaic-card__picture--full]="pictures().length === 1"
+          [class.media-mosaic-card__picture--tall]="isTall($index)"
+          [image]="item.picture"
+          alt=""
+          [zoom]="item.zoom"
+          [focalX]="item.focalX"
+          [focalY]="item.focalY"
+          [frameRatio]="isTall($index) ? 0.5 : 1"
+        />
+      }
+    </div>
+  </app-tile>
+
+  <span class="media-mosaic-card__name" [style.width.px]="size()">{{ name() }}</span>
+</div>

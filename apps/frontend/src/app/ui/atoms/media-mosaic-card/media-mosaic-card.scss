@@ -1,0 +1,43 @@
+:host {
+  display: inline-block;
+}
+
+:host:has(> .media-mosaic-card--fluid) {
+  display: block;
+}
+
+.media-mosaic-card--fluid app-tile {
+  display: block;
+  aspect-ratio: 1;
+}
+
+.media-mosaic-card__mosaic {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  // Without it, the first row sets the baseline of the tile, which moves the name up.
+  contain: layout;
+}
+
+.media-mosaic-card__picture--full {
+  grid-area: 1 / 1 / -1 / -1;
+}
+
+.media-mosaic-card__picture--tall {
+  grid-row: 1 / -1;
+}
+
+.media-mosaic-card__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 8px;
+  font: var(--mat-sys-body-medium);
+  color: inherit;
+  text-align: center;
+}
