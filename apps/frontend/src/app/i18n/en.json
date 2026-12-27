@@ -200,10 +200,12 @@
       "none": "There is nothing to compare with in {{year}}.",
       "title": "What changed"
     },
+    "graph": "Weekly mood",
     "highlights": "Highlights",
     "months": "{{count}} months",
     "selectActivity": "Select an activity",
     "tabs": {
+      "graph": "Mood graph",
       "media": "Media and changes",
       "moods": "Moods and activities"
     },

@@ -200,10 +200,12 @@
       "none": "Il n'y a rien à comparer en {{year}}.",
       "title": "Ce qui a changé"
     },
+    "graph": "Humeur par semaine",
     "highlights": "Temps forts",
     "months": "{{count}} mois",
     "selectActivity": "Sélectionner une activité",
     "tabs": {
+      "graph": "Graphique",
       "media": "Médias et évolution",
       "moods": "Humeurs et activités"
     },

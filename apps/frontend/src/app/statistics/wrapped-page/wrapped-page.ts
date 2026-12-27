@@ -7,7 +7,7 @@ import { Subject, map, of, switchMap, timer } from 'rxjs';
 import { ActivitiesService } from '../../activities/activities.service';
 import { resolveActivityIcon } from '../../activities/daylio-icon-map';
 import { EntriesService } from '../../entries/entries.service';
-import { toEntryViewModel } from '../../entries/entry-view-model';
+import { MOOD_GROUP_FACES, toEntryViewModel } from '../../entries/entry-view-model';
 import { MediaService } from '../../media/media.service';
 import { MoodsService } from '../../moods/moods.service';
 import { Icon } from '../../ui/atoms/icon/icon';
@@ -18,6 +18,7 @@ import { ActivityLabel } from '../../ui/molecules/activity-label/activity-label'
 import { MoodCounts } from '../../ui/molecules/mood-counts/mood-counts';
 import { ActivityPicker, ActivityPickerGroup } from '../../ui/organisms/activity-picker/activity-picker';
 import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
+import { MoodGraph } from '../../ui/organisms/mood-graph/mood-graph';
 import { HoveredDay, YearMood, YearMoods } from '../../ui/organisms/year-moods/year-moods';
 import { ChangesPanel } from '../changes-panel/changes-panel';
 import { MediaPanel } from '../media-panel/media-panel';
@@ -29,6 +30,7 @@ import {
   entriesOfYear,
   entryYears,
   mediaOfYear,
+  weeklyMoods,
 } from '../year-statistics';
 
 const PREVIEW_DELAY_MS = 200;
@@ -44,6 +46,7 @@ const PREVIEW_DELAY_MS = 200;
     Tabs,
     ChangesPanel,
     MediaPanel,
+    MoodGraph,
     TileWithTitle,
     ActivityLabel,
     MoodCounts,
@@ -144,6 +147,14 @@ export class WrappedPage {
       { titleKey: 'wrapped.worstDays', activities: worst.flatMap((id) => activities.get(id) ?? []) },
     ];
   });
+
+  protected readonly weeklyMoods = computed(() => weeklyMoods(this.yearEntries(), this.year()));
+  protected readonly moodLevels = computed(() =>
+    Object.entries(MOOD_GROUP_FACES).map(([group, face]) => ({
+      face,
+      color: this.moods().find(({ moodGroupId }) => moodGroupId === Number(group))?.color ?? 'var(--mat-sys-primary)',
+    })),
+  );
 
   protected readonly games = computed(() => mediaOfYear(this.media(), 'GAME', this.year()));
   protected readonly series = computed(() => mediaOfYear(this.media(), 'SERIE', this.year()));

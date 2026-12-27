@@ -115,6 +115,13 @@ describe('WrappedPage', () => {
     expect(texts('.changes')).toEqual(['There is nothing to compare with in 2025.']);
   });
 
+  it('draws the mood of each week, cut where there are no entries', () => {
+    page.querySelectorAll<HTMLElement>('.tabs__tab')[2].click();
+    harness.detectChanges();
+    expect(page.querySelector('.mood-graph path')!.getAttribute('d')!.match(/M/g)).toHaveLength(2);
+    expect(texts('.mood-graph__table td')).toEqual(['4.0 / 5', '3.3 / 5']);
+  });
+
   it('links to the closest years with entries', async () => {
     expect(texts('.years a')).toEqual(['2023']);
 

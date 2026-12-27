@@ -10,6 +10,7 @@ import {
   entriesOfYear,
   entryYears,
   mediaOfYear,
+  weeklyMoods,
 } from './year-statistics';
 
 const GOOD: Mood = { id: 1, name: 'Good', icon: null, color: '#59d068', moodGroupId: 2 };
@@ -99,6 +100,17 @@ describe('year statistics', () => {
         [3, { previous: 0, current: 1 }],
       ]),
     );
+  });
+
+  it('averages the moods of each week, up to the last day of the year', () => {
+    const weeks = weeklyMoods(
+      [entry('2024-01-01', GOOD), entry('2024-01-07', SAD), entry('2024-01-15', SAD), entry('2024-12-31', ARCHIVED)],
+      2024,
+    );
+    expect(weeks).toHaveLength(52);
+    expect(weeks.slice(0, 3).map(({ level }) => level)).toEqual([3, null, 4]);
+    expect(weeks[2]).toEqual({ from: new Date(2024, 0, 15), to: new Date(2024, 0, 21), level: 4 });
+    expect(weeks[51]).toEqual({ from: new Date(2024, 11, 23), to: new Date(2024, 11, 31), level: 3 });
   });
 
   it('has nothing to compare without a common period in the year before', () => {

@@ -1,7 +1,8 @@
 import { Entry, Mood } from '../entries/entry.model';
-import { MOOD_GROUP_FACES } from '../entries/entry-view-model';
+import { MOOD_GROUP_FACES, parseLocalDate } from '../entries/entry-view-model';
 import { Media, MediaType } from '../media/media.model';
 import { MoodCount } from '../ui/molecules/mood-counts/mood-counts';
+import { MoodGraphPoint } from '../ui/organisms/mood-graph/mood-graph';
 
 export interface YearMedia {
   media: Media;
@@ -12,6 +13,8 @@ export interface YearMedia {
 /** Below this number of entries, an average mood means little. */
 const MIN_ENTRIES = 10;
 const MOOD_ACTIVITIES = 5;
+const WEEKS = 52;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function yearOf(entry: Entry): number {
   return Number(entry.localDate.slice(0, 4));
@@ -46,6 +49,22 @@ export function countMoods(moods: Mood[], entries: Entry[]): MoodCount[] {
 function averageMoodGroup(entries: Entry[]): number | null {
   const groups = entries.flatMap(({ mood }) => mood?.moodGroupId ?? []);
   return groups.length < MIN_ENTRIES ? null : groups.reduce((sum, group) => sum + group) / groups.length;
+}
+
+/** Average mood of each week of the year, counted from January 1. The last one has the 1 or 2 days left. */
+export function weeklyMoods(entries: Entry[], year: number): MoodGraphPoint[] {
+  const groups: number[][] = Array.from({ length: WEEKS }, () => []);
+  for (const { localDate, mood } of entriesOfYear(entries, year)) {
+    if (mood) {
+      const day = Math.round((parseLocalDate(localDate).getTime() - new Date(year, 0, 1).getTime()) / DAY_MS);
+      groups[Math.min(Math.floor(day / 7), WEEKS - 1)].push(mood.moodGroupId);
+    }
+  }
+  return groups.map((week, i) => ({
+    from: new Date(year, 0, 1 + i * 7),
+    to: i === WEEKS - 1 ? new Date(year, 11, 31) : new Date(year, 0, 7 + i * 7),
+    level: week.length > 0 ? week.reduce((sum, group) => sum + group) / week.length : null,
+  }));
 }
 
 /** Month with the best average mood, from 1 to 12. */
