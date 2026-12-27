@@ -92,15 +92,13 @@ describe('year statistics', () => {
       entry('2026-01-31', GOOD, [3]),
       entry('2026-03-10', GOOD, [1, 3]),
     ];
-    expect(compareWithPreviousYear(entries, 2026)).toEqual({
-      from: '02-01',
-      to: '03-10',
-      counts: new Map([
+    expect(compareWithPreviousYear(entries, 2026)).toEqual(
+      new Map([
         [1, { previous: 2, current: 1 }],
         [2, { previous: 1, current: 0 }],
         [3, { previous: 0, current: 1 }],
       ]),
-    });
+    );
   });
 
   it('has nothing to compare without a common period in the year before', () => {

@@ -198,7 +198,6 @@
       "less": "Moins souvent",
       "more": "Plus souvent",
       "none": "Il n'y a rien à comparer en {{year}}.",
-      "period": "Par rapport à la même période de {{year}} : {{period}}",
       "title": "Ce qui a changé"
     },
     "highlights": "Temps forts",

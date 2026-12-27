@@ -1,7 +1,6 @@
 <app-tile-with-title [title]="'wrapped.changes.title' | translate" [width]="500">
   <div class="changes">
-    @if (period(); as period) {
-      <p>{{ 'wrapped.changes.period' | translate: { year: year() - 1, period } }}</p>
+    @if (comparison()) {
       <div class="changes__lists">
         @for (list of changes(); track list.titleKey) {
           <section>
