@@ -37,6 +37,6 @@ export class ChangesPanel {
         titleKey: 'wrapped.changes.less',
         activities: changes.filter(({ change }) => change < 0).sort((a, b) => a.change - b.change).slice(0, MAX_CHANGES),
       },
-    ];
+    ].filter(({ activities }) => activities.length > 0);
   });
 }

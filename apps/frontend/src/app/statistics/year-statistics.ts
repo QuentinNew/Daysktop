@@ -128,26 +128,18 @@ export function mediaOfYear(media: Media[], groups: MediaGroup[], type: MediaTyp
   ].sort((a, b) => b.months - a.months);
 }
 
-/**
- * Compares the number of entries by activity id with the year before, over the part of the year covered by both:
- * the first year may start late, and the last one is not over. Null when there is none.
- */
+/** Compares the number of entries by activity id with the whole year before. Null when it has no entries. */
 export function compareWithPreviousYear(
   entries: Entry[],
   year: number,
 ): Map<number, { previous: number; current: number }> | null {
-  const dayOf = ({ localDate }: Entry) => localDate.slice(5, 10);
   const previousEntries = entriesOfYear(entries, year - 1);
-  const currentEntries = entriesOfYear(entries, year);
-  const from = previousEntries.map(dayOf).sort()[0];
-  const to = currentEntries.map(dayOf).sort().at(-1);
-  if (!from || !to || from > to) {
+  if (previousEntries.length === 0) {
     return null;
   }
 
-  const inPeriod = (entry: Entry) => dayOf(entry) >= from && dayOf(entry) <= to;
-  const previous = countActivities(previousEntries.filter(inPeriod));
-  const current = countActivities(currentEntries.filter(inPeriod));
+  const previous = countActivities(previousEntries);
+  const current = countActivities(entriesOfYear(entries, year));
   const ids = new Set([...previous.keys(), ...current.keys()]);
   return new Map([...ids].map((id) => [id, { previous: previous.get(id) ?? 0, current: current.get(id) ?? 0 }]));
 }
