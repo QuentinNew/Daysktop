@@ -147,6 +147,31 @@
   }
 }
 
+.entry-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  box-sizing: border-box;
+  max-height: 100vh;
+  // Room for the date tab and the shadow, which stick out of the cards.
+  padding: 28px 16px 16px;
+  overflow-y: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  app-entry {
+    flex-shrink: 0;
+    max-height: none;
+    border-radius: 8px;
+    box-shadow:
+      0 0 0 1px var(--mat-sys-outline),
+      0 4px 16px rgba(0, 0, 0, 0.6);
+  }
+}
+
 .empty {
   text-align: center;
 }

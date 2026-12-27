@@ -9,7 +9,7 @@
   </thead>
   <tbody>
     @for (row of rows(); track row.day) {
-      <tr>
+      <tr #tableRow>
         <th scope="row">{{ row.day }}</th>
         @for (cell of row.cells; track $index) {
           <td>
@@ -19,6 +19,8 @@
                 [class.year-moods__day--dimmed]="cell.dimmed"
                 role="img"
                 [attr.aria-label]="cell.label"
+                (mouseenter)="dayHover.emit({ day: cell.key, row: tableRow })"
+                (mouseleave)="dayHover.emit(null)"
               >
                 @for (mood of cell.moods; track $index) {
                   <span class="year-moods__mood" [style.background-color]="mood.color"></span>

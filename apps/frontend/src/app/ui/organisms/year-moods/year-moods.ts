@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
 export interface YearMood {
@@ -8,7 +8,15 @@ export interface YearMood {
   color: string;
 }
 
+export interface HoveredDay {
+  /** As `yyyy-mm-dd`. */
+  day: string;
+  /** Row of the day in the table. */
+  row: HTMLElement;
+}
+
 interface DayCell {
+  key: string;
   moods: YearMood[];
   label: string;
   dimmed: boolean;
@@ -29,6 +37,8 @@ export class YearMoods {
   readonly moods = input.required<YearMood[]>();
   /** Days as `yyyy-mm-dd`: the others are dimmed. */
   readonly highlightedDays = input<ReadonlySet<string> | null>(null);
+  /** Null when the mouse leaves the circle of a day. */
+  readonly dayHover = output<HoveredDay | null>();
 
   protected readonly months = computed(() => {
     const language = this.translate.currentLang()!;
@@ -54,6 +64,7 @@ export class YearMoods {
         const key = [this.year(), month, day].map((part) => String(part).padStart(2, '0')).join('-');
         const moods = moodsByDay.get(key) ?? [];
         return {
+          key,
           moods,
           label: moods.map(({ name }) => name).join(', '),
           dimmed: highlightedDays !== null && !highlightedDays.has(key),

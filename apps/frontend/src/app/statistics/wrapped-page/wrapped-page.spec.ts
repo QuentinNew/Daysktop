@@ -78,6 +78,30 @@ describe('WrappedPage', () => {
     expect(texts('.highlights h2')).toEqual(['Most logged activities']);
   });
 
+  it('previews all the entries of a day while the mouse stays on its circle or on the preview', async () => {
+    const wait = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      harness.detectChanges();
+    };
+    const moods = () => [...document.querySelectorAll('.entry-preview .entry__mood-name')].map((el) => el.textContent);
+    const circle = page.querySelectorAll('.year-moods tbody tr')[30].querySelector('.year-moods__day')!;
+
+    circle.dispatchEvent(new MouseEvent('mouseenter'));
+    harness.detectChanges();
+    expect(moods()).toEqual([]);
+    await wait();
+    expect(moods()).toEqual(['Good', 'Sad']);
+
+    circle.dispatchEvent(new MouseEvent('mouseleave'));
+    document.querySelector('.entry-preview')!.dispatchEvent(new MouseEvent('mouseenter'));
+    await wait();
+    expect(moods()).toEqual(['Good', 'Sad']);
+
+    document.querySelector('.entry-preview')!.dispatchEvent(new MouseEvent('mouseleave'));
+    await wait();
+    expect(moods()).toEqual([]);
+  });
+
   it('links to the closest years with entries', async () => {
     expect(texts('.years a')).toEqual(['2023']);
 

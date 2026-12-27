@@ -16,7 +16,12 @@
   @if (yearEntries().length > 0) {
     <div class="panels">
       <app-tile-with-title [title]="'activities.moods' | translate" [width]="380">
-        <app-year-moods [year]="year()" [moods]="yearMoods()" [highlightedDays]="highlightedDays()" />
+        <app-year-moods
+          [year]="year()"
+          [moods]="yearMoods()"
+          [highlightedDays]="highlightedDays()"
+          (dayHover)="hoveredDay$.next($event)"
+        />
         <app-mood-counts class="mood-counts" [moods]="moodCounts()" />
       </app-tile-with-title>
 
@@ -78,5 +83,29 @@
     </div>
   } @else if (entries()) {
     <p class="empty">{{ 'entries.empty' | translate }}</p>
+  }
+
+  @if (previewedDay(); as previewed) {
+    <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayOrigin]="previewed.row"
+      [cdkConnectedOverlayOpen]="true"
+      [cdkConnectedOverlayPositions]="previewPositions"
+      [cdkConnectedOverlayPush]="true"
+    >
+      <div class="entry-preview" (mouseenter)="hoveredDay$.next(previewed)" (mouseleave)="hoveredDay$.next(null)">
+        @for (entry of previewedEntries(); track entry.id) {
+          <app-entry
+            [width]="480"
+            [date]="entry.date"
+            [moodFace]="entry.moodFace"
+            [moodColor]="entry.moodColor"
+            [moodName]="entry.moodName"
+            [activities]="entry.activities"
+            [note]="entry.note"
+          />
+        }
+      </div>
+    </ng-template>
   }
 </div>

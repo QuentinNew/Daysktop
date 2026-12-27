@@ -1,11 +1,13 @@
+import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { map } from 'rxjs';
+import { Subject, map, switchMap, timer } from 'rxjs';
 import { ActivitiesService } from '../../activities/activities.service';
 import { resolveActivityIcon } from '../../activities/daylio-icon-map';
 import { EntriesService } from '../../entries/entries.service';
+import { toEntryViewModel } from '../../entries/entry-view-model';
 import { MoodsService } from '../../moods/moods.service';
 import { Icon } from '../../ui/atoms/icon/icon';
 import { ScrollBar } from '../../ui/atoms/scroll-bar/scroll-bar';
@@ -13,7 +15,8 @@ import { TileWithTitle } from '../../ui/layout/tile-with-title/tile-with-title';
 import { ActivityLabel } from '../../ui/molecules/activity-label/activity-label';
 import { MoodCounts } from '../../ui/molecules/mood-counts/mood-counts';
 import { ActivityPicker, ActivityPickerGroup } from '../../ui/organisms/activity-picker/activity-picker';
-import { YearMood, YearMoods } from '../../ui/organisms/year-moods/year-moods';
+import { Entry as EntryOrganism } from '../../ui/organisms/entry/entry';
+import { HoveredDay, YearMood, YearMoods } from '../../ui/organisms/year-moods/year-moods';
 import {
   bestAndWorstActivities,
   bestMonth,
@@ -23,10 +26,16 @@ import {
   entryYears,
 } from '../year-statistics';
 
+const PREVIEW_OPEN_DELAY_MS = 200;
+// Leaves the time to move the mouse from the circle to the preview.
+const PREVIEW_CLOSE_DELAY_MS = 300;
+
 @Component({
   selector: 'app-wrapped-page',
   imports: [
+    CdkConnectedOverlay,
     RouterLink,
+    EntryOrganism,
     Icon,
     ScrollBar,
     TileWithTitle,
@@ -66,6 +75,25 @@ export class WrappedPage {
         : [],
     ),
   );
+
+  protected readonly hoveredDay$ = new Subject<HoveredDay | null>();
+  protected readonly previewedDay = toSignal(
+    this.hoveredDay$.pipe(
+      switchMap((hovered) =>
+        timer(hovered ? PREVIEW_OPEN_DELAY_MS : PREVIEW_CLOSE_DELAY_MS).pipe(map(() => hovered)),
+      ),
+    ),
+    { initialValue: null },
+  );
+  protected readonly previewedEntries = computed(() =>
+    this.yearEntries()
+      .filter(({ localDate }) => localDate.slice(0, 10) === this.previewedDay()?.day)
+      .map(toEntryViewModel),
+  );
+  // Beside the table, to not hide the circles.
+  protected readonly previewPositions: ConnectedPosition[] = [
+    { originX: 'end', originY: 'center', overlayX: 'start', overlayY: 'center' },
+  ];
 
   private readonly activityCounts = computed(() => countActivities(this.yearEntries()));
   protected readonly activityGroups = computed<ActivityPickerGroup[]>(() => {
